@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarteel — Back Office</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="mesh"></div>
+<div class="geo-texture"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
+      <div>
+        <div class="brand-name">Tarteel</div>
+        <div class="brand-sub">Back Office</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-label">Général</div>
+      <a class="nav-item active" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Vue d'ensemble
+      </a>
+      <a class="nav-item" href="utilisateurs.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16.5 4.5a3.2 3.2 0 0 1 0 6.3"/><path d="M21.5 20c0-2.8-1.9-5.1-4.5-6"/></svg>
+        Utilisateurs
+      </a>
+      <a class="nav-item" href="contenu.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h5"/></svg>
+        Contenu
+      </a>
+      <a class="nav-item" href="monetisation.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 7v5l3.5 2"/><path d="M3 12h2M3 8.5l1.8-1"/></svg>
+        Monétisation
+      </a>
+      <a class="nav-item" href="analytique.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V10M11 19V5M18 19v-7"/><path d="M2.5 19.5h19"/></svg>
+        Analytique
+      </a>
+      <a class="nav-item" href="parametres.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 17.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 13a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 6.68a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 2.34a1.65 1.65 0 0 0 1-1.51V0"/></svg>
+        Paramètres
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <b>v2.4.1</b> · Environnement Production<br/>
+      Dernière synchro il y a 2 min
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="globalSearch" type="text" placeholder="Rechercher un utilisateur, une leçon…" />
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <span class="env-badge"><span class="dot"></span> Production</span>
+        <button class="icon-btn" id="themeToggle" title="Changer de thème">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+        </button>
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notifBtn" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="ping" id="notifPing"></span>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <div class="notif-panel-head">
+              <span class="notif-panel-title">Notifications</span>
+              <button class="notif-panel-clear" id="notifClearBtn">Tout marquer comme lu</button>
+            </div>
+            <div class="notif-panel-list" id="notifList">
+              <div class="notif-panel-item unread">
+                <span class="notif-panel-icon" style="--fi-bg: #F0616B22; --fi-color: var(--red)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                </span>
+                <div class="notif-panel-text">
+                  <b>Signalement de contenu</b> — un utilisateur a signalé la leçon « Al-Baqara · Leçon 12 »
+                  <div class="notif-panel-time">il y a 8 min</div>
+                </div>
+              </div>
+              <div class="notif-panel-item unread">
+                <span class="notif-panel-icon" style="--fi-bg: #F0B25222; --fi-color: var(--amber)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/></svg>
+                </span>
+                <div class="notif-panel-text">
+                  <b>Échec de paiement</b> — le renouvellement Premium de Moussa Sow a échoué
+                  <div class="notif-panel-time">il y a 34 min</div>
+                </div>
+              </div>
+              <div class="notif-panel-item">
+                <span class="notif-panel-icon" style="--fi-bg: var(--accent-dim); --fi-color: var(--accent)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                </span>
+                <div class="notif-panel-text">
+                  <b>Pic d'inscriptions</b> — +240 nouveaux comptes dans la dernière heure
+                  <div class="notif-panel-time">il y a 1 h</div>
+                </div>
+              </div>
+              <div class="notif-panel-item">
+                <span class="notif-panel-icon" style="--fi-bg: var(--secondary-dim); --fi-color: var(--secondary)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                </span>
+                <div class="notif-panel-text">
+                  <b>Streak en danger</b> — 1 240 utilisateurs Premium risquent de perdre leur série aujourd'hui
+                  <div class="notif-panel-time">il y a 2 h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="avatar-wrap">
+          <button class="avatar" id="profileBtn">
+            <div class="avatar-img">FN</div>
+            <div class="avatar-text">
+              <div class="avatar-name">Fatou Ndiaye</div>
+              <div class="avatar-role">Admin produit</div>
+            </div>
+          </button>
+          <div class="profile-panel" id="profilePanel">
+            <div class="profile-panel-head">
+              <div class="profile-panel-avatar">FN</div>
+              <div>
+                <div class="profile-panel-name">Fatou Ndiaye</div>
+                <div class="profile-panel-email">fatou@tarteel.app</div>
+              </div>
+            </div>
+            <div class="profile-panel-body">
+              <div class="profile-panel-role-row">
+                <span class="profile-panel-role-label">Rôle actuel</span>
+                <span class="badge premium">Admin</span>
+              </div>
+              <div class="profile-panel-perms">
+                <span class="perm-cell full">Accès total — tous les modules</span>
+              </div>
+            </div>
+            <div class="profile-panel-links">
+              <a class="profile-panel-link" href="parametres.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 17.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 13a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 6.68a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 2.34a1.65 1.65 0 0 0 1-1.51V0"/></svg>
+                Gérer l'équipe et les invitations
+              </a>
+              <button class="profile-panel-link" id="profileThemeLink">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+                Changer de thème
+              </button>
+              <button class="profile-panel-link danger" id="profileLogoutBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+    <!-- ============ PAGE: VUE D’ENSEMBLE ============ -->
+    <section class="page" id="page-overview">
+<div class="page-head">
+        <div>
+          <div class="page-title">Vue d'ensemble</div>
+          <div class="page-sub">Bienvenue Fatou — voici l'activité de Tarteel aujourd'hui, 14 juillet 2026.</div>
+        </div>
+        <div class="range-toggle" id="rangeToggle">
+          <button data-range="7j">7j</button>
+          <button data-range="30j" class="active">30j</button>
+          <button data-range="90j">90j</button>
+        </div>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="kpi-row">
+
+        <div class="panel kpi" style="--glow-color: var(--accent-dim)">
+          <div class="kpi-top">
+            <span class="kpi-label">Utilisateurs actifs</span>
+            <span class="kpi-icon" style="--icon-bg: var(--accent-dim); --icon-color: var(--accent)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16.5 4.5a3.2 3.2 0 0 1 0 6.3"/><path d="M21.5 20c0-2.8-1.9-5.1-4.5-6"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value">128<span>,430</span></div>
+          <div class="kpi-bottom">
+            <span class="kpi-trend up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 15l6-6 4 4 6-8"/></svg>
+              +8,2% <span class="kpi-trend-label">vs sem. dernière</span>
+            </span>
+            <svg class="spark" viewBox="0 0 84 30" fill="none">
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6B4DFF" stop-opacity="0.4"/><stop offset="100%" stop-color="#6B4DFF" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 22 L12 20 L24 23 L36 14 L48 17 L60 9 L72 11 L84 4 L84 30 L0 30 Z" fill="url(#g1)"/>
+              <path d="M0 22 L12 20 L24 23 L36 14 L48 17 L60 9 L72 11 L84 4" stroke="#6B4DFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel kpi" style="--glow-color: var(--secondary-dim)">
+          <div class="kpi-top">
+            <span class="kpi-label">Inscriptions (aujourd'hui)</span>
+            <span class="kpi-icon" style="--icon-bg: var(--secondary-dim); --icon-color: var(--secondary)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value">1<span>,204</span></div>
+          <div class="kpi-bottom">
+            <span class="kpi-trend up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 15l6-6 4 4 6-8"/></svg>
+              +14,6% <span class="kpi-trend-label">vs hier</span>
+            </span>
+            <svg class="spark" viewBox="0 0 84 30" fill="none">
+              <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0820C" stop-opacity="0.4"/><stop offset="100%" stop-color="#F0820C" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 26 L12 24 L24 18 L36 20 L48 12 L60 15 L72 6 L84 8 L84 30 L0 30 Z" fill="url(#g2)"/>
+              <path d="M0 26 L12 24 L24 18 L36 20 L48 12 L60 15 L72 6 L84 8" stroke="#F0820C" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel kpi" style="--glow-color: var(--accent-dim)">
+          <div class="kpi-top">
+            <span class="kpi-label">Leçons complétées</span>
+            <span class="kpi-icon" style="--icon-bg: var(--accent-dim); --icon-color: var(--accent)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="m9 13 2.2 2.2L16 10"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value">42<span>,981</span></div>
+          <div class="kpi-bottom">
+            <span class="kpi-trend up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 15l6-6 4 4 6-8"/></svg>
+              +5,1% <span class="kpi-trend-label">vs sem. dernière</span>
+            </span>
+            <svg class="spark" viewBox="0 0 84 30" fill="none">
+              <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6B4DFF" stop-opacity="0.4"/><stop offset="100%" stop-color="#6B4DFF" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 18 L12 21 L24 15 L36 17 L48 10 L60 13 L72 8 L84 10 L84 30 L0 30 Z" fill="url(#g3)"/>
+              <path d="M0 18 L12 21 L24 15 L36 17 L48 10 L60 13 L72 8 L84 10" stroke="#6B4DFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel kpi" style="--glow-color: var(--secondary-dim)">
+          <div class="kpi-top">
+            <span class="kpi-label">Conversion Premium</span>
+            <span class="kpi-icon" style="--icon-bg: var(--secondary-dim); --icon-color: var(--secondary)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value">6<span>,8%</span></div>
+          <div class="kpi-bottom">
+            <span class="kpi-trend down">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 9l6 6 4-4 6 8"/></svg>
+              -0,4% <span class="kpi-trend-label">vs sem. dernière</span>
+            </span>
+            <svg class="spark" viewBox="0 0 84 30" fill="none">
+              <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0616B" stop-opacity="0.35"/><stop offset="100%" stop-color="#F0616B" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 10 L12 12 L24 9 L36 14 L48 12 L60 18 L72 15 L84 19 L84 30 L0 30 Z" fill="url(#g4)"/>
+              <path d="M0 10 L12 12 L24 9 L36 14 L48 12 L60 18 L72 15 L84 19" stroke="#F0616B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Utilisateurs actifs quotidiens</div>
+              <div class="panel-title-sub" id="chartRangeLabel">30 derniers jours</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#6B4DFF"></span>DAU</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#F0820C"></span>Premium</span>
+            </div>
+          </div>
+          <div class="area-chart-wrap">
+            <svg viewBox="0 0 760 240" width="100%" height="240" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="areaMain" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6B4DFF" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#6B4DFF" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="areaSecond" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F0820C" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#F0820C" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <!-- grid -->
+              <g stroke="currentColor" stroke-opacity="0.06">
+                <line x1="0" y1="20" x2="760" y2="20"/>
+                <line x1="0" y1="76" x2="760" y2="76"/>
+                <line x1="0" y1="132" x2="760" y2="132"/>
+                <line x1="0" y1="188" x2="760" y2="188"/>
+              </g>
+              <!-- secondary (premium) -->
+              <path d="M0 200 L46 195 L92 205 L138 190 L184 198 L230 175 L276 182 L322 160 L368 168 L414 150 L460 158 L506 138 L552 145 L598 128 L644 133 L690 118 L736 122 L760 118 L760 240 L0 240 Z" fill="url(#areaSecond)"/>
+              <path d="M0 200 L46 195 L92 205 L138 190 L184 198 L230 175 L276 182 L322 160 L368 168 L414 150 L460 158 L506 138 L552 145 L598 128 L644 133 L690 118 L736 122 L760 118" stroke="#F0820C" stroke-width="1.6" fill="none" opacity="0.7"/>
+              <!-- main (DAU) -->
+              <path d="M0 160 L46 148 L92 165 L138 120 L184 135 L230 95 L276 110 L322 70 L368 85 L414 55 L460 68 L506 40 L552 52 L598 28 L644 38 L690 18 L736 26 L760 20 L760 240 L0 240 Z" fill="url(#areaMain)"/>
+              <path d="M0 160 L46 148 L92 165 L138 120 L184 135 L230 95 L276 110 L322 70 L368 85 L414 55 L460 68 L506 40 L552 52 L598 28 L644 38 L690 18 L736 26 L760 20" stroke="#6B4DFF" stroke-width="2.4" fill="none" filter="url(#glowLine)" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="760" cy="20" r="4.5" fill="#0B0F1A" stroke="#6B4DFF" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Répartition des comptes</div>
+              <div class="panel-title-sub">Gratuit vs Premium</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 200 200" width="180" height="180">
+              <defs>
+                <filter id="donutGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <circle cx="100" cy="100" r="76" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="20"/>
+              <circle cx="100" cy="100" r="76" fill="none" stroke="#F0820C" stroke-width="20"
+                stroke-dasharray="357.5 477.5" stroke-linecap="round" transform="rotate(-90 100 100)" filter="url(#donutGlow)"/>
+              <circle cx="100" cy="100" r="76" fill="none" stroke="#6B4DFF" stroke-width="20"
+                stroke-dasharray="120 477.5" stroke-dashoffset="-357.5" stroke-linecap="round" transform="rotate(-90 100 100)" filter="url(#donutGlow)"/>
+              <text x="100" y="95" text-anchor="middle" font-family="Space Grotesk" font-size="30" font-weight="300" fill="currentColor">75%</text>
+              <text x="100" y="116" text-anchor="middle" font-family="Inter" font-size="10.5" fill="currentColor" opacity="0.5">gratuit</text>
+            </svg>
+            <div class="donut-stats">
+              <div class="donut-stat">
+                <div class="donut-stat-value" style="color:var(--secondary)">75%</div>
+                <div class="donut-stat-label">Gratuit · 96 322</div>
+              </div>
+              <div class="donut-stat">
+                <div class="donut-stat-value" style="color:var(--accent)">25%</div>
+                <div class="donut-stat-label">Premium · 32 108</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOWER ROW -->
+      <div class="lower-row">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Activité en direct</div>
+              <div class="panel-title-sub">Événements en temps réel</div>
+            </div>
+          </div>
+          <div class="feed-list" id="feedList">
+            <div class="feed-item">
+              <span class="feed-icon" style="--fi-bg: var(--accent-dim); --fi-color: var(--accent)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+              </span>
+              <span class="feed-text"><b>Awa Diallo</b> vient de s'inscrire</span>
+              <span class="feed-time">à l'instant</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-icon" style="--fi-bg: var(--secondary-dim); --fi-color: var(--secondary)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/></svg>
+              </span>
+              <span class="feed-text"><b>Moussa Sow</b> a acheté Premium annuel</span>
+              <span class="feed-time">il y a 2 min</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-icon" style="--fi-bg: var(--accent-dim); --fi-color: var(--accent)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 13 2.2 2.2L16 10"/><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/></svg>
+              </span>
+              <span class="feed-text"><b>Fatoumata Ba</b> a terminé Sourate Al-Fatiha</span>
+              <span class="feed-time">il y a 4 min</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-icon" style="--fi-bg: #F0B25222; --fi-color: var(--amber)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a6.5 6.5 0 1 1-13 0c0-1.153.433-2.294 1-3 1.363 1.977 2.5 2.5 3.5 3Z"/></svg>
+              </span>
+              <span class="feed-text"><b>Ibrahima Fall</b> a atteint 45 jours de série</span>
+              <span class="feed-time">il y a 6 min</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-icon" style="--fi-bg: var(--secondary-dim); --fi-color: var(--secondary)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/></svg>
+              </span>
+              <span class="feed-text"><b>Aissatou Diop</b> a acheté Premium mensuel</span>
+              <span class="feed-time">il y a 11 min</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Meilleures séries</div>
+              <div class="panel-title-sub">Top 5 utilisateurs · ligue Diamant</div>
+            </div>
+          </div>
+          <div class="leader-list">
+            <div class="leader-item">
+              <span class="leader-rank">1</span>
+              <span class="leader-avatar">MD</span>
+              <span class="leader-name">Mamadou Diagne</span>
+              <span class="league-badge diamond">Diamant</span>
+              <span class="leader-streak">🔥 312</span>
+            </div>
+            <div class="leader-item">
+              <span class="leader-rank">2</span>
+              <span class="leader-avatar">KS</span>
+              <span class="leader-name">Khadija Sy</span>
+              <span class="league-badge diamond">Diamant</span>
+              <span class="leader-streak">🔥 287</span>
+            </div>
+            <div class="leader-item">
+              <span class="leader-rank">3</span>
+              <span class="leader-avatar">OT</span>
+              <span class="leader-name">Ousmane Thiam</span>
+              <span class="league-badge emerald">Émeraude</span>
+              <span class="leader-streak">🔥 254</span>
+            </div>
+            <div class="leader-item">
+              <span class="leader-rank">4</span>
+              <span class="leader-avatar">RN</span>
+              <span class="leader-name">Rokhaya Ndour</span>
+              <span class="league-badge emerald">Émeraude</span>
+              <span class="leader-streak">🔥 231</span>
+            </div>
+            <div class="leader-item">
+              <span class="leader-rank">5</span>
+              <span class="leader-avatar">CB</span>
+              <span class="leader-name">Cheikh Ba</span>
+              <span class="league-badge gold">Or</span>
+              <span class="leader-streak">🔥 198</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Configuration tarifaire</div>
+              <div class="panel-title-sub">Abonnement Premium</div>
+            </div>
+          </div>
+          <div class="pricing-body">
+            <div>
+              <span class="price-badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 15l6-6 4 4 6-8"/></svg>
+                Actif depuis le 3 juin 2026
+              </span>
+              <div class="price-display" style="margin-top:10px">
+                <span class="price-value js-price-value" id="priceValue">1,52</span>
+                <span class="price-period">€ / mois</span>
+              </div>
+            </div>
+            <div class="price-meta">
+              <div class="price-meta-row"><span class="k">Plan annuel</span><span class="v js-annual-value" id="annualValue">15,24 €</span></div>
+              <div class="price-meta-row"><span class="k">Essai gratuit</span><span class="v">7 jours</span></div>
+              <div class="price-meta-row"><span class="k">Abonnés actifs</span><span class="v">32 108</span></div>
+            </div>
+            <button class="btn-edit js-edit-price" id="editPriceBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              Modifier le tarif
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIVIDER -->
+      <div class="divider">
+        <span class="divider-label">Aperçu — Page Utilisateurs</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <!-- USERS TABLE PREVIEW -->
+      <div class="panel">
+        <div class="panel-head" style="padding-bottom:16px">
+          <div>
+            <div class="panel-title">Utilisateurs</div>
+            <div class="panel-title-sub">128 430 comptes au total</div>
+          </div>
+          <div class="search" style="width:280px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="userFilter" type="text" placeholder="Filtrer les utilisateurs…" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="users" id="usersTable">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>XP</th>
+                <th>Série</th>
+                <th>Cœurs</th>
+                <th>Statut compte</th>
+                <th>Activité</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-name="Awa Diallo" data-email="awa.diallo@gmail.com">
+                <td>
+                  <div class="u-cell">
+                    <span class="u-avatar" style="--u-c1:#6B4DFF; --u-c2:#5638CC">AD</span>
+                    <div>
+                      <div class="u-name">Awa Diallo</div>
+                      <div class="u-email">awa.diallo@gmail.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="xp-val">14 220 XP</span></td>
+                <td><span class="streak-val">🔥 62</span></td>
+                <td><span class="hearts-val"><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg></span></td>
+                <td><span class="badge premium">★ Premium</span></td>
+                <td><span class="status-dot active">Actif</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="act-view" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="gift act-gift" title="Offrir Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg></button>
+                    <button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-name="Moussa Sow" data-email="moussa.sow92@outlook.com">
+                <td>
+                  <div class="u-cell">
+                    <span class="u-avatar" style="--u-c1:#F0820C; --u-c2:#C96A0A">MS</span>
+                    <div>
+                      <div class="u-name">Moussa Sow</div>
+                      <div class="u-email">moussa.sow92@outlook.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="xp-val">31 040 XP</span></td>
+                <td><span class="streak-val">🔥 128</span></td>
+                <td><span class="hearts-val"><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg></span></td>
+                <td><span class="badge premium">★ Premium</span></td>
+                <td><span class="status-dot active">Actif</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="act-view" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="gift act-gift" title="Offrir Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg></button>
+                    <button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-name="Fatoumata Ba" data-email="f.ba.pro@yahoo.fr">
+                <td>
+                  <div class="u-cell">
+                    <span class="u-avatar" style="--u-c1:#F0B252; --u-c2:#C98A2E">FB</span>
+                    <div>
+                      <div class="u-name">Fatoumata Ba</div>
+                      <div class="u-email">f.ba.pro@yahoo.fr</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="xp-val">6 815 XP</span></td>
+                <td><span class="streak-val">🔥 14</span></td>
+                <td><span class="hearts-val"><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg></span></td>
+                <td><span class="badge free">Gratuit</span></td>
+                <td><span class="status-dot idle">Inactif 5j</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="act-view" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="gift act-gift" title="Offrir Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg></button>
+                    <button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-name="Ibrahima Fall" data-email="ibrahima.fall@gmail.com">
+                <td>
+                  <div class="u-cell">
+                    <span class="u-avatar" style="--u-c1:#6B4DFF; --u-c2:#5638CC">IF</span>
+                    <div>
+                      <div class="u-name">Ibrahima Fall</div>
+                      <div class="u-email">ibrahima.fall@gmail.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="xp-val">58 302 XP</span></td>
+                <td><span class="streak-val">🔥 312</span></td>
+                <td><span class="hearts-val"><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg></span></td>
+                <td><span class="badge premium">★ Premium</span></td>
+                <td><span class="status-dot active">Actif</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="act-view" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="gift act-gift" title="Offrir Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg></button>
+                    <button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-name="Papa Traoré" data-email="papa.traore44@hotmail.com">
+                <td>
+                  <div class="u-cell">
+                    <span class="u-avatar" style="--u-c1:#8790A3; --u-c2:#565D70">PT</span>
+                    <div>
+                      <div class="u-name">Papa Traoré</div>
+                      <div class="u-email">papa.traore44@hotmail.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="xp-val">1 204 XP</span></td>
+                <td><span class="streak-val">🔥 0</span></td>
+                <td><span class="hearts-val"><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg><svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10.2-9.3C.3 9 1 5.5 4 4.1 6.3 3 9 3.8 12 7c3-3.2 5.7-4 8-2.9 3 1.4 3.7 4.9 2.2 7.6C19.5 16.3 12 21 12 21Z"/></svg></span></td>
+                <td><span class="badge free">Gratuit</span></td>
+                <td><span class="status-dot banned">Banni</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="act-view" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="gift act-gift" title="Offrir Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg></button>
+                    <button class="danger act-unban" title="Réactiver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-foot">
+          <span id="tableFootLabel">Affichage de 1 à 5 sur 128 430 utilisateurs</span>
+          <div class="page-btns">
+            <button>‹</button>
+            <button class="active">1</button>
+            <button>2</button>
+            <button>3</button>
+            <button>…</button>
+            <button>›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- Pricing edit modal -->
+<div class="modal-overlay" id="priceModalOverlay">
+  <div class="modal">
+    <h3>Modifier le tarif Premium</h3>
+    <label>
+      Prix mensuel (€)
+      <input type="number" id="priceInputMonthly" value="1.52" min="0" step="0.01" />
+    </label>
+    <label>
+      Prix annuel (€)
+      <input type="number" id="priceInputAnnual" value="15.24" min="0" step="0.01" />
+    </label>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="priceModalCancel">Annuler</button>
+      <button class="btn-edit" id="priceModalSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 13 4 4L19 7"/></svg>
+  <span id="toastMsg">Modifications enregistrées</span>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
