@@ -1,0 +1,192 @@
+// =========================================================
+// Tarteel — Back Office
+// Client API pour le module d'authentification back-office
+// (POST /backoffice/auth/*). Centralise l'URL de base, le
+// stockage des tokens et le rafraîchissement automatique.
+// =========================================================
+
+const API_BASE_URL = 'http://localhost:4000';
+
+const TOKEN_STORAGE_KEY = 'tarteelAdminTokens';
+
+function getDeviceId() {
+  let id = localStorage.getItem('tarteelAdminDeviceId');
+  if (!id) {
+    // crypto.randomUUID() exige un contexte sécurisé (HTTPS/localhost) ; sur
+    // une page ouverte en file://, il peut être indisponible. On retombe sur
+    // un identifiant aléatoire équivalent qui ne dépend pas du contexte.
+    const randomPart = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    id = 'web-' + randomPart;
+    localStorage.setItem('tarteelAdminDeviceId', id);
+  }
+  return id;
+}
+
+function getStoredTokens() {
+  try {
+    return JSON.parse(localStorage.getItem(TOKEN_STORAGE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function storeTokens(tokens) {
+  localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(tokens));
+}
+
+function clearTokens() {
+  localStorage.removeItem(TOKEN_STORAGE_KEY);
+}
+
+function getCurrentAdmin() {
+  try {
+    return JSON.parse(localStorage.getItem('tarteelAdminProfile') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function storeCurrentAdmin(admin) {
+  localStorage.setItem('tarteelAdminProfile', JSON.stringify(admin));
+}
+
+/** Redirige vers la page de connexion, sauf si on y est déjà. */
+function redirectToLogin() {
+  clearTokens();
+  localStorage.removeItem('tarteelAdminProfile');
+  if (!window.location.pathname.endsWith('connexion.html')) {
+    window.location.href = 'connexion.html';
+  }
+}
+
+/**
+ * Appelle POST /backoffice/auth/refresh avec le refresh token stocké.
+ * Retourne les nouveaux tokens, ou null si le refresh a échoué (session à refaire).
+ */
+async function refreshSession() {
+  const tokens = getStoredTokens();
+  if (!tokens?.refreshToken) return null;
+  try {
+    const res = await fetch(`${API_BASE_URL}/backoffice/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: tokens.refreshToken, deviceId: getDeviceId() }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const newTokens = { accessToken: data.accessToken, refreshToken: data.refreshToken };
+    storeTokens(newTokens);
+    storeCurrentAdmin(data.admin);
+    return newTokens;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Appelle l'API back-office. Ajoute automatiquement le token d'accès, et
+ * tente UN rafraîchissement silencieux si la réponse est 401 (token expiré).
+ * Lève une erreur avec `.code` (le code d'erreur renvoyé par l'API) en cas
+ * d'échec, pour que les appelants puissent afficher un message ciblé.
+ */
+async function apiFetch(path, options = {}) {
+  const tokens = getStoredTokens();
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
+
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  } catch (networkErr) {
+    const err = new Error('Impossible de joindre le serveur Tarteel. Vérifiez votre connexion.');
+    err.code = 'NETWORK_ERROR';
+    throw err;
+  }
+
+  if (res.status === 401 && tokens?.refreshToken && !options._retried) {
+    const refreshed = await refreshSession();
+    if (refreshed) {
+      return apiFetch(path, { ...options, _retried: true });
+    }
+    redirectToLogin();
+    const err = new Error('Session expirée, reconnectez-vous.');
+    err.code = 'SESSION_EXPIRED';
+    throw err;
+  }
+
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const err = new Error(body?.error?.message || 'Une erreur est survenue');
+    err.code = body?.error?.code || 'UNKNOWN';
+    err.status = res.status;
+    throw err;
+  }
+
+  return body;
+}
+
+const adminApi = {
+  async login(email, password) {
+    const data = await apiFetch('/backoffice/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, deviceId: getDeviceId() }),
+    });
+    storeTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+    storeCurrentAdmin(data.admin);
+    return data.admin;
+  },
+
+  async logout() {
+    const tokens = getStoredTokens();
+    try {
+      await apiFetch('/backoffice/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify({ refreshToken: tokens?.refreshToken }),
+      });
+    } catch {
+      // On efface la session locale même si l'appel réseau échoue.
+    }
+    redirectToLogin();
+  },
+
+  changeOwnPassword(currentPassword, newPassword) {
+    return apiFetch('/backoffice/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
+
+  listTeam() {
+    return apiFetch('/backoffice/auth/team').then((d) => d.members);
+  },
+
+  invite(email, password, displayName, permissions) {
+    return apiFetch('/backoffice/auth/team/invite', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, displayName, permissions }),
+    });
+  },
+
+  setMemberPassword(memberId, newPassword) {
+    return apiFetch(`/backoffice/auth/team/${memberId}/password`, {
+      method: 'PATCH',
+      body: JSON.stringify({ newPassword }),
+    });
+  },
+
+  listActivity(memberId) {
+    const qs = memberId && memberId !== 'all' ? `?memberId=${encodeURIComponent(memberId)}` : '';
+    return apiFetch(`/backoffice/auth/activity-log${qs}`).then((d) => d.logs);
+  },
+
+  /** true si un access token est présent localement (ne garantit pas qu'il est encore valide). */
+  hasSession() {
+    return Boolean(getStoredTokens()?.accessToken);
+  },
+
+  /** Profil (nom, email, isOwner) du dernier login/refresh réussi, ou null. */
+  getCurrentAdmin,
+};

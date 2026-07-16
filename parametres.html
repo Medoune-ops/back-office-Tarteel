@@ -188,19 +188,7 @@
             </button>
           </div>
           <div class="feed-list" style="padding-top:12px;" id="teamMembersList">
-            <div class="feed-item member-row" style="cursor:default;" data-member-name="Fatou Ndiaye">
-              <span class="leader-avatar" style="width:32px; height:32px; border-radius:9px;">FN</span>
-              <span class="feed-text">
-                <b>Fatou Ndiaye</b><br/><span style="color:var(--text-3)">fatou@tarteel.app</span>
-                <div class="member-perms"><span class="perm-cell full">Accès total — tous les modules</span></div>
-              </span>
-              <div class="member-row-actions">
-                <span class="badge premium">Admin</span>
-                <button class="member-pwd-btn js-change-password" data-member="Fatou Ndiaye" title="Modifier le mot de passe">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </button>
-              </div>
-            </div>
+            <div class="feed-item" style="cursor:default; color:var(--text-3); font-size:12.5px;">Chargement de l'équipe…</div>
           </div>
         </div>
 
@@ -246,60 +234,10 @@
             </div>
             <div class="range-toggle" id="activityLogFilter">
               <button data-member="all" class="active">Tous</button>
-              <button data-member="Fatou Ndiaye">Fatou Ndiaye</button>
             </div>
           </div>
           <div class="activity-log-list" id="activityLogList">
-            <div class="activity-log-row" data-member="Fatou Ndiaye">
-              <span class="activity-log-icon login">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-              </span>
-              <div class="activity-log-info">
-                <div class="activity-log-text"><b>Fatou Ndiaye</b> s'est connectée</div>
-                <div class="activity-log-meta">Depuis Dakar, Sénégal · Chrome sur macOS</div>
-              </div>
-              <span class="activity-log-time">Aujourd'hui, 09:14</span>
-            </div>
-            <div class="activity-log-row" data-member="Fatou Ndiaye">
-              <span class="activity-log-icon action">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              </span>
-              <div class="activity-log-info">
-                <div class="activity-log-text"><b>Fatou Ndiaye</b> a modifié le tarif Premium mensuel (1,49 € → 1,52 €)</div>
-                <div class="activity-log-meta">Page Monétisation</div>
-              </div>
-              <span class="activity-log-time">Aujourd'hui, 09:22</span>
-            </div>
-            <div class="activity-log-row" data-member="Fatou Ndiaye">
-              <span class="activity-log-icon danger">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg>
-              </span>
-              <div class="activity-log-info">
-                <div class="activity-log-text"><b>Fatou Ndiaye</b> a banni le compte de Papa Traoré</div>
-                <div class="activity-log-meta">Page Utilisateurs</div>
-              </div>
-              <span class="activity-log-time">Hier, 18:47</span>
-            </div>
-            <div class="activity-log-row" data-member="Fatou Ndiaye">
-              <span class="activity-log-icon login">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-              </span>
-              <div class="activity-log-info">
-                <div class="activity-log-text"><b>Fatou Ndiaye</b> s'est connectée</div>
-                <div class="activity-log-meta">Depuis Dakar, Sénégal · Chrome sur macOS</div>
-              </div>
-              <span class="activity-log-time">Hier, 18:02</span>
-            </div>
-            <div class="activity-log-row" data-member="Fatou Ndiaye">
-              <span class="activity-log-icon logout">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-              </span>
-              <div class="activity-log-info">
-                <div class="activity-log-text"><b>Fatou Ndiaye</b> s'est déconnectée</div>
-                <div class="activity-log-meta">Session de 2h14</div>
-              </div>
-              <span class="activity-log-time">13 juil., 16:30</span>
-            </div>
+            <div class="activity-log-row" style="color:var(--text-3); font-size:12.5px;">Chargement du journal…</div>
           </div>
         </div>
       </div>
@@ -594,6 +532,7 @@
   <span id="toastMsg">Modifications enregistrées</span>
 </div>
 
+<script src="api.js"></script>
 <script src="app.js"></script>
 
 </body>

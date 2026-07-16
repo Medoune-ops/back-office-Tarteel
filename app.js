@@ -5,6 +5,13 @@
 // s'exécuter, afin qu'un seul fichier serve toutes les pages.
 // =========================================================
 
+// ---------- Garde d'accès : redirige vers la connexion si pas de session ----------
+// (api.js est chargé avant ce fichier sur toutes les pages — voir les <script> en fin de <body>.)
+const isLoginPage = window.location.pathname.endsWith('connexion.html');
+if (!isLoginPage && !adminApi.hasSession()) {
+  window.location.href = 'connexion.html';
+}
+
 // ---------- Thème clair/sombre ----------
 const root = document.documentElement;
 const themeToggle = document.getElementById('themeToggle');
@@ -21,7 +28,14 @@ if (themeToggle) {
 let toastTimer;
 function showToast(message) {
   const toast = document.getElementById('toast');
-  document.getElementById('toastMsg').textContent = message;
+  const toastMsg = document.getElementById('toastMsg');
+  // Certaines pages (ex: connexion.html) n'ont pas de composant toast —
+  // on se contente alors de logguer plutôt que de planter l'appelant.
+  if (!toast || !toastMsg) {
+    console.log('[toast]', message);
+    return;
+  }
+  toastMsg.textContent = message;
   toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
@@ -40,17 +54,31 @@ document.querySelectorAll('.password-toggle-btn').forEach(btn => {
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
   const loginError = document.getElementById('loginError');
-  loginForm.addEventListener('submit', (e) => {
+  const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    loginError.hidden = true;
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
-    const account = JSON.parse(localStorage.getItem('tarteelTeamAccounts') || '{}')[email.toLowerCase()];
-    if (account && account.password === password) {
-      loginError.hidden = true;
-      showToast(`Bienvenue, ${account.name}`);
-      setTimeout(() => { window.location.href = 'index.html'; }, 600);
-    } else {
+
+    loginSubmitBtn.disabled = true;
+    try {
+      const admin = await adminApi.login(email, password);
+      showToast(`Bienvenue, ${admin.displayName}`);
+      setTimeout(() => { window.location.href = 'index.html'; }, 500);
+    } catch (err) {
+      console.error('Échec de connexion:', err.code, err.status, err.message);
+      if (err.code === 'NETWORK_ERROR') {
+        loginError.textContent = err.message;
+      } else if (err.code === 'INVALID_CREDENTIALS') {
+        loginError.textContent = 'Email ou mot de passe incorrect. Vérifiez les identifiants transmis par votre administrateur.';
+      } else if (err.code === 'ADMIN_ACCOUNT_DISABLED') {
+        loginError.textContent = 'Ce compte a été désactivé. Contactez un administrateur.';
+      } else {
+        loginError.textContent = `Une erreur inattendue est survenue (${err.code || err.message || 'inconnue'}).`;
+      }
       loginError.hidden = false;
+      loginSubmitBtn.disabled = false;
     }
   });
 }
@@ -84,6 +112,21 @@ const profileBtn = document.getElementById('profileBtn');
 if (profileBtn) {
   const profilePanel = document.getElementById('profilePanel');
 
+  // Affiche le vrai admin connecté (nom, initiales, rôle) au lieu des valeurs
+  // statiques du HTML — stocké localement par api.js au login/refresh.
+  const currentAdmin = adminApi.getCurrentAdmin();
+  if (currentAdmin) {
+    const initials = currentAdmin.displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    document.querySelectorAll('.avatar-name, .profile-panel-name').forEach(el => { el.textContent = currentAdmin.displayName; });
+    document.querySelectorAll('.avatar-img, .profile-panel-avatar').forEach(el => { el.textContent = initials; });
+    const roleEl = document.querySelector('.avatar-role');
+    if (roleEl) roleEl.textContent = currentAdmin.isOwner ? 'Admin' : 'Membre';
+    const emailEl = document.querySelector('.profile-panel-email');
+    if (emailEl) emailEl.textContent = currentAdmin.email;
+    const roleBadge = document.querySelector('.profile-panel-role-row .badge');
+    if (roleBadge) roleBadge.textContent = currentAdmin.isOwner ? 'Admin' : 'Membre';
+  }
+
   profileBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     profilePanel.classList.toggle('open');
@@ -107,7 +150,7 @@ if (profileBtn) {
   if (profileLogoutBtn) {
     profileLogoutBtn.addEventListener('click', () => {
       profilePanel.classList.remove('open');
-      showToast('Déconnexion simulée — session de démonstration');
+      adminApi.logout();
     });
   }
 }
@@ -260,21 +303,73 @@ if (announceSendBtn) {
   });
 }
 
-// ---------- Comptes de l'équipe simulés (stockage local, démonstration) ----------
-function getTeamAccounts() {
-  return JSON.parse(localStorage.getItem('tarteelTeamAccounts') || '{}');
+// ---------- Équipe : correspondance libellé FR -> valeur d'enum AdminModule (API) ----------
+const MODULE_ENUM_BY_LABEL = {
+  "Vue d'ensemble": 'overview',
+  'Utilisateurs': 'users',
+  'Contenu': 'content',
+  'Monétisation': 'monetization',
+  'Analytique': 'analytics',
+  'Annonces push': 'push_announcements',
+  'Paramètres — équipe': 'team',
+};
+const MODULE_LABEL_BY_ENUM = Object.fromEntries(
+  Object.entries(MODULE_ENUM_BY_LABEL).map(([label, value]) => [value, label]),
+);
+
+const memberColors = ['#6B4DFF,#5638CC', '#F0B252,#C98A2E', '#F0820C,#C96A0A', '#1FA873,#177a52'];
+
+/** Construit la ligne HTML d'un membre (utilisée au chargement de la liste et après invitation). */
+function renderMemberRow(member, colorIndex) {
+  const initials = member.displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const colors = memberColors[colorIndex % memberColors.length];
+
+  const permsHtml = member.isOwner
+    ? '<span class="perm-cell full">Accès total — tous les modules</span>'
+    : (member.permissions || [])
+        .map(p => {
+          const label = MODULE_LABEL_BY_ENUM[p.module] || p.module;
+          if (p.canEdit) return `<span class="perm-cell full">${label} — modifier</span>`;
+          if (p.canView) return `<span class="perm-cell partial">${label} — voir</span>`;
+          return '';
+        })
+        .filter(Boolean)
+        .join('');
+
+  const item = document.createElement('div');
+  item.className = 'feed-item member-row';
+  item.style.cursor = 'default';
+  item.dataset.memberId = member.id;
+  item.dataset.memberName = member.displayName;
+  item.innerHTML = `
+    <span class="leader-avatar" style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,${colors}); color:#fff;">${initials}</span>
+    <span class="feed-text">
+      <b>${member.displayName}</b><br/><span style="color:var(--text-3)">${member.email}</span>
+      <div class="member-perms">${permsHtml}</div>
+    </span>
+    <div class="member-row-actions">
+      <span class="badge ${member.isOwner ? 'premium' : 'free'}">${member.isOwner ? 'Admin' : 'Membre'}</span>
+      <button class="member-pwd-btn js-change-password" data-member-id="${member.id}" data-member="${member.displayName}" title="Modifier le mot de passe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </button>
+    </div>
+  `;
+  return item;
 }
-function saveTeamAccounts(accounts) {
-  localStorage.setItem('tarteelTeamAccounts', JSON.stringify(accounts));
-}
-function upsertTeamAccount(name, email, password) {
-  const accounts = getTeamAccounts();
-  accounts[email.toLowerCase()] = { name, password };
-  saveTeamAccounts(accounts);
-}
-// Compte Admin par défaut, pour pouvoir tester la connexion dès le premier chargement.
-if (!getTeamAccounts()['fatou@tarteel.app']) {
-  upsertTeamAccount('Fatou Ndiaye', 'fatou@tarteel.app', 'admin1234');
+
+// ---------- Liste de l'équipe : chargée depuis l'API au lieu du HTML statique ----------
+const teamMembersList = document.getElementById('teamMembersList');
+if (teamMembersList) {
+  adminApi.listTeam()
+    .then(members => {
+      teamMembersList.innerHTML = '';
+      members.forEach((member, i) => {
+        const row = renderMemberRow(member, i);
+        teamMembersList.appendChild(row);
+        bindChangePasswordButton(row.querySelector('.js-change-password'));
+      });
+    })
+    .catch(err => showToast(err.message || "Impossible de charger l'équipe"));
 }
 
 // ---------- Invitation de membres avec permissions personnalisées (Paramètres) ----------
@@ -284,9 +379,8 @@ if (inviteModalOverlay) {
   const inviteName = document.getElementById('inviteName');
   const inviteEmail = document.getElementById('inviteEmail');
   const invitePassword = document.getElementById('invitePassword');
-  const teamMembersList = document.getElementById('teamMembersList');
-  const memberColors = ['#6B4DFF,#5638CC', '#F0B252,#C98A2E', '#F0820C,#C96A0A', '#1FA873,#177a52'];
-  let memberColorIndex = 0;
+  const inviteSaveBtn = document.getElementById('inviteModalSave');
+  let memberColorIndex = teamMembersList ? teamMembersList.children.length : 0;
 
   function resetInviteForm() {
     inviteName.value = '';
@@ -330,7 +424,7 @@ if (inviteModalOverlay) {
     });
   });
 
-  document.getElementById('inviteModalSave').addEventListener('click', () => {
+  inviteSaveBtn.addEventListener('click', async () => {
     const name = inviteName.value.trim();
     const email = inviteEmail.value.trim();
     const password = invitePassword.value;
@@ -343,54 +437,43 @@ if (inviteModalOverlay) {
       return;
     }
 
-    const perms = [];
+    const permissions = [];
     inviteModalOverlay.querySelectorAll('.perm-grid-row').forEach(row => {
-      const moduleName = row.dataset.module;
-      const view = row.querySelector('.perm-view').checked;
-      const edit = row.querySelector('.perm-edit').checked;
-      if (edit) perms.push({ moduleName, label: `${moduleName} — modifier`, level: 'full' });
-      else if (view) perms.push({ moduleName, label: `${moduleName} — voir`, level: 'partial' });
+      const label = row.dataset.module;
+      const module = MODULE_ENUM_BY_LABEL[label];
+      const canView = row.querySelector('.perm-view').checked;
+      const canEdit = row.querySelector('.perm-edit').checked;
+      if (canView || canEdit) permissions.push({ module, canView: canView || canEdit, canEdit });
     });
 
-    if (perms.length === 0) {
+    if (permissions.length === 0) {
       showToast('Cochez au moins un module avant d\'inviter');
       return;
     }
 
-    // Le compte est créé immédiatement par l'Admin, avec l'email et le mot de passe choisis.
-    upsertTeamAccount(name, email, password);
+    inviteSaveBtn.disabled = true;
+    try {
+      // Le compte est créé immédiatement côté serveur, avec l'email et le mot de passe choisis.
+      const member = await adminApi.invite(email, password, name, permissions);
+      member.permissions = permissions.map(p => ({ module: p.module, canView: p.canView, canEdit: p.canEdit }));
 
-    const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    const colors = memberColors[memberColorIndex % memberColors.length];
-    memberColorIndex++;
+      if (teamMembersList) {
+        const row = renderMemberRow(member, memberColorIndex++);
+        teamMembersList.appendChild(row);
+        bindChangePasswordButton(row.querySelector('.js-change-password'));
+      }
 
-    const permsHtml = perms.map(p => `<span class="perm-cell ${p.level}">${p.label}</span>`).join('');
-    const item = document.createElement('div');
-    item.className = 'feed-item member-row';
-    item.style.cursor = 'default';
-    item.dataset.memberName = name;
-    item.innerHTML = `
-      <span class="leader-avatar" style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,${colors}); color:#fff;">${initials}</span>
-      <span class="feed-text">
-        <b>${name}</b><br/><span style="color:var(--text-3)">${email}</span>
-        <div class="member-perms">${permsHtml}</div>
-      </span>
-      <div class="member-row-actions">
-        <span class="badge free">Membre</span>
-        <button class="member-pwd-btn js-change-password" data-member="${name}" title="Modifier le mot de passe">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </button>
-      </div>
-    `;
-    teamMembersList.appendChild(item);
-    bindChangePasswordButton(item.querySelector('.js-change-password'));
+      inviteModalOverlay.classList.remove('open');
 
-    inviteModalOverlay.classList.remove('open');
-
-    // Le lien d'invitation renvoie simplement vers la page de connexion : la personne
-    // s'y connecte avec l'email et le mot de passe que l'Admin vient de définir.
-    const inviteLink = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}connexion.html`;
-    openInviteLinkModal(name, inviteLink);
+      // Le lien d'invitation renvoie simplement vers la page de connexion : la personne
+      // s'y connecte avec l'email et le mot de passe que l'Admin vient de définir.
+      const inviteLink = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}connexion.html`;
+      openInviteLinkModal(name, inviteLink);
+    } catch (err) {
+      showToast(err.code === 'ADMIN_EMAIL_TAKEN' ? 'Cet email est déjà utilisé' : (err.message || "Échec de l'invitation"));
+    } finally {
+      inviteSaveBtn.disabled = false;
+    }
   });
 }
 
@@ -418,44 +501,117 @@ if (inviteLinkModalOverlay) {
 
 // ---------- Modal "modifier le mot de passe" (Admin uniquement, pour n'importe quel membre) ----------
 const passwordModalOverlay = document.getElementById('passwordModalOverlay');
-let currentPasswordMember = null;
+let currentPasswordMemberId = null;
+let currentPasswordMemberName = null;
 if (passwordModalOverlay) {
   const newPasswordInput = document.getElementById('newPasswordInput');
+  const passwordSaveBtn = document.getElementById('passwordModalSave');
   document.getElementById('passwordModalCancel').addEventListener('click', () => passwordModalOverlay.classList.remove('open'));
   passwordModalOverlay.addEventListener('click', (e) => { if (e.target === passwordModalOverlay) passwordModalOverlay.classList.remove('open'); });
 
-  document.getElementById('passwordModalSave').addEventListener('click', () => {
+  passwordSaveBtn.addEventListener('click', async () => {
     const newPassword = newPasswordInput.value;
     if (!newPassword || newPassword.length < 8) {
       showToast('Le mot de passe doit contenir au moins 8 caractères');
       return;
     }
-    const accounts = getTeamAccounts();
-    const entry = Object.entries(accounts).find(([, acc]) => acc.name === currentPasswordMember);
-    if (entry) {
-      accounts[entry[0]].password = newPassword;
-      saveTeamAccounts(accounts);
+    if (!currentPasswordMemberId) return;
+
+    passwordSaveBtn.disabled = true;
+    try {
+      await adminApi.setMemberPassword(currentPasswordMemberId, newPassword);
+      passwordModalOverlay.classList.remove('open');
+      newPasswordInput.value = '';
+      showToast(`Mot de passe de ${currentPasswordMemberName} mis à jour`);
+    } catch (err) {
+      showToast(err.message || 'Échec de la mise à jour du mot de passe');
+    } finally {
+      passwordSaveBtn.disabled = false;
     }
-    passwordModalOverlay.classList.remove('open');
-    newPasswordInput.value = '';
-    showToast(`Mot de passe de ${currentPasswordMember} mis à jour`);
   });
 }
 
 function bindChangePasswordButton(btn) {
   if (!btn || !passwordModalOverlay) return;
   btn.addEventListener('click', () => {
-    currentPasswordMember = btn.dataset.member;
-    document.getElementById('passwordModalTitle').textContent = `Modifier le mot de passe de ${currentPasswordMember}`;
+    currentPasswordMemberId = btn.dataset.memberId;
+    currentPasswordMemberName = btn.dataset.member;
+    document.getElementById('passwordModalTitle').textContent = `Modifier le mot de passe de ${currentPasswordMemberName}`;
     document.getElementById('newPasswordInput').value = '';
     passwordModalOverlay.classList.add('open');
   });
 }
-// Bouton déjà présent dans le HTML pour le compte Admin
-document.querySelectorAll('.js-change-password').forEach(bindChangePasswordButton);
 
 // ---------- Journal d'activité de l'équipe (Paramètres) ----------
 const activityLogFilter = document.getElementById('activityLogFilter');
+const activityLogList = document.getElementById('activityLogList');
+
+// Icône + libellé français par code d'action renvoyé par l'API.
+const ACTIVITY_ACTION_META = {
+  login: { icon: 'login', text: (m) => `<b>${m}</b> s'est connecté(e)` },
+  logout: { icon: 'logout', text: (m) => `<b>${m}</b> s'est déconnecté(e)` },
+  'team.member_invited': { icon: 'action', text: (m, log) => `<b>${m}</b> a invité ${log.metadata?.email || 'un membre'}` },
+  'team.password_reset': { icon: 'danger', text: (m, log) => `<b>${m}</b> a réinitialisé le mot de passe de ${log.metadata?.targetEmail || 'un membre'}` },
+  'team.permissions_updated': { icon: 'action', text: (m) => `<b>${m}</b> a modifié des permissions d'équipe` },
+  'account.password_changed': { icon: 'action', text: (m) => `<b>${m}</b> a changé son mot de passe` },
+};
+
+function formatActivityTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ', ' +
+    d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderActivityLogs(logs) {
+  if (!activityLogList) return;
+  if (logs.length === 0) {
+    activityLogList.innerHTML = '<div class="activity-log-row" style="color:var(--text-3); font-size:12.5px;">Aucune activité pour le moment.</div>';
+    return;
+  }
+  activityLogList.innerHTML = logs.map(log => {
+    const meta = ACTIVITY_ACTION_META[log.action] || { icon: 'action', text: (m) => `<b>${m}</b> — ${log.action}` };
+    const memberName = log.adminUser?.displayName || 'Un membre';
+    const iconSvg = {
+      login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+      action: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      danger: '<circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/>',
+    }[meta.icon];
+    return `
+      <div class="activity-log-row" data-member="${memberName}">
+        <span class="activity-log-icon ${meta.icon}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${iconSvg}</svg>
+        </span>
+        <div class="activity-log-info">
+          <div class="activity-log-text">${meta.text(memberName, log)}</div>
+          ${log.ipAddress ? `<div class="activity-log-meta">Depuis ${log.ipAddress}</div>` : ''}
+        </div>
+        <span class="activity-log-time">${formatActivityTime(log.createdAt)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+if (activityLogList) {
+  adminApi.listActivity('all')
+    .then(logs => {
+      renderActivityLogs(logs);
+      // Construit le filtre par membre à partir des logs réellement présents.
+      const names = [...new Set(logs.map(l => l.adminUser?.displayName).filter(Boolean))];
+      if (activityLogFilter && names.length > 1) {
+        names.forEach(name => {
+          const btn = document.createElement('button');
+          btn.dataset.member = name;
+          btn.textContent = name;
+          activityLogFilter.appendChild(btn);
+        });
+      }
+    })
+    .catch(err => {
+      activityLogList.innerHTML = `<div class="activity-log-row" style="color:var(--text-3); font-size:12.5px;">${err.message || 'Impossible de charger le journal.'}</div>`;
+    });
+}
+
 if (activityLogFilter) {
   activityLogFilter.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
