@@ -27,6 +27,34 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
 }
 
+// ---------- Afficher / masquer un champ mot de passe ----------
+document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.target);
+    if (!target) return;
+    target.type = target.type === 'password' ? 'text' : 'password';
+  });
+});
+
+// ---------- Page de connexion (connexion.html) ----------
+const loginForm = document.getElementById('loginForm');
+if (loginForm) {
+  const loginError = document.getElementById('loginError');
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const account = JSON.parse(localStorage.getItem('tarteelTeamAccounts') || '{}')[email.toLowerCase()];
+    if (account && account.password === password) {
+      loginError.hidden = true;
+      showToast(`Bienvenue, ${account.name}`);
+      setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    } else {
+      loginError.hidden = false;
+    }
+  });
+}
+
 // ---------- Panneau de notifications (cloche topbar) ----------
 const notifBtn = document.getElementById('notifBtn');
 if (notifBtn) {
@@ -232,12 +260,30 @@ if (announceSendBtn) {
   });
 }
 
+// ---------- Comptes de l'équipe simulés (stockage local, démonstration) ----------
+function getTeamAccounts() {
+  return JSON.parse(localStorage.getItem('tarteelTeamAccounts') || '{}');
+}
+function saveTeamAccounts(accounts) {
+  localStorage.setItem('tarteelTeamAccounts', JSON.stringify(accounts));
+}
+function upsertTeamAccount(name, email, password) {
+  const accounts = getTeamAccounts();
+  accounts[email.toLowerCase()] = { name, password };
+  saveTeamAccounts(accounts);
+}
+// Compte Admin par défaut, pour pouvoir tester la connexion dès le premier chargement.
+if (!getTeamAccounts()['fatou@tarteel.app']) {
+  upsertTeamAccount('Fatou Ndiaye', 'fatou@tarteel.app', 'admin1234');
+}
+
 // ---------- Invitation de membres avec permissions personnalisées (Paramètres) ----------
 const inviteModalOverlay = document.getElementById('inviteModalOverlay');
 if (inviteModalOverlay) {
   const inviteMemberBtn = document.getElementById('inviteMemberBtn');
   const inviteName = document.getElementById('inviteName');
   const inviteEmail = document.getElementById('inviteEmail');
+  const invitePassword = document.getElementById('invitePassword');
   const teamMembersList = document.getElementById('teamMembersList');
   const memberColors = ['#6B4DFF,#5638CC', '#F0B252,#C98A2E', '#F0820C,#C96A0A', '#1FA873,#177a52'];
   let memberColorIndex = 0;
@@ -245,6 +291,7 @@ if (inviteModalOverlay) {
   function resetInviteForm() {
     inviteName.value = '';
     inviteEmail.value = '';
+    invitePassword.value = '';
     inviteModalOverlay.querySelectorAll('.perm-grid-row').forEach(row => {
       const view = row.querySelector('.perm-view');
       const edit = row.querySelector('.perm-edit');
@@ -286,8 +333,13 @@ if (inviteModalOverlay) {
   document.getElementById('inviteModalSave').addEventListener('click', () => {
     const name = inviteName.value.trim();
     const email = inviteEmail.value.trim();
+    const password = invitePassword.value;
     if (!name || !email) {
       showToast('Renseignez un nom et un email avant d\'inviter');
+      return;
+    }
+    if (!password || password.length < 8) {
+      showToast('Le mot de passe doit contenir au moins 8 caractères');
       return;
     }
 
@@ -305,37 +357,164 @@ if (inviteModalOverlay) {
       return;
     }
 
+    // Le compte est créé immédiatement par l'Admin, avec l'email et le mot de passe choisis.
+    upsertTeamAccount(name, email, password);
+
     const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
     const colors = memberColors[memberColorIndex % memberColors.length];
     memberColorIndex++;
 
     const permsHtml = perms.map(p => `<span class="perm-cell ${p.level}">${p.label}</span>`).join('');
     const item = document.createElement('div');
-    item.className = 'feed-item';
+    item.className = 'feed-item member-row';
     item.style.cursor = 'default';
+    item.dataset.memberName = name;
     item.innerHTML = `
       <span class="leader-avatar" style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,${colors}); color:#fff;">${initials}</span>
       <span class="feed-text">
         <b>${name}</b><br/><span style="color:var(--text-3)">${email}</span>
         <div class="member-perms">${permsHtml}</div>
       </span>
-      <span class="badge free" style="margin-left:auto; flex-shrink:0;">Invité</span>
+      <div class="member-row-actions">
+        <span class="badge free">Membre</span>
+        <button class="member-pwd-btn js-change-password" data-member="${name}" title="Modifier le mot de passe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </div>
     `;
     teamMembersList.appendChild(item);
+    bindChangePasswordButton(item.querySelector('.js-change-password'));
 
     inviteModalOverlay.classList.remove('open');
-    showToast(`${name} a été invité avec des permissions personnalisées`);
+
+    // Le lien d'invitation renvoie simplement vers la page de connexion : la personne
+    // s'y connecte avec l'email et le mot de passe que l'Admin vient de définir.
+    const inviteLink = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}connexion.html`;
+    openInviteLinkModal(name, inviteLink);
+  });
+}
+
+// ---------- Modal "lien d'invitation" affiché après création d'un membre ----------
+const inviteLinkModalOverlay = document.getElementById('inviteLinkModalOverlay');
+function openInviteLinkModal(name, link) {
+  if (!inviteLinkModalOverlay) {
+    showToast(`${name} a été invité — transmettez-lui ses identifiants`);
+    return;
+  }
+  document.getElementById('inviteLinkModalText').textContent =
+    `${name} a été créé. Transmettez-lui ce lien ainsi que l'email et le mot de passe que vous avez définis — il pourra se connecter directement.`;
+  document.getElementById('inviteLinkInput').value = link;
+  inviteLinkModalOverlay.classList.add('open');
+}
+if (inviteLinkModalOverlay) {
+  document.getElementById('inviteLinkModalClose').addEventListener('click', () => inviteLinkModalOverlay.classList.remove('open'));
+  inviteLinkModalOverlay.addEventListener('click', (e) => { if (e.target === inviteLinkModalOverlay) inviteLinkModalOverlay.classList.remove('open'); });
+  document.getElementById('inviteLinkCopyBtn').addEventListener('click', () => {
+    const input = document.getElementById('inviteLinkInput');
+    input.select();
+    navigator.clipboard?.writeText(input.value).then(() => showToast('Lien copié dans le presse-papiers'));
+  });
+}
+
+// ---------- Modal "modifier le mot de passe" (Admin uniquement, pour n'importe quel membre) ----------
+const passwordModalOverlay = document.getElementById('passwordModalOverlay');
+let currentPasswordMember = null;
+if (passwordModalOverlay) {
+  const newPasswordInput = document.getElementById('newPasswordInput');
+  document.getElementById('passwordModalCancel').addEventListener('click', () => passwordModalOverlay.classList.remove('open'));
+  passwordModalOverlay.addEventListener('click', (e) => { if (e.target === passwordModalOverlay) passwordModalOverlay.classList.remove('open'); });
+
+  document.getElementById('passwordModalSave').addEventListener('click', () => {
+    const newPassword = newPasswordInput.value;
+    if (!newPassword || newPassword.length < 8) {
+      showToast('Le mot de passe doit contenir au moins 8 caractères');
+      return;
+    }
+    const accounts = getTeamAccounts();
+    const entry = Object.entries(accounts).find(([, acc]) => acc.name === currentPasswordMember);
+    if (entry) {
+      accounts[entry[0]].password = newPassword;
+      saveTeamAccounts(accounts);
+    }
+    passwordModalOverlay.classList.remove('open');
+    newPasswordInput.value = '';
+    showToast(`Mot de passe de ${currentPasswordMember} mis à jour`);
+  });
+}
+
+function bindChangePasswordButton(btn) {
+  if (!btn || !passwordModalOverlay) return;
+  btn.addEventListener('click', () => {
+    currentPasswordMember = btn.dataset.member;
+    document.getElementById('passwordModalTitle').textContent = `Modifier le mot de passe de ${currentPasswordMember}`;
+    document.getElementById('newPasswordInput').value = '';
+    passwordModalOverlay.classList.add('open');
+  });
+}
+// Bouton déjà présent dans le HTML pour le compte Admin
+document.querySelectorAll('.js-change-password').forEach(bindChangePasswordButton);
+
+// ---------- Journal d'activité de l'équipe (Paramètres) ----------
+const activityLogFilter = document.getElementById('activityLogFilter');
+if (activityLogFilter) {
+  activityLogFilter.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    activityLogFilter.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const member = btn.dataset.member;
+    document.querySelectorAll('#activityLogList .activity-log-row').forEach(row => {
+      row.hidden = member !== 'all' && row.dataset.member !== member;
+    });
   });
 }
 
 // ---------- Interrupteurs génériques (Monétisation / Paramètres) ----------
 document.querySelectorAll('.switch').forEach(sw => {
+  if (sw.id === 'eventPremiumSwitch') return; // géré séparément avec confirmation
   sw.addEventListener('click', () => {
     sw.classList.toggle('on');
     const label = sw.closest('.toggle-row').querySelector('.toggle-row-title').textContent;
     showToast(`${label} ${sw.classList.contains('on') ? 'activé' : 'désactivé'}`);
   });
 });
+
+// ---------- Premium gratuit pour tous (événement type Ramadan) ----------
+const eventPremiumSwitch = document.getElementById('eventPremiumSwitch');
+if (eventPremiumSwitch) {
+  const eventPremiumModalOverlay = document.getElementById('eventPremiumModalOverlay');
+  const eventPremiumModalTitle = document.getElementById('eventPremiumModalTitle');
+  const eventPremiumModalBody = document.getElementById('eventPremiumModalBody');
+  const eventPremiumModalConfirm = document.getElementById('eventPremiumModalConfirm');
+  const eventPremiumStatus = document.getElementById('eventPremiumStatus');
+  const eventPremiumCard = eventPremiumSwitch.closest('.event-premium-card');
+
+  eventPremiumSwitch.addEventListener('click', () => {
+    const willActivate = !eventPremiumSwitch.classList.contains('on');
+    if (willActivate) {
+      eventPremiumModalTitle.textContent = 'Activer Premium pour tous les utilisateurs ?';
+      eventPremiumModalBody.textContent = "Tous les utilisateurs (128 430 comptes, dont 96 322 actuellement gratuits) auront un accès complet aux fonctionnalités Premium sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
+      eventPremiumModalConfirm.textContent = 'Activer';
+    } else {
+      eventPremiumModalTitle.textContent = 'Désactiver Premium gratuit pour tous ?';
+      eventPremiumModalBody.textContent = "Les utilisateurs sans abonnement payant repasseront immédiatement en offre gratuite et perdront l'accès aux fonctionnalités Premium.";
+      eventPremiumModalConfirm.textContent = 'Désactiver';
+    }
+    eventPremiumModalOverlay.classList.add('open');
+  });
+
+  document.getElementById('eventPremiumModalCancel').addEventListener('click', () => eventPremiumModalOverlay.classList.remove('open'));
+  eventPremiumModalOverlay.addEventListener('click', (e) => { if (e.target === eventPremiumModalOverlay) eventPremiumModalOverlay.classList.remove('open'); });
+
+  eventPremiumModalConfirm.addEventListener('click', () => {
+    eventPremiumSwitch.classList.toggle('on');
+    const isOn = eventPremiumSwitch.classList.contains('on');
+    eventPremiumStatus.textContent = isOn ? 'Activé pour tous' : 'Désactivé';
+    eventPremiumCard.classList.toggle('active', isOn);
+    eventPremiumModalOverlay.classList.remove('open');
+    showToast(isOn ? 'Premium gratuit activé pour tous les utilisateurs' : 'Premium gratuit désactivé pour tous les utilisateurs');
+  });
+}
 
 // =========================================================
 // Page : Vue d'ensemble
@@ -390,9 +569,7 @@ if (usersTable) {
     const row = btn.closest('tr');
     const name = row.dataset.name;
     if (btn.classList.contains('act-view')) {
-      showToast(`Fiche de ${name} ouverte`);
-    } else if (btn.classList.contains('act-gift')) {
-      showToast(`Premium offert à ${name}`);
+      window.location.href = `utilisateurs.html?q=${encodeURIComponent(name)}`;
     } else if (btn.classList.contains('act-ban')) {
       const statusEl = row.querySelector('.status-dot');
       statusEl.className = 'status-dot banned';
@@ -461,10 +638,80 @@ function actionsHtml(activity) {
     ? '<button class="danger act-unban" title="Réactiver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>'
     : '<button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>';
   return `<div class="row-actions">
-    <button class="act-view" title="Voir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button class="gift act-gift" title="Offrir Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg></button>
+    <button class="act-view" title="Voir la fiche et offrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     ${banBtn}
   </div>`;
+}
+
+// ---------- Modal Fiche utilisateur : offrir cœurs, gemmes, Premium ----------
+const userModalOverlay = document.getElementById('userModalOverlay');
+let currentModalUser = null;
+
+function refreshUserModal() {
+  if (!userModalOverlay || !currentModalUser) return;
+  const u = currentModalUser;
+  document.getElementById('userModalInitials').textContent = u.initials;
+  document.getElementById('userModalInitials').style.background = `linear-gradient(135deg, ${u.c1}, ${u.c2})`;
+  document.getElementById('userModalName').textContent = u.name;
+  document.getElementById('userModalEmail').textContent = u.email;
+  document.getElementById('userModalHearts').innerHTML = heartsHtml(u.hearts);
+  document.getElementById('userModalGems').textContent = `${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}`;
+  document.getElementById('userModalStreak').textContent = `${ICON_FLAME} ${u.streak}`;
+  document.getElementById('userModalStatus').innerHTML = statusBadge(u.status);
+
+  const premiumInfo = document.getElementById('userModalPremiumInfo');
+  if (u.status === 'premium') {
+    premiumInfo.textContent = u.premiumUntil ? `Premium actif jusqu'au ${u.premiumUntil}` : 'Premium actif (abonnement payant)';
+  } else {
+    premiumInfo.textContent = 'Compte gratuit — aucun accès Premium actif';
+  }
+}
+
+function openUserModal(u) {
+  if (!userModalOverlay) return;
+  currentModalUser = u;
+  refreshUserModal();
+  document.getElementById('grantHeartsInput').value = 1;
+  document.getElementById('grantGemsInput').value = 100;
+  document.getElementById('grantPremiumDuration').value = '7';
+  userModalOverlay.classList.add('open');
+}
+
+if (userModalOverlay) {
+  document.getElementById('userModalClose').addEventListener('click', () => userModalOverlay.classList.remove('open'));
+  userModalOverlay.addEventListener('click', (e) => { if (e.target === userModalOverlay) userModalOverlay.classList.remove('open'); });
+
+  document.getElementById('grantHeartsBtn').addEventListener('click', () => {
+    const amount = Math.max(1, Math.min(5, Number(document.getElementById('grantHeartsInput').value) || 1));
+    currentModalUser.hearts = Math.min(5, currentModalUser.hearts + amount);
+    refreshUserModal();
+    renderUsersTableFull(document.getElementById('userFilterFull') ? document.getElementById('userFilterFull').value : '', currentStatusFilter);
+    showToast(`${amount} cœur(s) offert(s) à ${currentModalUser.name}`);
+  });
+
+  document.getElementById('grantGemsBtn').addEventListener('click', () => {
+    const amount = Math.max(1, Number(document.getElementById('grantGemsInput').value) || 0);
+    currentModalUser.gems += amount;
+    refreshUserModal();
+    renderUsersTableFull(document.getElementById('userFilterFull') ? document.getElementById('userFilterFull').value : '', currentStatusFilter);
+    showToast(`${amount.toLocaleString('fr-FR')} gemmes offertes à ${currentModalUser.name}`);
+  });
+
+  document.getElementById('grantPremiumBtn').addEventListener('click', () => {
+    const durationValue = document.getElementById('grantPremiumDuration').value;
+    const durationLabels = { '7': '7 jours', '30': '1 mois', '90': '3 mois', '365': '1 an', 'lifetime': 'à vie' };
+    currentModalUser.status = 'premium';
+    if (durationValue !== 'lifetime') {
+      const until = new Date();
+      until.setDate(until.getDate() + Number(durationValue));
+      currentModalUser.premiumUntil = until.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    } else {
+      currentModalUser.premiumUntil = null;
+    }
+    refreshUserModal();
+    renderUsersTableFull(document.getElementById('userFilterFull') ? document.getElementById('userFilterFull').value : '', currentStatusFilter);
+    showToast(`Premium offert à ${currentModalUser.name} (${durationLabels[durationValue]})`);
+  });
 }
 
 function renderUsersTableFull(filterQuery, statusFilter) {
@@ -532,9 +779,8 @@ if (usersTableFullBody) {
     const row = btn.closest('tr');
     const name = row.dataset.name;
     if (btn.classList.contains('act-view')) {
-      showToast(`Fiche de ${name} ouverte`);
-    } else if (btn.classList.contains('act-gift')) {
-      showToast(`Premium offert à ${name}`);
+      const u = usersData.find(u => u.name === name);
+      if (u) openUserModal(u);
     } else if (btn.classList.contains('act-ban')) {
       const u = usersData.find(u => u.name === name);
       if (u) u.activity = 'banned';
@@ -550,7 +796,10 @@ if (usersTableFullBody) {
 }
 
 if (usersTableFullBody) {
-  renderUsersTableFull('', 'all');
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialQuery = urlParams.get('q') || '';
+  if (initialQuery && userFilterFull) userFilterFull.value = initialQuery;
+  renderUsersTableFull(initialQuery, 'all');
 }
 
 // =========================================================

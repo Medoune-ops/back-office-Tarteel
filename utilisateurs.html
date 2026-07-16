@@ -274,6 +274,75 @@
   </div>
 </div>
 
+<!-- Modal Fiche utilisateur : offrir cœurs, gemmes, Premium -->
+<div class="modal-overlay" id="userModalOverlay">
+  <div class="modal user-modal">
+    <button class="user-modal-close" id="userModalClose" title="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg>
+    </button>
+
+    <div class="user-modal-head">
+      <span class="user-modal-avatar" id="userModalInitials"></span>
+      <div>
+        <div class="user-modal-name" id="userModalName"></div>
+        <div class="user-modal-email" id="userModalEmail"></div>
+      </div>
+    </div>
+
+    <div class="user-modal-stats">
+      <div class="user-modal-stat">
+        <span class="user-modal-stat-label">Cœurs</span>
+        <span class="user-modal-stat-value hearts-val" id="userModalHearts"></span>
+      </div>
+      <div class="user-modal-stat">
+        <span class="user-modal-stat-label">Gemmes</span>
+        <span class="user-modal-stat-value" id="userModalGems"></span>
+      </div>
+      <div class="user-modal-stat">
+        <span class="user-modal-stat-label">Série</span>
+        <span class="user-modal-stat-value" id="userModalStreak"></span>
+      </div>
+      <div class="user-modal-stat">
+        <span class="user-modal-stat-label">Statut</span>
+        <span class="user-modal-stat-value" id="userModalStatus"></span>
+      </div>
+    </div>
+
+    <div class="user-modal-section">
+      <div class="user-modal-section-title">Offrir des cœurs</div>
+      <div class="user-modal-grant-row">
+        <input type="number" id="grantHeartsInput" min="1" max="5" value="1" />
+        <span class="user-modal-grant-unit">cœur(s), max 5 au total</span>
+        <button class="btn-edit user-modal-grant-btn" id="grantHeartsBtn">Offrir</button>
+      </div>
+    </div>
+
+    <div class="user-modal-section">
+      <div class="user-modal-section-title">Offrir des gemmes</div>
+      <div class="user-modal-grant-row">
+        <input type="number" id="grantGemsInput" min="1" step="10" value="100" />
+        <span class="user-modal-grant-unit">💎 gemmes</span>
+        <button class="btn-edit user-modal-grant-btn" id="grantGemsBtn">Offrir</button>
+      </div>
+    </div>
+
+    <div class="user-modal-section">
+      <div class="user-modal-section-title">Offrir Premium</div>
+      <div class="user-modal-grant-row">
+        <select id="grantPremiumDuration">
+          <option value="7">7 jours</option>
+          <option value="30">1 mois</option>
+          <option value="90">3 mois</option>
+          <option value="365">1 an</option>
+          <option value="lifetime">À vie</option>
+        </select>
+        <button class="btn-edit user-modal-grant-btn" id="grantPremiumBtn">Offrir Premium</button>
+      </div>
+      <div class="user-modal-premium-info" id="userModalPremiumInfo"></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 13 4 4L19 7"/></svg>
   <span id="toastMsg">Modifications enregistrées</span>

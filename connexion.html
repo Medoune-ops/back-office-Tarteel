@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — Tarteel Back Office</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="mesh"></div>
+<div class="geo-texture"></div>
+
+<div class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark" style="width:44px; height:44px;"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
+      <div>
+        <div class="brand-name" style="font-size:19px;">Tarteel</div>
+        <div class="brand-sub">Back Office</div>
+      </div>
+    </div>
+
+    <div class="login-head">
+      <h1>Connexion à l'équipe</h1>
+      <p>Utilisez les identifiants qui vous ont été transmis par l'administrateur.</p>
+    </div>
+
+    <form id="loginForm" class="login-form">
+      <label>
+        Adresse email
+        <input type="email" id="loginEmail" placeholder="prenom@tarteel.app" required />
+      </label>
+      <label>
+        Mot de passe
+        <div class="password-field">
+          <input type="password" id="loginPassword" placeholder="Votre mot de passe" required />
+          <button type="button" class="password-toggle-btn" data-target="loginPassword" title="Afficher / masquer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </label>
+
+      <div class="login-error" id="loginError" hidden>
+        Email ou mot de passe incorrect. Vérifiez les identifiants transmis par votre administrateur.
+      </div>
+
+      <button type="submit" class="btn-edit" style="padding:12px;">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="login-foot">
+      Pas encore d'identifiants ? Seul un administrateur peut créer votre compte et vous les transmettre — il n'y a pas d'auto-inscription.
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
