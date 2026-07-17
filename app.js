@@ -125,6 +125,12 @@ if (profileBtn) {
     if (emailEl) emailEl.textContent = currentAdmin.email;
     const roleBadge = document.querySelector('.profile-panel-role-row .badge');
     if (roleBadge) roleBadge.textContent = currentAdmin.isOwner ? 'Admin' : 'Membre';
+    const welcomeEl = document.getElementById('overviewWelcome');
+    if (welcomeEl) {
+      const firstName = currentAdmin.displayName.split(' ')[0];
+      const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      welcomeEl.textContent = `Bienvenue ${firstName} — voici l'activité de Tarteel aujourd'hui, ${today}.`;
+    }
   }
 
   profileBtn.addEventListener('click', (e) => {
@@ -284,6 +290,8 @@ if (announceSendBtn) {
       return;
     }
     const type = typePlaceholders[currentAnnounceType];
+    const emptyState = announceHistory.querySelector('.feed-item[data-empty-state]');
+    if (emptyState) emptyState.remove();
     const entry = document.createElement('div');
     entry.className = 'feed-item';
     entry.style.cursor = 'default';
@@ -645,17 +653,26 @@ if (eventPremiumSwitch) {
   const eventPremiumStatus = document.getElementById('eventPremiumStatus');
   const eventPremiumCard = eventPremiumSwitch.closest('.event-premium-card');
 
-  eventPremiumSwitch.addEventListener('click', () => {
+  eventPremiumSwitch.addEventListener('click', async () => {
     const willActivate = !eventPremiumSwitch.classList.contains('on');
     if (willActivate) {
       eventPremiumModalTitle.textContent = 'Activer Premium pour tous les utilisateurs ?';
-      eventPremiumModalBody.textContent = "Tous les utilisateurs (128 430 comptes, dont 96 322 actuellement gratuits) auront un accès complet aux fonctionnalités Premium sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
+      eventPremiumModalBody.textContent = 'Chargement des chiffres réels…';
       eventPremiumModalConfirm.textContent = 'Activer';
-    } else {
-      eventPremiumModalTitle.textContent = 'Désactiver Premium gratuit pour tous ?';
-      eventPremiumModalBody.textContent = "Les utilisateurs sans abonnement payant repasseront immédiatement en offre gratuite et perdront l'accès aux fonctionnalités Premium.";
-      eventPremiumModalConfirm.textContent = 'Désactiver';
+      eventPremiumModalOverlay.classList.add('open');
+      try {
+        const summary = await adminApi.getMonetisationSummary();
+        const fmt = new Intl.NumberFormat('fr-FR');
+        const freeCount = summary.totalUsers - summary.activePremiumUsers;
+        eventPremiumModalBody.textContent = `Tous les utilisateurs (${fmt.format(summary.totalUsers)} comptes, dont ${fmt.format(freeCount)} actuellement gratuits) auront un accès complet aux fonctionnalités Premium sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.`;
+      } catch {
+        eventPremiumModalBody.textContent = "Tous les utilisateurs auront un accès complet aux fonctionnalités Premium sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
+      }
+      return;
     }
+    eventPremiumModalTitle.textContent = 'Désactiver Premium gratuit pour tous ?';
+    eventPremiumModalBody.textContent = "Les utilisateurs sans abonnement payant repasseront immédiatement en offre gratuite et perdront l'accès aux fonctionnalités Premium.";
+    eventPremiumModalConfirm.textContent = 'Désactiver';
     eventPremiumModalOverlay.classList.add('open');
   });
 
@@ -673,12 +690,41 @@ if (eventPremiumSwitch) {
 }
 
 // =========================================================
-// Page : Vue d'ensemble
+// Page : Vue d'ensemble — connectée aux vrais endpoints
+// backoffice/analytics, /content, /monetisation, /users
 // =========================================================
 
-// Toggle de plage temporelle
+const overviewSignupsChart = document.getElementById('overviewSignupsChart');
 const rangeLabels = { '7j': '7 derniers jours', '30j': '30 derniers jours', '90j': '90 derniers jours' };
+const rangeDays = { '7j': 7, '30j': 30, '90j': 90 };
 const rangeToggle = document.getElementById('rangeToggle');
+
+function renderOverviewSignupsChart(series) {
+  if (!overviewSignupsChart) return;
+  if (series.length === 0) {
+    overviewSignupsChart.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
+    return;
+  }
+  const max = Math.max(1, ...series.map((d) => d.count));
+  overviewSignupsChart.innerHTML = series.map((d) => {
+    const pct = Math.round((d.count / max) * 100);
+    const label = new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+    return `<div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="${label} · ${d.count} inscription${d.count > 1 ? 's' : ''}">
+      <div style="width:100%; height:${Math.max(pct, 2)}%; border-radius:3px 3px 0 0; background:linear-gradient(180deg, var(--accent), var(--secondary));"></div>
+    </div>`;
+  }).join('');
+}
+
+async function loadOverviewSignupsChart(rangeKey) {
+  if (!overviewSignupsChart) return;
+  try {
+    const series = await adminApi.getSignupsTimeseries(rangeDays[rangeKey] || 30);
+    renderOverviewSignupsChart(series);
+  } catch {
+    overviewSignupsChart.innerHTML = '<div class="content-meta">Erreur de chargement.</div>';
+  }
+}
+
 if (rangeToggle) {
   rangeToggle.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -686,6 +732,7 @@ if (rangeToggle) {
     rangeToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('chartRangeLabel').textContent = rangeLabels[btn.dataset.range];
+    loadOverviewSignupsChart(btn.dataset.range);
   });
 }
 
@@ -695,15 +742,19 @@ const globalSearch = document.getElementById('globalSearch');
 
 function filterUsersOverview(query) {
   const q = query.trim().toLowerCase();
-  const rows = document.querySelectorAll('#usersTable tbody tr');
+  const rows = document.querySelectorAll('#usersTable tbody tr[data-user-id]');
   let visible = 0;
   rows.forEach(row => {
-    const match = row.dataset.name.toLowerCase().includes(q) || row.dataset.email.toLowerCase().includes(q);
+    const match = (row.dataset.name || '').toLowerCase().includes(q) || (row.dataset.email || '').toLowerCase().includes(q);
     row.classList.toggle('row-hidden', !match);
     if (match) visible++;
   });
-  document.getElementById('tableFootLabel').textContent =
-    q ? `${visible} résultat(s) sur 128 430 utilisateurs` : `Affichage de 1 à 5 sur 128 430 utilisateurs`;
+  const footLabel = document.getElementById('tableFootLabel');
+  if (footLabel) {
+    footLabel.textContent = q
+      ? `${visible} résultat(s) parmi les ${rows.length} derniers inscrits`
+      : `Affichage des ${rows.length} derniers inscrits · voir la page Utilisateurs pour la liste complète`;
+  }
 }
 
 if (userFilter) {
@@ -716,55 +767,199 @@ if (globalSearch) {
   });
 }
 
-// Actions ligne (voir / offrir / bannir) sur l'aperçu de la table
-const usersTable = document.getElementById('usersTable');
-if (usersTable) {
-  usersTable.addEventListener('click', (e) => {
+// Actions ligne (voir / bannir) sur l'aperçu de la table — mêmes helpers que la page Utilisateurs
+const overviewUsersBody = document.getElementById('overviewUsersBody');
+let overviewUsersById = new Map();
+
+function renderOverviewUsersRows(users) {
+  if (!overviewUsersBody) return;
+  overviewUsersById = new Map(users.map(u => [u.id, u]));
+  if (users.length === 0) {
+    overviewUsersBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-3); padding:20px;">Aucun utilisateur.</td></tr>';
+    return;
+  }
+  overviewUsersBody.innerHTML = users.map(u => `
+    <tr data-user-id="${u.id}" data-name="${u.displayName}" data-email="${u.email}">
+      <td>
+        <div class="u-cell">
+          <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
+          <div>
+            <div class="u-name">${u.displayName}</div>
+            <div class="u-email">${u.email}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="xp-val">${u.xp.toLocaleString('fr-FR')} XP</span></td>
+      <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
+      <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
+      <td>${statusBadge(u.isPremium)}</td>
+      <td>${activityDot(u.isBanned)}</td>
+      <td>${actionsHtml(u.isBanned)}</td>
+    </tr>
+  `).join('');
+}
+
+if (overviewUsersBody) {
+  overviewUsersBody.addEventListener('click', async (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
     const row = btn.closest('tr');
-    const name = row.dataset.name;
+    const userId = row.dataset.userId;
+    const user = overviewUsersById.get(userId);
     if (btn.classList.contains('act-view')) {
-      window.location.href = `utilisateurs.html?q=${encodeURIComponent(name)}`;
+      window.location.href = `utilisateurs.html?q=${encodeURIComponent(row.dataset.name)}`;
     } else if (btn.classList.contains('act-ban')) {
-      const statusEl = row.querySelector('.status-dot');
-      statusEl.className = 'status-dot banned';
-      statusEl.textContent = 'Banni';
-      btn.classList.remove('act-ban');
-      btn.classList.add('act-unban');
-      btn.title = 'Réactiver';
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>';
-      showToast(`${name} a été banni`);
+      try {
+        await adminApi.banUser(userId);
+        showToast(`${user.displayName} a été banni`);
+        loadOverviewUsers();
+      } catch (err) {
+        showToast(err.message || 'Échec du bannissement');
+      }
     } else if (btn.classList.contains('act-unban')) {
-      const statusEl = row.querySelector('.status-dot');
-      statusEl.className = 'status-dot active';
-      statusEl.textContent = 'Actif';
-      btn.classList.remove('act-unban');
-      btn.classList.add('act-ban');
-      btn.title = 'Bannir';
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg>';
-      showToast(`${name} a été réactivé`);
+      try {
+        await adminApi.unbanUser(userId);
+        showToast(`${user.displayName} a été réactivé`);
+        loadOverviewUsers();
+      } catch (err) {
+        showToast(err.message || 'Échec de la réactivation');
+      }
     }
   });
 }
 
+async function loadOverviewUsers() {
+  if (!overviewUsersBody) return;
+  try {
+    const { users, pagination } = await adminApi.listUsers({ page: 1, pageSize: 5 });
+    renderOverviewUsersRows(users);
+    const totalLabel = document.getElementById('overviewUsersTotalLabel');
+    if (totalLabel) totalLabel.textContent = `${pagination.total.toLocaleString('fr-FR')} comptes au total`;
+    const footLabel = document.getElementById('tableFootLabel');
+    if (footLabel) footLabel.textContent = `Affichage des ${users.length} derniers inscrits · voir la page Utilisateurs pour la liste complète`;
+  } catch (err) {
+    overviewUsersBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+  }
+}
+
+function renderOverviewFeed(users) {
+  const feedList = document.getElementById('feedList');
+  if (!feedList) return;
+  if (users.length === 0) {
+    feedList.innerHTML = '<div class="feed-item"><span class="feed-text">Aucune inscription récente.</span></div>';
+    return;
+  }
+  feedList.innerHTML = users.map((u) => {
+    const date = new Date(u.createdAt);
+    const time = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `
+    <div class="feed-item">
+      <span class="feed-icon" style="--fi-bg: var(--accent-dim); --fi-color: var(--accent)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+      </span>
+      <span class="feed-text"><b>${u.displayName}</b> s'est inscrit</span>
+      <span class="feed-time">${time}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderOverviewLeaderboard(users) {
+  const leaderList = document.getElementById('leaderList');
+  const sub = document.getElementById('leaderListSub');
+  if (!leaderList) return;
+  if (sub) sub.textContent = `Top ${users.length} utilisateurs par série`;
+  if (users.length === 0) {
+    leaderList.innerHTML = '<div class="leader-item"><span class="leader-name">Aucune série en cours.</span></div>';
+    return;
+  }
+  leaderList.innerHTML = users.map((u, i) => `
+    <div class="leader-item">
+      <span class="leader-rank">${i + 1}</span>
+      <span class="leader-avatar">${u.avatarInitials}</span>
+      <span class="leader-name">${u.displayName}</span>
+      ${leagueBadge(u.leagueTier ? { tier: u.leagueTier } : null)}
+      <span class="leader-streak">${ICON_FLAME} ${u.streak}</span>
+    </div>
+  `).join('');
+}
+
+function renderOverviewDonut(activePremium, totalUsers) {
+  const free = Math.max(0, totalUsers - activePremium);
+  const premiumPct = totalUsers > 0 ? Math.round((activePremium / totalUsers) * 100) : 0;
+  const freePct = 100 - premiumPct;
+  const circumference = 477.5;
+  const arc = document.getElementById('donutPremiumArc');
+  if (arc) arc.setAttribute('stroke-dasharray', `${(premiumPct / 100) * circumference} ${circumference}`);
+  const freePctText = document.getElementById('donutFreePct');
+  if (freePctText) freePctText.textContent = `${freePct}%`;
+  const freePctLabel = document.getElementById('donutFreePctLabel');
+  if (freePctLabel) freePctLabel.textContent = `${freePct}%`;
+  const premiumPctLabel = document.getElementById('donutPremiumPctLabel');
+  if (premiumPctLabel) premiumPctLabel.textContent = `${premiumPct}%`;
+  const freeCount = document.getElementById('donutFreeCount');
+  if (freeCount) freeCount.textContent = `Gratuit · ${free.toLocaleString('fr-FR')}`;
+  const premiumCount = document.getElementById('donutPremiumCount');
+  if (premiumCount) premiumCount.textContent = `Premium · ${activePremium.toLocaleString('fr-FR')}`;
+}
+
+async function refreshOverviewPage() {
+  const fmt = new Intl.NumberFormat('fr-FR');
+  try {
+    const [analytics, monetisation, content, topStreaks] = await Promise.all([
+      adminApi.getAnalyticsSummary(),
+      adminApi.getMonetisationSummary(),
+      adminApi.getContentSummary(),
+      adminApi.getTopStreaks(5),
+    ]);
+
+    const kpiUsers = document.getElementById('kpiOverviewUsers');
+    if (kpiUsers) kpiUsers.textContent = fmt.format(analytics.totalUsers);
+    const kpiUsersSub = document.getElementById('kpiOverviewUsersSub');
+    if (kpiUsersSub) kpiUsersSub.textContent = `${fmt.format(analytics.dau)} actifs aujourd'hui`;
+
+    const kpiSignups = document.getElementById('kpiOverviewSignups');
+    if (kpiSignups) kpiSignups.textContent = fmt.format(analytics.signups7d);
+    const kpiSignupsSub = document.getElementById('kpiOverviewSignupsSub');
+    if (kpiSignupsSub) kpiSignupsSub.textContent = `${fmt.format(analytics.signups30d)} sur 30 jours`;
+
+    const kpiLessons = document.getElementById('kpiOverviewLessons');
+    if (kpiLessons) kpiLessons.textContent = fmt.format(content.lessonCount);
+    const kpiLessonsSub = document.getElementById('kpiOverviewLessonsSub');
+    if (kpiLessonsSub) kpiLessonsSub.textContent = `${content.avgCompletionPct}% de complétion moyenne`;
+
+    const kpiConversion = document.getElementById('kpiOverviewConversion');
+    if (kpiConversion) kpiConversion.textContent = `${monetisation.premiumConversionPct}%`;
+    const kpiConversionSub = document.getElementById('kpiOverviewConversionSub');
+    if (kpiConversionSub) kpiConversionSub.textContent = `${fmt.format(monetisation.activePremiumUsers)} abonnés actifs`;
+
+    const overviewActivePremium = document.getElementById('overviewActivePremium');
+    if (overviewActivePremium) overviewActivePremium.textContent = fmt.format(monetisation.activePremiumUsers);
+
+    renderOverviewDonut(monetisation.activePremiumUsers, analytics.totalUsers);
+    renderOverviewLeaderboard(topStreaks);
+  } catch (err) {
+    showToast(err.message || 'Erreur de chargement de la vue d\'ensemble');
+  }
+
+  loadOverviewSignupsChart('30j');
+
+  try {
+    const { users } = await adminApi.listUsers({ page: 1, pageSize: 5 });
+    renderOverviewFeed(users);
+  } catch {
+    // Le flux "dernières inscriptions" reste vide si l'appel échoue ; les KPI ci-dessus l'ont déjà signalé.
+  }
+
+  loadOverviewUsers();
+}
+
 // =========================================================
-// Page : Utilisateurs
+// Page : Utilisateurs — connectée à GET/POST /backoffice/users/*
 // =========================================================
 
-const usersData = [
-  { name: 'Awa Diallo', email: 'awa.diallo@gmail.com', initials: 'AD', c1: '#6B4DFF', c2: '#5638CC', xp: '14 220 XP', streak: '62', hearts: 5, gems: 1240, league: 'gold', status: 'premium', activity: 'active' },
-  { name: 'Moussa Sow', email: 'moussa.sow92@outlook.com', initials: 'MS', c1: '#F0820C', c2: '#C96A0A', xp: '31 040 XP', streak: '128', hearts: 3, gems: 3820, league: 'diamond', status: 'premium', activity: 'active' },
-  { name: 'Fatoumata Ba', email: 'f.ba.pro@yahoo.fr', initials: 'FB', c1: '#F0B252', c2: '#C98A2E', xp: '6 815 XP', streak: '14', hearts: 1, gems: 210, league: 'silver', status: 'free', activity: 'idle' },
-  { name: 'Ibrahima Fall', email: 'ibrahima.fall@gmail.com', initials: 'IF', c1: '#6B4DFF', c2: '#5638CC', xp: '58 302 XP', streak: '312', hearts: 5, gems: 7150, league: 'diamond', status: 'premium', activity: 'active' },
-  { name: 'Papa Traoré', email: 'papa.traore44@hotmail.com', initials: 'PT', c1: '#8790A3', c2: '#565D70', xp: '1 204 XP', streak: '0', hearts: 0, gems: 0, league: 'bronze', status: 'banned', activity: 'banned' },
-  { name: 'Aissatou Diop', email: 'aissatou.diop@gmail.com', initials: 'AD', c1: '#F0820C', c2: '#C96A0A', xp: '22 640 XP', streak: '87', hearts: 4, gems: 2050, league: 'emerald', status: 'premium', activity: 'active' },
-  { name: 'Cheikh Ba', email: 'cheikh.ba@gmail.com', initials: 'CB', c1: '#6B4DFF', c2: '#5638CC', xp: '19 502 XP', streak: '198', hearts: 5, gems: 1580, league: 'gold', status: 'free', activity: 'active' },
-  { name: 'Khadija Sy', email: 'khadija.sy21@yahoo.fr', initials: 'KS', c1: '#F0B252', c2: '#C98A2E', xp: '27 118 XP', streak: '287', hearts: 4, gems: 4300, league: 'diamond', status: 'premium', activity: 'active' },
-  { name: 'Rokhaya Ndour', email: 'rokhaya.ndour@outlook.com', initials: 'RN', c1: '#8790A3', c2: '#565D70', xp: '9 340 XP', streak: '5', hearts: 2, gems: 60, league: 'bronze', status: 'free', activity: 'idle' },
-];
-
+const leagueTierToKey = { 1: 'bronze', 2: 'silver', 3: 'gold', 4: 'emerald', 5: 'diamond' };
 const leagueLabels = { bronze: 'Bronze', silver: 'Argent', gold: 'Or', emerald: 'Émeraude', diamond: 'Diamant' };
+const userAvatarColors = ['#6B4DFF,#5638CC', '#F0820C,#C96A0A', '#F0B252,#C98A2E', '#8790A3,#565D70', '#1FA873,#177a52'];
 
 // Flamme et gemme : mêmes emojis natifs que dans l'app mobile (pas d'icône vectorielle côté app).
 const ICON_FLAME = '🔥';
@@ -777,26 +972,33 @@ function heartsHtml(n) {
   return ICON_HEART_FILLED.repeat(n) + ICON_HEART_EMPTY.repeat(5 - n);
 }
 function leagueBadge(league) {
-  return `<span class="league-badge ${league}">${leagueLabels[league]}</span>`;
+  if (!league) return '<span class="league-badge bronze">Sans ligue</span>';
+  const key = leagueTierToKey[league.tier] || 'bronze';
+  return `<span class="league-badge ${key}">${leagueLabels[key]}</span>`;
 }
-function statusBadge(status) {
-  return status === 'premium'
+function statusBadge(isPremium) {
+  return isPremium
     ? '<span class="badge premium">★ Premium</span>'
     : '<span class="badge free">Gratuit</span>';
 }
-function activityDot(activity) {
-  if (activity === 'active') return '<span class="status-dot active">Actif</span>';
-  if (activity === 'idle') return '<span class="status-dot idle">Inactif 5j</span>';
-  return '<span class="status-dot banned">Banni</span>';
+function activityDot(isBanned) {
+  return isBanned
+    ? '<span class="status-dot banned">Banni</span>'
+    : '<span class="status-dot active">Actif</span>';
 }
-function actionsHtml(activity) {
-  const banBtn = activity === 'banned'
+function actionsHtml(isBanned) {
+  const banBtn = isBanned
     ? '<button class="danger act-unban" title="Réactiver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>'
     : '<button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>';
   return `<div class="row-actions">
     <button class="act-view" title="Voir la fiche et offrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     ${banBtn}
   </div>`;
+}
+function avatarColorsFor(userId) {
+  let hash = 0;
+  for (let i = 0; i < userId.length; i++) hash = (hash * 31 + userId.charCodeAt(i)) >>> 0;
+  return userAvatarColors[hash % userAvatarColors.length];
 }
 
 // ---------- Modal Fiche utilisateur : offrir cœurs, gemmes, Premium ----------
@@ -806,18 +1008,21 @@ let currentModalUser = null;
 function refreshUserModal() {
   if (!userModalOverlay || !currentModalUser) return;
   const u = currentModalUser;
-  document.getElementById('userModalInitials').textContent = u.initials;
-  document.getElementById('userModalInitials').style.background = `linear-gradient(135deg, ${u.c1}, ${u.c2})`;
-  document.getElementById('userModalName').textContent = u.name;
+  const colors = avatarColorsFor(u.id);
+  document.getElementById('userModalInitials').textContent = u.avatarInitials;
+  document.getElementById('userModalInitials').style.background = `linear-gradient(135deg, ${colors})`;
+  document.getElementById('userModalName').textContent = u.displayName;
   document.getElementById('userModalEmail').textContent = u.email;
   document.getElementById('userModalHearts').innerHTML = heartsHtml(u.hearts);
   document.getElementById('userModalGems').textContent = `${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}`;
   document.getElementById('userModalStreak').textContent = `${ICON_FLAME} ${u.streak}`;
-  document.getElementById('userModalStatus').innerHTML = statusBadge(u.status);
+  document.getElementById('userModalStatus').innerHTML = statusBadge(u.isPremium);
 
   const premiumInfo = document.getElementById('userModalPremiumInfo');
-  if (u.status === 'premium') {
-    premiumInfo.textContent = u.premiumUntil ? `Premium actif jusqu'au ${u.premiumUntil}` : 'Premium actif (abonnement payant)';
+  if (u.isPremium) {
+    premiumInfo.textContent = u.premiumUntil
+      ? `Premium actif jusqu'au ${new Date(u.premiumUntil).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
+      : 'Premium actif (à vie)';
   } else {
     premiumInfo.textContent = 'Compte gratuit — aucun accès Premium actif';
   }
@@ -837,84 +1042,125 @@ if (userModalOverlay) {
   document.getElementById('userModalClose').addEventListener('click', () => userModalOverlay.classList.remove('open'));
   userModalOverlay.addEventListener('click', (e) => { if (e.target === userModalOverlay) userModalOverlay.classList.remove('open'); });
 
-  document.getElementById('grantHeartsBtn').addEventListener('click', () => {
+  document.getElementById('grantHeartsBtn').addEventListener('click', async () => {
     const amount = Math.max(1, Math.min(5, Number(document.getElementById('grantHeartsInput').value) || 1));
-    currentModalUser.hearts = Math.min(5, currentModalUser.hearts + amount);
-    refreshUserModal();
-    renderUsersTableFull(document.getElementById('userFilterFull') ? document.getElementById('userFilterFull').value : '', currentStatusFilter);
-    showToast(`${amount} cœur(s) offert(s) à ${currentModalUser.name}`);
+    try {
+      const updated = await adminApi.grantHearts(currentModalUser.id, amount);
+      currentModalUser = updated;
+      refreshUserModal();
+      refreshUsersTable();
+      showToast(`${amount} cœur(s) offert(s) à ${currentModalUser.displayName}`);
+    } catch (err) {
+      showToast(err.message || "Échec de l'octroi de cœurs");
+    }
   });
 
-  document.getElementById('grantGemsBtn').addEventListener('click', () => {
+  document.getElementById('grantGemsBtn').addEventListener('click', async () => {
     const amount = Math.max(1, Number(document.getElementById('grantGemsInput').value) || 0);
-    currentModalUser.gems += amount;
-    refreshUserModal();
-    renderUsersTableFull(document.getElementById('userFilterFull') ? document.getElementById('userFilterFull').value : '', currentStatusFilter);
-    showToast(`${amount.toLocaleString('fr-FR')} gemmes offertes à ${currentModalUser.name}`);
+    try {
+      const updated = await adminApi.grantGems(currentModalUser.id, amount);
+      currentModalUser = updated;
+      refreshUserModal();
+      refreshUsersTable();
+      showToast(`${amount.toLocaleString('fr-FR')} gemmes offertes à ${currentModalUser.displayName}`);
+    } catch (err) {
+      showToast(err.message || "Échec de l'octroi de gemmes");
+    }
   });
 
-  document.getElementById('grantPremiumBtn').addEventListener('click', () => {
+  document.getElementById('grantPremiumBtn').addEventListener('click', async () => {
     const durationValue = document.getElementById('grantPremiumDuration').value;
     const durationLabels = { '7': '7 jours', '30': '1 mois', '90': '3 mois', '365': '1 an', 'lifetime': 'à vie' };
-    currentModalUser.status = 'premium';
-    if (durationValue !== 'lifetime') {
-      const until = new Date();
-      until.setDate(until.getDate() + Number(durationValue));
-      currentModalUser.premiumUntil = until.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    } else {
-      currentModalUser.premiumUntil = null;
+    const durationDays = durationValue === 'lifetime' ? 'lifetime' : Number(durationValue);
+    try {
+      const updated = await adminApi.grantPremium(currentModalUser.id, durationDays);
+      currentModalUser = updated;
+      refreshUserModal();
+      refreshUsersTable();
+      refreshUsersKpis();
+      showToast(`Premium offert à ${currentModalUser.displayName} (${durationLabels[durationValue]})`);
+    } catch (err) {
+      showToast(err.message || "Échec de l'octroi Premium");
     }
-    refreshUserModal();
-    renderUsersTableFull(document.getElementById('userFilterFull') ? document.getElementById('userFilterFull').value : '', currentStatusFilter);
-    showToast(`Premium offert à ${currentModalUser.name} (${durationLabels[durationValue]})`);
   });
-}
-
-function renderUsersTableFull(filterQuery, statusFilter) {
-  const tbody = document.getElementById('usersTableFullBody');
-  if (!tbody) return;
-  const q = (filterQuery || '').trim().toLowerCase();
-  const sf = statusFilter || 'all';
-  const rows = usersData.filter(u => {
-    const matchesQuery = u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
-    const matchesStatus = sf === 'all' || (sf === 'banned' ? u.activity === 'banned' : u.status === sf && u.activity !== 'banned');
-    return matchesQuery && matchesStatus;
-  });
-  tbody.innerHTML = rows.map(u => `
-    <tr data-name="${u.name}" data-email="${u.email}">
-      <td>
-        <div class="u-cell">
-          <span class="u-avatar" style="--u-c1:${u.c1}; --u-c2:${u.c2}">${u.initials}</span>
-          <div>
-            <div class="u-name">${u.name}</div>
-            <div class="u-email">${u.email}</div>
-          </div>
-        </div>
-      </td>
-      <td><span class="xp-val">${u.xp}</span></td>
-      <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
-      <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
-      <td><span class="gem-val">${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}</span></td>
-      <td>${leagueBadge(u.league)}</td>
-      <td>${statusBadge(u.status)}</td>
-      <td>${activityDot(u.activity)}</td>
-      <td>${actionsHtml(u.activity)}</td>
-    </tr>
-  `).join('');
-  const footLabel = document.getElementById('tableFootLabelFull');
-  if (footLabel) {
-    footLabel.textContent = (q || sf !== 'all')
-      ? `${rows.length} résultat(s) sur 128 430 utilisateurs`
-      : `Affichage de 1 à ${rows.length} sur 128 430 utilisateurs`;
-  }
 }
 
 const userFilterFull = document.getElementById('userFilterFull');
 const userStatusFilter = document.getElementById('userStatusFilter');
+const usersTableFullBody = document.getElementById('usersTableFullBody');
 let currentStatusFilter = 'all';
+let usersById = new Map();
 
+function renderUsersRows(users, total) {
+  const tbody = document.getElementById('usersTableFullBody');
+  if (!tbody) return;
+  usersById = new Map(users.map(u => [u.id, u]));
+  tbody.innerHTML = users.map(u => `
+    <tr data-user-id="${u.id}">
+      <td>
+        <div class="u-cell">
+          <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
+          <div>
+            <div class="u-name">${u.displayName}</div>
+            <div class="u-email">${u.email}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="xp-val">${u.xp.toLocaleString('fr-FR')} XP</span></td>
+      <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
+      <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
+      <td><span class="gem-val">${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}</span></td>
+      <td>${leagueBadge(u.league)}</td>
+      <td>${statusBadge(u.isPremium)}</td>
+      <td>${activityDot(u.isBanned)}</td>
+      <td>${actionsHtml(u.isBanned)}</td>
+    </tr>
+  `).join('');
+  const footLabel = document.getElementById('tableFootLabelFull');
+  if (footLabel) {
+    footLabel.textContent = `Affichage de 1 à ${users.length} sur ${total.toLocaleString('fr-FR')} utilisateurs`;
+  }
+}
+
+async function refreshUsersTable() {
+  if (!usersTableFullBody) return;
+  const q = userFilterFull ? userFilterFull.value.trim() : '';
+  try {
+    const { users, pagination } = await adminApi.listUsers({ q, status: currentStatusFilter, page: 1, pageSize: 50 });
+    renderUsersRows(users, pagination.total);
+  } catch (err) {
+    usersTableFullBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+  }
+}
+
+async function refreshUsersKpis() {
+  const kpiTotal = document.getElementById('kpiUsersTotal');
+  if (!kpiTotal) return;
+  const fmt = new Intl.NumberFormat('fr-FR');
+  try {
+    const [analytics, premiumPage, bannedPage] = await Promise.all([
+      adminApi.getAnalyticsSummary(),
+      adminApi.listUsers({ status: 'premium', page: 1, pageSize: 1 }),
+      adminApi.listUsers({ status: 'banned', page: 1, pageSize: 1 }),
+    ]);
+    kpiTotal.textContent = fmt.format(analytics.totalUsers);
+    document.getElementById('kpiUsersPremium').textContent = fmt.format(premiumPage.pagination.total);
+    document.getElementById('kpiUsersActive').textContent = fmt.format(analytics.dau);
+    document.getElementById('kpiUsersBanned').textContent = fmt.format(bannedPage.pagination.total);
+    const sub = document.getElementById('usersPageSub');
+    if (sub) sub.textContent = `${fmt.format(analytics.totalUsers)} comptes enregistrés · ${fmt.format(premiumPage.pagination.total)} abonnés Premium`;
+  } catch {
+    const sub = document.getElementById('usersPageSub');
+    if (sub) sub.textContent = 'Impossible de charger les statistiques.';
+  }
+}
+
+let usersSearchDebounce;
 if (userFilterFull) {
-  userFilterFull.addEventListener('input', () => renderUsersTableFull(userFilterFull.value, currentStatusFilter));
+  userFilterFull.addEventListener('input', () => {
+    clearTimeout(usersSearchDebounce);
+    usersSearchDebounce = setTimeout(refreshUsersTable, 300);
+  });
 }
 if (userStatusFilter) {
   userStatusFilter.addEventListener('click', (e) => {
@@ -923,30 +1169,39 @@ if (userStatusFilter) {
     userStatusFilter.querySelectorAll('button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentStatusFilter = btn.dataset.status;
-    renderUsersTableFull(userFilterFull ? userFilterFull.value : '', currentStatusFilter);
+    refreshUsersTable();
   });
 }
 
-const usersTableFullBody = document.getElementById('usersTableFullBody');
 if (usersTableFullBody) {
-  usersTableFullBody.addEventListener('click', (e) => {
+  usersTableFullBody.addEventListener('click', async (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
     const row = btn.closest('tr');
-    const name = row.dataset.name;
+    const userId = row.dataset.userId;
+    const u = usersById.get(userId);
+    if (!u) return;
+
     if (btn.classList.contains('act-view')) {
-      const u = usersData.find(u => u.name === name);
-      if (u) openUserModal(u);
+      openUserModal(u);
     } else if (btn.classList.contains('act-ban')) {
-      const u = usersData.find(u => u.name === name);
-      if (u) u.activity = 'banned';
-      renderUsersTableFull(userFilterFull ? userFilterFull.value : '', currentStatusFilter);
-      showToast(`${name} a été banni`);
+      try {
+        await adminApi.banUser(userId);
+        refreshUsersTable();
+        refreshUsersKpis();
+        showToast(`${u.displayName} a été banni`);
+      } catch (err) {
+        showToast(err.message || 'Échec du bannissement');
+      }
     } else if (btn.classList.contains('act-unban')) {
-      const u = usersData.find(u => u.name === name);
-      if (u) u.activity = 'active';
-      renderUsersTableFull(userFilterFull ? userFilterFull.value : '', currentStatusFilter);
-      showToast(`${name} a été réactivé`);
+      try {
+        await adminApi.unbanUser(userId);
+        refreshUsersTable();
+        refreshUsersKpis();
+        showToast(`${u.displayName} a été réactivé`);
+      } catch (err) {
+        showToast(err.message || 'Échec de la réactivation');
+      }
     }
   });
 }
@@ -955,40 +1210,81 @@ if (usersTableFullBody) {
   const urlParams = new URLSearchParams(window.location.search);
   const initialQuery = urlParams.get('q') || '';
   if (initialQuery && userFilterFull) userFilterFull.value = initialQuery;
-  renderUsersTableFull(initialQuery, 'all');
+  refreshUsersTable();
+  refreshUsersKpis();
 }
 
 // =========================================================
 // Page : Contenu
 // =========================================================
 
-const contentData = [
-  { name: 'An-Nas — الناس', meta: 'Hizb 60 · 6 leçons · 1 240 apprenants actifs', pct: 96, status: 'published' },
-  { name: 'Al-Falaq — الفلق', meta: 'Hizb 60 · 5 leçons · 1 198 apprenants actifs', pct: 94, status: 'published' },
-  { name: 'Al-Ikhlas — الإخلاص', meta: 'Hizb 60 · 4 leçons · 2 105 apprenants actifs', pct: 88, status: 'published' },
-  { name: 'Al-Masad — المسد', meta: 'Hizb 60 · 5 leçons · 1 876 apprenants actifs', pct: 82, status: 'published' },
-  { name: 'An-Nasr — النصر', meta: 'Hizb 60 · 4 leçons · 1 540 apprenants actifs', pct: 79, status: 'published' },
-  { name: 'Al-Fatiha — الفاتحة', meta: 'Hizb 1 · 7 leçons · 980 apprenants actifs', pct: 71, status: 'published' },
-  { name: 'Al-Kahf — الكهف', meta: 'Hizb 15-16 · 18 leçons · 540 apprenants actifs', pct: 54, status: 'published' },
-  { name: 'Ya-Sin — يس', meta: 'Hizb 45 · 12 leçons · 0 apprenant actif', pct: 0, status: 'draft' },
-];
-
 const contentList = document.getElementById('contentList');
-if (contentList) {
-  contentList.innerHTML = contentData.map((c, i) => `
+const kpiSourates = document.getElementById('kpiSourates');
+const kpiLessons = document.getElementById('kpiLessons');
+const kpiCompletion = document.getElementById('kpiCompletion');
+const kpiDrafts = document.getElementById('kpiDrafts');
+
+function renderContentRows(sections) {
+  if (!contentList) return;
+  if (sections.length === 0) {
+    contentList.innerHTML = '<div class="content-meta" style="padding:24px 0;">Aucun contenu pour le moment.</div>';
+    return;
+  }
+  contentList.innerHTML = sections.map((s, i) => {
+    const status = s.published ? 'published' : 'draft';
+    const learners = new Intl.NumberFormat('fr-FR').format(s.activeLearners);
+    const hizb = s.hizb ? `Hizb ${s.hizb} · ` : '';
+    return `
     <div class="content-item">
       <span class="content-rank">${i + 1}</span>
       <div style="min-width:140px;">
-        <div class="content-name">${c.name}</div>
-        <div class="content-meta">${c.meta}</div>
+        <div class="content-name">${s.name}${s.nameArabic ? ' — ' + s.nameArabic : ''}</div>
+        <div class="content-meta">${hizb}${s.lessonCount} leçon${s.lessonCount > 1 ? 's' : ''} · ${learners} apprenant${s.activeLearners > 1 ? 's' : ''} actif${s.activeLearners > 1 ? 's' : ''}</div>
       </div>
       <div class="content-bar-wrap">
-        <div class="content-bar"><div class="content-bar-fill" style="width:${c.pct}%"></div></div>
-        <span class="content-pct">${c.pct}%</span>
+        <div class="content-bar"><div class="content-bar-fill" style="width:${s.completionPct}%"></div></div>
+        <span class="content-pct">${s.completionPct}%</span>
       </div>
-      <span class="content-status ${c.status}">${c.status === 'published' ? 'Publié' : 'Brouillon'}</span>
+      <button class="content-status ${status}" data-section-id="${s.id}" data-published="${s.published}" title="Cliquer pour changer le statut">${s.published ? 'Publié' : 'Brouillon'}</button>
     </div>
-  `).join('');
+  `;
+  }).join('');
+
+  contentList.querySelectorAll('[data-section-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const sectionId = btn.getAttribute('data-section-id');
+      const currentlyPublished = btn.getAttribute('data-published') === 'true';
+      btn.disabled = true;
+      try {
+        await adminApi.setSectionPublished(sectionId, !currentlyPublished);
+        await refreshContentPage();
+        showToast(!currentlyPublished ? 'Section publiée' : 'Section repassée en brouillon');
+      } catch (e) {
+        showToast(e.message || 'Impossible de changer le statut', 'error');
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+async function refreshContentPage() {
+  try {
+    const [{ sections }, summary] = await Promise.all([
+      adminApi.listContentSections(),
+      adminApi.getContentSummary(),
+    ]);
+    renderContentRows(sections);
+    if (kpiSourates) kpiSourates.textContent = new Intl.NumberFormat('fr-FR').format(summary.sourateCount);
+    if (kpiLessons) kpiLessons.textContent = new Intl.NumberFormat('fr-FR').format(summary.lessonCount);
+    if (kpiCompletion) kpiCompletion.innerHTML = `${summary.avgCompletionPct}<span>%</span>`;
+    if (kpiDrafts) kpiDrafts.textContent = new Intl.NumberFormat('fr-FR').format(summary.draftSections);
+  } catch (e) {
+    if (contentList) contentList.innerHTML = `<div class="content-meta" style="padding:24px 0;">Erreur de chargement : ${e.message || e}</div>`;
+  }
+}
+
+if (contentList) {
+  refreshContentPage();
 }
 
 // =========================================================
@@ -997,14 +1293,113 @@ if (contentList) {
 // Les interrupteurs de fonctionnalités et la modale de tarif sont déjà
 // gérés plus haut de façon générique (classes .switch et .js-edit-price).
 
+const kpiMrr = document.getElementById('kpiMrr');
+const kpiArpu = document.getElementById('kpiArpu');
+const kpiExpiringSoon = document.getElementById('kpiExpiringSoon');
+const kpiActivePremium = document.getElementById('kpiActivePremium');
+const kpiConversionSub = document.getElementById('kpiConversionSub');
+const statActivePremium = document.getElementById('statActivePremium');
+const statActiveHouseholds = document.getElementById('statActiveHouseholds');
+
+function formatEur(n) {
+  return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' €';
+}
+
+async function refreshMonetisationPage() {
+  try {
+    const summary = await adminApi.getMonetisationSummary();
+    if (kpiMrr) kpiMrr.textContent = formatEur(summary.mrrEstimate);
+    if (kpiArpu) kpiArpu.textContent = formatEur(summary.arpu);
+    if (kpiExpiringSoon) kpiExpiringSoon.textContent = new Intl.NumberFormat('fr-FR').format(summary.expiringSoonCount);
+    if (kpiActivePremium) kpiActivePremium.textContent = new Intl.NumberFormat('fr-FR').format(summary.activePremiumUsers);
+    if (kpiConversionSub) kpiConversionSub.textContent = `${summary.premiumConversionPct}% des comptes`;
+    if (statActivePremium) statActivePremium.textContent = new Intl.NumberFormat('fr-FR').format(summary.activePremiumUsers);
+    if (statActiveHouseholds) statActiveHouseholds.textContent = new Intl.NumberFormat('fr-FR').format(summary.activeHouseholds);
+  } catch (e) {
+    showToast(e.message || 'Erreur de chargement des KPIs monétisation');
+  }
+}
+
+if (document.getElementById('page-monetization')) {
+  refreshMonetisationPage();
+}
+
 // =========================================================
 // Page : Analytique
 // =========================================================
-// Aucune interaction dynamique pour l'instant : les graphiques et barres
-// de rétention sont statiques (données de démonstration en dur dans le HTML).
+
+const kpiTotalUsers = document.getElementById('kpiTotalUsers');
+const kpiSignups = document.getElementById('kpiSignups');
+const kpiAvgStreak = document.getElementById('kpiAvgStreak');
+const kpiDau = document.getElementById('kpiDau');
+const kpiWau = document.getElementById('kpiWau');
+const kpiRetention = document.getElementById('kpiRetention');
+const signupsChart = document.getElementById('signupsChart');
+
+function renderSignupsChart(series) {
+  if (!signupsChart) return;
+  if (series.length === 0) {
+    signupsChart.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
+    return;
+  }
+  const max = Math.max(1, ...series.map((d) => d.count));
+  signupsChart.innerHTML = series.map((d) => {
+    const pct = Math.round((d.count / max) * 100);
+    const label = new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+    return `<div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="${label} · ${d.count} inscription${d.count > 1 ? 's' : ''}">
+      <div style="width:100%; height:${Math.max(pct, 2)}%; border-radius:3px 3px 0 0; background:linear-gradient(180deg, var(--accent), var(--secondary));"></div>
+    </div>`;
+  }).join('');
+}
+
+async function refreshAnalyticsPage() {
+  try {
+    const [summary, series] = await Promise.all([
+      adminApi.getAnalyticsSummary(),
+      adminApi.getSignupsTimeseries(30),
+    ]);
+    const fmt = new Intl.NumberFormat('fr-FR');
+    if (kpiTotalUsers) kpiTotalUsers.textContent = fmt.format(summary.totalUsers);
+    if (kpiSignups) kpiSignups.innerHTML = `${fmt.format(summary.signups7d)}<span> / ${fmt.format(summary.signups30d)}</span>`;
+    if (kpiAvgStreak) kpiAvgStreak.innerHTML = `${summary.avgStreak}<span> jours</span>`;
+    if (kpiDau) kpiDau.textContent = fmt.format(summary.dau);
+    if (kpiWau) kpiWau.textContent = fmt.format(summary.wau);
+    if (kpiRetention) kpiRetention.innerHTML = `${summary.retention30dPct}<span>%</span>`;
+    renderSignupsChart(series);
+  } catch (e) {
+    if (signupsChart) signupsChart.innerHTML = `<div class="content-meta">Erreur de chargement : ${e.message || e}</div>`;
+  }
+}
+
+if (signupsChart) {
+  refreshAnalyticsPage();
+}
 
 // =========================================================
 // Page : Paramètres
 // =========================================================
 // Les interrupteurs de préférences sont déjà gérés plus haut de façon
 // générique (classe .switch).
+
+const pushNotifCountDaily = document.getElementById('pushNotifCountDaily');
+if (pushNotifCountDaily) {
+  adminApi.getAnalyticsSummary()
+    .then((summary) => {
+      const fmt = new Intl.NumberFormat('fr-FR');
+      pushNotifCountDaily.textContent = `${fmt.format(summary.totalUsers)} utilisateurs concernés`;
+      const streakEl = document.getElementById('pushNotifCountStreak');
+      if (streakEl) streakEl.textContent = `${fmt.format(summary.totalUsers)} utilisateurs concernés`;
+    })
+    .catch(() => {
+      pushNotifCountDaily.textContent = 'Indisponible';
+      const streakEl = document.getElementById('pushNotifCountStreak');
+      if (streakEl) streakEl.textContent = 'Indisponible';
+    });
+}
+
+// Déclenché ici (fin de script) pour que tous les helpers (ICON_FLAME,
+// leagueBadge, etc., définis plus haut dans le fichier) soient déjà
+// initialisés au moment de l'appel.
+if (document.getElementById('page-overview')) {
+  refreshOverviewPage();
+}

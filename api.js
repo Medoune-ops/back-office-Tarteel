@@ -5,7 +5,11 @@
 // stockage des tokens et le rafraîchissement automatique.
 // =========================================================
 
-const API_BASE_URL = 'http://localhost:4000';
+// En local (file:// ou localhost), on cible l'API en dev ; sinon l'API de
+// production déployée sur Dokploy.
+const API_BASE_URL = (location.hostname === 'localhost' || location.protocol === 'file:')
+  ? 'http://localhost:4000'
+  : 'https://api-tarteel.lab.dexchange.group';
 
 const TOKEN_STORAGE_KEY = 'tarteelAdminTokens';
 
@@ -180,6 +184,88 @@ const adminApi = {
   listActivity(memberId) {
     const qs = memberId && memberId !== 'all' ? `?memberId=${encodeURIComponent(memberId)}` : '';
     return apiFetch(`/backoffice/auth/activity-log${qs}`).then((d) => d.logs);
+  },
+
+  // ---------- Utilisateurs (GET /backoffice/users/*) ----------
+
+  listUsers({ q = '', status = 'all', page = 1, pageSize = 20 } = {}) {
+    const params = new URLSearchParams({ status, page: String(page), pageSize: String(pageSize) });
+    if (q) params.set('q', q);
+    return apiFetch(`/backoffice/users?${params.toString()}`);
+  },
+
+  banUser(userId, reason) {
+    return apiFetch(`/backoffice/users/${userId}/ban`, {
+      method: 'POST',
+      body: JSON.stringify(reason ? { reason } : {}),
+    });
+  },
+
+  unbanUser(userId) {
+    return apiFetch(`/backoffice/users/${userId}/unban`, { method: 'POST' });
+  },
+
+  grantHearts(userId, amount) {
+    return apiFetch(`/backoffice/users/${userId}/grant-hearts`, {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  },
+
+  grantGems(userId, amount) {
+    return apiFetch(`/backoffice/users/${userId}/grant-gems`, {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  },
+
+  grantPremium(userId, durationDays) {
+    return apiFetch(`/backoffice/users/${userId}/grant-premium`, {
+      method: 'POST',
+      body: JSON.stringify({ durationDays }),
+    });
+  },
+
+  // ---------- Contenu (GET /backoffice/content/*) ----------
+
+  listContentSections() {
+    return apiFetch('/backoffice/content');
+  },
+
+  getContentSummary() {
+    return apiFetch('/backoffice/content/summary');
+  },
+
+  setSectionPublished(sectionId, published) {
+    return apiFetch(`/backoffice/content/${sectionId}/published`, {
+      method: 'PATCH',
+      body: JSON.stringify({ published }),
+    });
+  },
+
+  // ---------- Monétisation (GET /backoffice/monetisation/*) ----------
+
+  getMonetisationSummary() {
+    return apiFetch('/backoffice/monetisation/summary');
+  },
+
+  listTransactions({ type = 'all', page = 1, pageSize = 20 } = {}) {
+    const params = new URLSearchParams({ type, page: String(page), pageSize: String(pageSize) });
+    return apiFetch(`/backoffice/monetisation/transactions?${params.toString()}`);
+  },
+
+  // ---------- Analytique (GET /backoffice/analytics/*) ----------
+
+  getAnalyticsSummary() {
+    return apiFetch('/backoffice/analytics/summary');
+  },
+
+  getSignupsTimeseries(days = 30) {
+    return apiFetch(`/backoffice/analytics/signups-timeseries?days=${days}`).then((d) => d.series);
+  },
+
+  getTopStreaks(limit = 5) {
+    return apiFetch(`/backoffice/analytics/top-streaks?limit=${limit}`).then((d) => d.users);
   },
 
   /** true si un access token est présent localement (ne garantit pas qu'il est encore valide). */
