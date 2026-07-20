@@ -236,19 +236,6 @@ const adminApi = {
     return apiFetch('/backoffice/content/summary');
   },
 
-  // ---------- Cadeaux (POST /backoffice/gifts/*) ----------
-
-  /**
-   * target: { segment: 'all'|'premium'|'free'|'banned' } ou { userIds: string[] }
-   * gift: { kind: 'hearts', amount } | { kind: 'gems', amount } | { kind: 'premium', durationDays }
-   */
-  bulkGrantGift(target, gift) {
-    return apiFetch('/backoffice/gifts/bulk-grant', {
-      method: 'POST',
-      body: JSON.stringify({ target, gift }),
-    });
-  },
-
   // ---------- Monétisation (GET /backoffice/monetisation/*) ----------
 
   getMonetisationSummary() {

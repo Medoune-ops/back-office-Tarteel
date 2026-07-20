@@ -1417,22 +1417,73 @@ if (giftUsersBody) {
   giftBulkModalCancel.addEventListener('click', () => giftBulkModalOverlay.classList.remove('open'));
   giftBulkModalOverlay.addEventListener('click', (e) => { if (e.target === giftBulkModalOverlay) giftBulkModalOverlay.classList.remove('open'); });
 
+  /** Résout la cible en une vraie liste d'ids : tous les ids d'un segment (paginé), ou la sélection manuelle. */
+  async function resolveTargetUserIds() {
+    if (targetMode === 'selection') return Array.from(selectedUserIds);
+
+    const ids = [];
+    let page = 1;
+    const pageSize = 100;
+    // On repart des vraies données serveur (pas de la table affichée, limitée à 50
+    // lignes) pour que le segment couvre bien TOUS les utilisateurs concernés.
+    while (true) {
+      const { users, pagination } = await adminApi.listUsers({ status: currentSegment, page, pageSize });
+      users.forEach(u => ids.push(u.id));
+      if (page >= pagination.totalPages) break;
+      page++;
+    }
+    return ids;
+  }
+
+  /** Applique un seul cadeau à un utilisateur, via les mêmes endpoints que la fiche individuelle. */
+  async function grantOne(userId, payload) {
+    if (payload.kind === 'hearts') return adminApi.grantHearts(userId, payload.amount);
+    if (payload.kind === 'gems') return adminApi.grantGems(userId, payload.amount);
+    return adminApi.grantPremium(userId, payload.durationDays);
+  }
+
+  /** Exécute `fn` sur `items` avec au plus `limit` appels en vol simultanément. */
+  async function runBounded(items, limit, fn) {
+    let succeeded = 0;
+    let failed = 0;
+    let cursor = 0;
+    async function worker() {
+      while (cursor < items.length) {
+        const item = items[cursor];
+        cursor++;
+        if (item === undefined) continue;
+        try {
+          await fn(item);
+          succeeded++;
+        } catch {
+          failed++;
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+    return { succeeded, failed };
+  }
+
   giftBulkModalConfirm.addEventListener('click', async () => {
     const { payload } = describeGift();
-    const target = targetMode === 'segment'
-      ? { segment: currentSegment }
-      : { userIds: Array.from(selectedUserIds) };
 
     giftBulkModalConfirm.disabled = true;
+    giftBulkModalConfirm.textContent = 'Envoi en cours…';
     try {
-      const result = await adminApi.bulkGrantGift(target, payload);
+      const userIds = await resolveTargetUserIds();
+      if (userIds.length === 0) {
+        showToast('Aucun utilisateur concerné');
+        return;
+      }
+      const { succeeded, failed } = await runBounded(userIds, 5, (id) => grantOne(id, payload));
       giftBulkModalOverlay.classList.remove('open');
-      showToast(`Cadeau envoyé : ${result.succeeded}/${result.targeted} utilisateur(s) mis à jour${result.failed > 0 ? ` (${result.failed} échec(s))` : ''}`);
+      showToast(`Cadeau envoyé : ${succeeded}/${userIds.length} utilisateur(s) mis à jour${failed > 0 ? ` (${failed} échec(s))` : ''}`);
       refreshGiftUsersTable();
     } catch (err) {
       showToast(err.message || "Échec de l'envoi du cadeau groupé");
     } finally {
       giftBulkModalConfirm.disabled = false;
+      giftBulkModalConfirm.textContent = 'Envoyer';
     }
   });
 }
