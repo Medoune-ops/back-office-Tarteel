@@ -1215,76 +1215,226 @@ if (usersTableFullBody) {
 }
 
 // =========================================================
-// Page : Contenu
+// Page : Cadeaux — cadeau individuel (via la fiche utilisateur,
+// modal partagée avec la page Utilisateurs) + cadeau groupé
+// (segment ou sélection manuelle) sur POST /backoffice/gifts/bulk-grant
 // =========================================================
 
-const contentList = document.getElementById('contentList');
-const kpiSourates = document.getElementById('kpiSourates');
-const kpiLessons = document.getElementById('kpiLessons');
-const kpiCompletion = document.getElementById('kpiCompletion');
-const kpiDrafts = document.getElementById('kpiDrafts');
+const giftUsersBody = document.getElementById('giftUsersBody');
 
-function renderContentRows(sections) {
-  if (!contentList) return;
-  if (sections.length === 0) {
-    contentList.innerHTML = '<div class="content-meta" style="padding:24px 0;">Aucun contenu pour le moment.</div>';
-    return;
-  }
-  contentList.innerHTML = sections.map((s, i) => {
-    const status = s.published ? 'published' : 'draft';
-    const learners = new Intl.NumberFormat('fr-FR').format(s.activeLearners);
-    const hizb = s.hizb ? `Hizb ${s.hizb} · ` : '';
-    return `
-    <div class="content-item">
-      <span class="content-rank">${i + 1}</span>
-      <div style="min-width:140px;">
-        <div class="content-name">${s.name}${s.nameArabic ? ' — ' + s.nameArabic : ''}</div>
-        <div class="content-meta">${hizb}${s.lessonCount} leçon${s.lessonCount > 1 ? 's' : ''} · ${learners} apprenant${s.activeLearners > 1 ? 's' : ''} actif${s.activeLearners > 1 ? 's' : ''}</div>
-      </div>
-      <div class="content-bar-wrap">
-        <div class="content-bar"><div class="content-bar-fill" style="width:${s.completionPct}%"></div></div>
-        <span class="content-pct">${s.completionPct}%</span>
-      </div>
-      <button class="content-status ${status}" data-section-id="${s.id}" data-published="${s.published}" title="Cliquer pour changer le statut">${s.published ? 'Publié' : 'Brouillon'}</button>
-    </div>
-  `;
-  }).join('');
+if (giftUsersBody) {
+  const giftUserFilter = document.getElementById('giftUserFilter');
+  const giftUserStatusFilter = document.getElementById('giftUserStatusFilter');
+  const giftTargetMode = document.getElementById('giftTargetMode');
+  const giftSegmentRow = document.getElementById('giftSegmentRow');
+  const giftSelectionRow = document.getElementById('giftSelectionRow');
+  const giftSegmentToggle = document.getElementById('giftSegmentToggle');
+  const giftSegmentCount = document.getElementById('giftSegmentCount');
+  const giftSelectionCount = document.getElementById('giftSelectionCount');
+  const giftKindToggle = document.getElementById('giftKindToggle');
+  const giftSelectAllHeader = document.getElementById('giftSelectAllHeader');
+  const giftSelectAllCheckbox = document.getElementById('giftSelectAllCheckbox');
+  const giftBulkSendBtn = document.getElementById('giftBulkSendBtn');
+  const giftBulkModalOverlay = document.getElementById('giftBulkModalOverlay');
+  const giftBulkModalBody = document.getElementById('giftBulkModalBody');
+  const giftBulkModalCancel = document.getElementById('giftBulkModalCancel');
+  const giftBulkModalConfirm = document.getElementById('giftBulkModalConfirm');
 
-  contentList.querySelectorAll('[data-section-id]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const sectionId = btn.getAttribute('data-section-id');
-      const currentlyPublished = btn.getAttribute('data-published') === 'true';
-      btn.disabled = true;
-      try {
-        await adminApi.setSectionPublished(sectionId, !currentlyPublished);
-        await refreshContentPage();
-        showToast(!currentlyPublished ? 'Section publiée' : 'Section repassée en brouillon');
-      } catch (e) {
-        showToast(e.message || 'Impossible de changer le statut', 'error');
-        btn.disabled = false;
-      }
-    });
+  let targetMode = 'segment'; // 'segment' | 'selection'
+  let currentSegment = 'all';
+  let currentKind = 'hearts';
+  let currentGiftStatusFilter = 'all';
+  const selectedUserIds = new Set();
+  let giftUsersById = new Map();
+
+  // ---------- Mode de ciblage ----------
+  giftTargetMode.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    giftTargetMode.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    targetMode = btn.dataset.mode;
+    const isSelection = targetMode === 'selection';
+    giftSegmentRow.style.display = isSelection ? 'none' : '';
+    giftSelectionRow.style.display = isSelection ? '' : 'none';
+    giftSelectAllHeader.style.display = isSelection ? '' : 'none';
+    renderGiftUsersRows();
   });
-}
 
-async function refreshContentPage() {
-  try {
-    const [{ sections }, summary] = await Promise.all([
-      adminApi.listContentSections(),
-      adminApi.getContentSummary(),
-    ]);
-    renderContentRows(sections);
-    if (kpiSourates) kpiSourates.textContent = new Intl.NumberFormat('fr-FR').format(summary.sourateCount);
-    if (kpiLessons) kpiLessons.textContent = new Intl.NumberFormat('fr-FR').format(summary.lessonCount);
-    if (kpiCompletion) kpiCompletion.innerHTML = `${summary.avgCompletionPct}<span>%</span>`;
-    if (kpiDrafts) kpiDrafts.textContent = new Intl.NumberFormat('fr-FR').format(summary.draftSections);
-  } catch (e) {
-    if (contentList) contentList.innerHTML = `<div class="content-meta" style="padding:24px 0;">Erreur de chargement : ${e.message || e}</div>`;
+  // ---------- Segment ----------
+  giftSegmentToggle.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    giftSegmentToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSegment = btn.dataset.segment;
+    giftSegmentCount.textContent = 'Calcul en cours…';
+    try {
+      const { pagination } = await adminApi.listUsers({ status: currentSegment, page: 1, pageSize: 1 });
+      giftSegmentCount.textContent = `${pagination.total.toLocaleString('fr-FR')} utilisateur(s) concerné(s)`;
+    } catch {
+      giftSegmentCount.textContent = 'Impossible de calculer le nombre concerné.';
+    }
+  });
+  giftSegmentToggle.querySelector('[data-segment="all"]').click();
+
+  // ---------- Type de cadeau ----------
+  giftKindToggle.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    giftKindToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentKind = btn.dataset.kind;
+    document.getElementById('giftAmountRowHearts').style.display = currentKind === 'hearts' ? '' : 'none';
+    document.getElementById('giftAmountRowGems').style.display = currentKind === 'gems' ? '' : 'none';
+    document.getElementById('giftAmountRowPremium').style.display = currentKind === 'premium' ? '' : 'none';
+  });
+
+  // ---------- Table utilisateurs (sélection manuelle + accès fiche individuelle) ----------
+  function updateSelectionCount() {
+    giftSelectionCount.textContent = `${selectedUserIds.size} utilisateur(s) sélectionné(s)`;
   }
-}
 
-if (contentList) {
-  refreshContentPage();
+  function renderGiftUsersRows() {
+    const rows = Array.from(giftUsersById.values());
+    if (rows.length === 0) {
+      giftUsersBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">Aucun utilisateur.</td></tr>';
+      return;
+    }
+    const showCheckbox = targetMode === 'selection';
+    giftUsersBody.innerHTML = rows.map(u => `
+      <tr data-user-id="${u.id}">
+        ${showCheckbox ? `<td><span class="perm-checkbox"><input type="checkbox" class="gift-row-checkbox" data-user-id="${u.id}" ${selectedUserIds.has(u.id) ? 'checked' : ''} /></span></td>` : ''}
+        <td>
+          <div class="u-cell" style="cursor:pointer;" data-open-fiche="${u.id}">
+            <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
+            <div>
+              <div class="u-name">${u.displayName}</div>
+              <div class="u-email">${u.email}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
+        <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
+        <td><span class="gem-val">${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}</span></td>
+        <td>${statusBadge(u.isPremium)}</td>
+      </tr>
+    `).join('');
+
+    if (!showCheckbox) {
+      giftUsersBody.querySelectorAll('[data-open-fiche]').forEach(el => {
+        el.addEventListener('click', () => {
+          const u = giftUsersById.get(el.getAttribute('data-open-fiche'));
+          if (u) openUserModal(u);
+        });
+      });
+    } else {
+      giftUsersBody.querySelectorAll('.gift-row-checkbox').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.getAttribute('data-user-id');
+          if (cb.checked) selectedUserIds.add(id); else selectedUserIds.delete(id);
+          updateSelectionCount();
+        });
+      });
+    }
+  }
+
+  giftSelectAllCheckbox.addEventListener('change', () => {
+    if (giftSelectAllCheckbox.checked) {
+      giftUsersById.forEach((_, id) => selectedUserIds.add(id));
+    } else {
+      giftUsersById.forEach((_, id) => selectedUserIds.delete(id));
+    }
+    updateSelectionCount();
+    renderGiftUsersRows();
+  });
+
+  async function refreshGiftUsersTable() {
+    const q = giftUserFilter.value.trim();
+    try {
+      const { users, pagination } = await adminApi.listUsers({ q, status: currentGiftStatusFilter, page: 1, pageSize: 50 });
+      giftUsersById = new Map(users.map(u => [u.id, u]));
+      renderGiftUsersRows();
+      const sub = document.getElementById('giftUsersSub');
+      if (sub) sub.textContent = `${pagination.total.toLocaleString('fr-FR')} comptes au total — cliquez un utilisateur pour un cadeau individuel`;
+      const foot = document.getElementById('giftUsersFootLabel');
+      if (foot) foot.textContent = `Affichage de ${users.length} utilisateur(s) sur ${pagination.total.toLocaleString('fr-FR')}`;
+    } catch (err) {
+      giftUsersBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+    }
+  }
+
+  let giftSearchDebounce;
+  giftUserFilter.addEventListener('input', () => {
+    clearTimeout(giftSearchDebounce);
+    giftSearchDebounce = setTimeout(refreshGiftUsersTable, 300);
+  });
+  giftUserStatusFilter.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    giftUserStatusFilter.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGiftStatusFilter = btn.dataset.status;
+    refreshGiftUsersTable();
+  });
+
+  refreshGiftUsersTable();
+
+  // ---------- Envoi du cadeau groupé ----------
+  function describeTarget() {
+    if (targetMode === 'segment') {
+      const labels = { all: 'tous les utilisateurs', premium: 'les utilisateurs Premium', free: 'les utilisateurs gratuits', banned: 'les utilisateurs bannis' };
+      return labels[currentSegment];
+    }
+    return `${selectedUserIds.size} utilisateur(s) sélectionné(s)`;
+  }
+
+  function describeGift() {
+    if (currentKind === 'hearts') {
+      const n = Math.max(1, Math.min(5, Number(document.getElementById('giftAmountHearts').value) || 1));
+      return { summary: `${n} cœur(s)`, payload: { kind: 'hearts', amount: n } };
+    }
+    if (currentKind === 'gems') {
+      const n = Math.max(1, Number(document.getElementById('giftAmountGems').value) || 0);
+      return { summary: `${n.toLocaleString('fr-FR')} gemmes`, payload: { kind: 'gems', amount: n } };
+    }
+    const durationValue = document.getElementById('giftAmountPremium').value;
+    const durationLabels = { '7': '7 jours', '30': '1 mois', '90': '3 mois', '365': '1 an', 'lifetime': 'à vie' };
+    const durationDays = durationValue === 'lifetime' ? 'lifetime' : Number(durationValue);
+    return { summary: `Premium (${durationLabels[durationValue]})`, payload: { kind: 'premium', durationDays } };
+  }
+
+  giftBulkSendBtn.addEventListener('click', () => {
+    if (targetMode === 'selection' && selectedUserIds.size === 0) {
+      showToast('Sélectionnez au moins un utilisateur');
+      return;
+    }
+    const { summary } = describeGift();
+    giftBulkModalBody.textContent = `Offrir ${summary} à ${describeTarget()} ? Cette action est immédiate et ne peut pas être annulée automatiquement.`;
+    giftBulkModalOverlay.classList.add('open');
+  });
+
+  giftBulkModalCancel.addEventListener('click', () => giftBulkModalOverlay.classList.remove('open'));
+  giftBulkModalOverlay.addEventListener('click', (e) => { if (e.target === giftBulkModalOverlay) giftBulkModalOverlay.classList.remove('open'); });
+
+  giftBulkModalConfirm.addEventListener('click', async () => {
+    const { payload } = describeGift();
+    const target = targetMode === 'segment'
+      ? { segment: currentSegment }
+      : { userIds: Array.from(selectedUserIds) };
+
+    giftBulkModalConfirm.disabled = true;
+    try {
+      const result = await adminApi.bulkGrantGift(target, payload);
+      giftBulkModalOverlay.classList.remove('open');
+      showToast(`Cadeau envoyé : ${result.succeeded}/${result.targeted} utilisateur(s) mis à jour${result.failed > 0 ? ` (${result.failed} échec(s))` : ''}`);
+      refreshGiftUsersTable();
+    } catch (err) {
+      showToast(err.message || "Échec de l'envoi du cadeau groupé");
+    } finally {
+      giftBulkModalConfirm.disabled = false;
+    }
+  });
 }
 
 // =========================================================

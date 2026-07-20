@@ -226,7 +226,7 @@ const adminApi = {
     });
   },
 
-  // ---------- Contenu (GET /backoffice/content/*) ----------
+  // ---------- Contenu (GET /backoffice/content/*) — utilisé par la Vue d'ensemble ----------
 
   listContentSections() {
     return apiFetch('/backoffice/content');
@@ -236,10 +236,16 @@ const adminApi = {
     return apiFetch('/backoffice/content/summary');
   },
 
-  setSectionPublished(sectionId, published) {
-    return apiFetch(`/backoffice/content/${sectionId}/published`, {
-      method: 'PATCH',
-      body: JSON.stringify({ published }),
+  // ---------- Cadeaux (POST /backoffice/gifts/*) ----------
+
+  /**
+   * target: { segment: 'all'|'premium'|'free'|'banned' } ou { userIds: string[] }
+   * gift: { kind: 'hearts', amount } | { kind: 'gems', amount } | { kind: 'premium', durationDays }
+   */
+  bulkGrantGift(target, gift) {
+    return apiFetch('/backoffice/gifts/bulk-grant', {
+      method: 'POST',
+      body: JSON.stringify({ target, gift }),
     });
   },
 

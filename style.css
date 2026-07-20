@@ -655,6 +655,17 @@ table.users tbody tr.row-hidden { display: none; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 24px; font-size: 12px; color: var(--text-3);
 }
+
+/* ---------- Cadeau groupé (page Cadeaux) ---------- */
+.gift-bulk-form { display: flex; flex-direction: column; gap: 16px; padding: 4px 4px 12px; }
+.gift-bulk-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.gift-bulk-label { font-size: 12.5px; font-weight: 600; color: var(--text-2); min-width: 90px; }
+.gift-bulk-count { font-size: 12px; color: var(--text-3); }
+.gift-bulk-unit { font-size: 12px; color: var(--text-3); }
+.gift-bulk-form input[type="number"], .gift-bulk-form select {
+  background: var(--bg); border: 1px solid var(--panel-border-strong); border-radius: var(--radius-sm);
+  padding: 8px 10px; color: var(--text-1); font-family: var(--font-body); font-size: 13px; outline: none;
+}
 .page-btns { display: flex; gap: 4px; }
 .page-btns button {
   width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--panel-border);
