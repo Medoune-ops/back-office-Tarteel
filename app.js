@@ -643,7 +643,7 @@ document.querySelectorAll('.switch').forEach(sw => {
   });
 });
 
-// ---------- Premium gratuit pour tous (événement type Ramadan) ----------
+// ---------- Premium gratuit pour tous (événement type Ramadan, page Cadeaux) ----------
 const eventPremiumSwitch = document.getElementById('eventPremiumSwitch');
 if (eventPremiumSwitch) {
   const eventPremiumModalOverlay = document.getElementById('eventPremiumModalOverlay');
@@ -652,6 +652,42 @@ if (eventPremiumSwitch) {
   const eventPremiumModalConfirm = document.getElementById('eventPremiumModalConfirm');
   const eventPremiumStatus = document.getElementById('eventPremiumStatus');
   const eventPremiumCard = eventPremiumSwitch.closest('.event-premium-card');
+  const fmt = new Intl.NumberFormat('fr-FR');
+
+  /** Récupère tous les ids d'un statut donné, en paginant au besoin (la table n'affiche que 50 lignes). */
+  async function allUserIdsWithStatus(status) {
+    const ids = [];
+    let page = 1;
+    const pageSize = 100;
+    while (true) {
+      const { users, pagination } = await adminApi.listUsers({ status, page, pageSize });
+      users.forEach(u => ids.push(u.id));
+      if (page >= pagination.totalPages) break;
+      page++;
+    }
+    return ids;
+  }
+
+  async function runBoundedGrant(items, limit, fn) {
+    let succeeded = 0;
+    let failed = 0;
+    let cursor = 0;
+    async function worker() {
+      while (cursor < items.length) {
+        const item = items[cursor];
+        cursor++;
+        if (item === undefined) continue;
+        try {
+          await fn(item);
+          succeeded++;
+        } catch {
+          failed++;
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+    return { succeeded, failed };
+  }
 
   eventPremiumSwitch.addEventListener('click', async () => {
     const willActivate = !eventPremiumSwitch.classList.contains('on');
@@ -661,17 +697,15 @@ if (eventPremiumSwitch) {
       eventPremiumModalConfirm.textContent = 'Activer';
       eventPremiumModalOverlay.classList.add('open');
       try {
-        const summary = await adminApi.getMonetisationSummary();
-        const fmt = new Intl.NumberFormat('fr-FR');
-        const freeCount = summary.totalUsers - summary.activePremiumUsers;
-        eventPremiumModalBody.textContent = `Tous les utilisateurs (${fmt.format(summary.totalUsers)} comptes, dont ${fmt.format(freeCount)} actuellement gratuits) auront un accès complet aux fonctionnalités Premium sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.`;
+        const { pagination } = await adminApi.listUsers({ status: 'free', page: 1, pageSize: 1 });
+        eventPremiumModalBody.textContent = `${fmt.format(pagination.total)} utilisateur(s) actuellement gratuit(s) recevront un accès Premium complet sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.`;
       } catch {
-        eventPremiumModalBody.textContent = "Tous les utilisateurs auront un accès complet aux fonctionnalités Premium sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
+        eventPremiumModalBody.textContent = "Les utilisateurs actuellement gratuits recevront un accès Premium complet sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
       }
       return;
     }
     eventPremiumModalTitle.textContent = 'Désactiver Premium gratuit pour tous ?';
-    eventPremiumModalBody.textContent = "Les utilisateurs sans abonnement payant repasseront immédiatement en offre gratuite et perdront l'accès aux fonctionnalités Premium.";
+    eventPremiumModalBody.textContent = "Les utilisateurs ayant reçu Premium via ce geste repasseront en offre gratuite. Les abonnés ayant réellement payé ne sont jamais touchés.";
     eventPremiumModalConfirm.textContent = 'Désactiver';
     eventPremiumModalOverlay.classList.add('open');
   });
@@ -679,13 +713,34 @@ if (eventPremiumSwitch) {
   document.getElementById('eventPremiumModalCancel').addEventListener('click', () => eventPremiumModalOverlay.classList.remove('open'));
   eventPremiumModalOverlay.addEventListener('click', (e) => { if (e.target === eventPremiumModalOverlay) eventPremiumModalOverlay.classList.remove('open'); });
 
-  eventPremiumModalConfirm.addEventListener('click', () => {
-    eventPremiumSwitch.classList.toggle('on');
-    const isOn = eventPremiumSwitch.classList.contains('on');
-    eventPremiumStatus.textContent = isOn ? 'Activé pour tous' : 'Désactivé';
-    eventPremiumCard.classList.toggle('active', isOn);
-    eventPremiumModalOverlay.classList.remove('open');
-    showToast(isOn ? 'Premium gratuit activé pour tous les utilisateurs' : 'Premium gratuit désactivé pour tous les utilisateurs');
+  eventPremiumModalConfirm.addEventListener('click', async () => {
+    const willActivate = !eventPremiumSwitch.classList.contains('on');
+    eventPremiumModalConfirm.disabled = true;
+    const originalLabel = eventPremiumModalConfirm.textContent;
+    eventPremiumModalConfirm.textContent = 'En cours…';
+    try {
+      if (willActivate) {
+        const ids = await allUserIdsWithStatus('free');
+        const { succeeded, failed } = await runBoundedGrant(ids, 5, (id) => adminApi.grantPremium(id, 'lifetime'));
+        eventPremiumSwitch.classList.add('on');
+        eventPremiumStatus.textContent = 'Activé pour tous';
+        eventPremiumCard.classList.add('active');
+        showToast(`Premium gratuit activé : ${succeeded}/${ids.length} utilisateur(s)${failed > 0 ? ` (${failed} échec(s))` : ''}`);
+      } else {
+        const ids = await allUserIdsWithStatus('premium');
+        const { succeeded, failed } = await runBoundedGrant(ids, 5, (id) => adminApi.revokeGrantedPremium(id));
+        eventPremiumSwitch.classList.remove('on');
+        eventPremiumStatus.textContent = 'Désactivé';
+        eventPremiumCard.classList.remove('active');
+        showToast(`Premium gratuit désactivé : ${succeeded}/${ids.length} vérifié(s)${failed > 0 ? ` (${failed} échec(s))` : ''}`);
+      }
+      eventPremiumModalOverlay.classList.remove('open');
+    } catch (err) {
+      showToast(err.message || "Échec de l'opération");
+    } finally {
+      eventPremiumModalConfirm.disabled = false;
+      eventPremiumModalConfirm.textContent = originalLabel;
+    }
   });
 }
 

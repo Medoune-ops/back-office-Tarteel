@@ -140,6 +140,22 @@
         </div>
       </div>
 
+      <div class="panel event-premium-card">
+        <div class="event-premium-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div class="event-premium-info">
+          <div class="event-premium-title">Premium gratuit pour tous les utilisateurs</div>
+          <div class="event-premium-sub" id="eventPremiumSub">
+            Active instantanément Premium pour tous les utilisateurs gratuits, sans facturation — utile pour un événement comme le Ramadan. La désactivation retire Premium à ceux qui l'ont reçu ainsi, jamais aux abonnés qui ont réellement payé.
+          </div>
+        </div>
+        <div class="event-premium-action">
+          <span class="event-premium-status" id="eventPremiumStatus">Désactivé</span>
+          <button class="switch" id="eventPremiumSwitch" data-feature="event-premium"><span class="switch-knob"></span></button>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-head" style="padding-bottom:16px;">
           <div>
@@ -272,6 +288,18 @@
     <div class="modal-actions">
       <button class="btn-secondary" id="giftBulkModalCancel">Annuler</button>
       <button class="btn-edit" id="giftBulkModalConfirm">Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmation : Premium gratuit pour tous -->
+<div class="modal-overlay" id="eventPremiumModalOverlay">
+  <div class="modal">
+    <h3 id="eventPremiumModalTitle">Activer Premium pour tous les utilisateurs ?</h3>
+    <p style="margin:0; font-size:12.5px; color:var(--text-2); line-height:1.5;" id="eventPremiumModalBody"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="eventPremiumModalCancel">Annuler</button>
+      <button class="btn-edit" id="eventPremiumModalConfirm">Activer</button>
     </div>
   </div>
 </div>

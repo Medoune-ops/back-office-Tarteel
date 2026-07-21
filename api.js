@@ -226,6 +226,11 @@ const adminApi = {
     });
   },
 
+  /** No-op côté serveur si l'utilisateur a réellement payé son Premium (jamais retiré aux vrais abonnés). */
+  revokeGrantedPremium(userId) {
+    return apiFetch(`/backoffice/users/${userId}/revoke-granted-premium`, { method: 'POST' });
+  },
+
   // ---------- Contenu (GET /backoffice/content/*) — utilisé par la Vue d'ensemble ----------
 
   listContentSections() {
