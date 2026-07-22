@@ -1632,6 +1632,149 @@ if (signupsChart) {
 }
 
 // =========================================================
+// Page : Support — messages envoyés depuis l'app (GET/POST /backoffice/support/*)
+// =========================================================
+
+const supportTableBody = document.getElementById('supportTableBody');
+
+if (supportTableBody) {
+  const supportFilter = document.getElementById('supportFilter');
+  const supportStatusFilter = document.getElementById('supportStatusFilter');
+  const supportModalOverlay = document.getElementById('supportModalOverlay');
+  const supportModalClose = document.getElementById('supportModalClose');
+  const supportModalMarkBtn = document.getElementById('supportModalMarkBtn');
+  const supportModalReplyBtn = document.getElementById('supportModalReplyBtn');
+
+  let currentSupportStatusFilter = 'all';
+  let supportMessagesById = new Map();
+  let currentSupportMessage = null;
+
+  function formatSupportDate(iso) {
+    return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function truncate(text, max) {
+    return text.length > max ? `${text.slice(0, max)}…` : text;
+  }
+
+  function renderSupportRows(messages) {
+    if (messages.length === 0) {
+      supportTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">Aucun message pour le moment.</td></tr>';
+      return;
+    }
+    supportMessagesById = new Map(messages.map(m => [m.id, m]));
+    supportTableBody.innerHTML = messages.map(m => `
+      <tr data-message-id="${m.id}" style="cursor:pointer; ${m.read ? '' : 'font-weight:600;'}">
+        <td>
+          <div class="u-cell">
+            <span class="u-avatar" style="--u-c1:${avatarColorsFor(m.userId || m.id).split(',')[0]}; --u-c2:${avatarColorsFor(m.userId || m.id).split(',')[1]}">${m.avatarInitials || '?'}</span>
+            <div>
+              <div class="u-name">${m.displayName || 'Utilisateur'}</div>
+              <div class="u-email">${m.email || ''}</div>
+            </div>
+          </div>
+        </td>
+        <td>${truncate(m.message, 80)}</td>
+        <td><span class="feed-time">${formatSupportDate(m.createdAt)}</span></td>
+        <td>${m.read ? '<span class="status-dot active">Lu</span>' : '<span class="status-dot idle">Non lu</span>'}</td>
+        <td style="text-align:right;">
+          <div class="row-actions">
+            <button class="act-view" title="Voir le message" data-open-message="${m.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    supportTableBody.querySelectorAll('[data-open-message]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSupportModal(supportMessagesById.get(btn.getAttribute('data-open-message')));
+      });
+    });
+    supportTableBody.querySelectorAll('tr[data-message-id]').forEach(row => {
+      row.addEventListener('click', () => openSupportModal(supportMessagesById.get(row.getAttribute('data-message-id'))));
+    });
+  }
+
+  function openSupportModal(m) {
+    if (!m || !supportModalOverlay) return;
+    currentSupportMessage = m;
+    const colors = avatarColorsFor(m.userId || m.id);
+    document.getElementById('supportModalInitials').textContent = m.avatarInitials || '?';
+    document.getElementById('supportModalInitials').style.background = `linear-gradient(135deg, ${colors})`;
+    document.getElementById('supportModalName').textContent = m.displayName || 'Utilisateur';
+    document.getElementById('supportModalEmail').textContent = m.email || '';
+    document.getElementById('supportModalDate').textContent = formatSupportDate(m.createdAt);
+    document.getElementById('supportModalMessage').textContent = m.message;
+    supportModalMarkBtn.textContent = m.read ? 'Marquer comme non lu' : 'Marquer comme lu';
+    supportModalReplyBtn.onclick = () => { if (m.email) window.location.href = `mailto:${m.email}`; };
+    supportModalOverlay.classList.add('open');
+  }
+
+  if (supportModalClose) {
+    supportModalClose.addEventListener('click', () => supportModalOverlay.classList.remove('open'));
+    supportModalOverlay.addEventListener('click', (e) => { if (e.target === supportModalOverlay) supportModalOverlay.classList.remove('open'); });
+    supportModalMarkBtn.addEventListener('click', async () => {
+      if (!currentSupportMessage) return;
+      try {
+        await adminApi.markSupportMessageRead(currentSupportMessage.id);
+        showToast('Statut mis à jour');
+        supportModalOverlay.classList.remove('open');
+        refreshSupportPage();
+      } catch (err) {
+        showToast(err.message || 'Échec de la mise à jour');
+      }
+    });
+  }
+
+  async function refreshSupportPage() {
+    const fmt = new Intl.NumberFormat('fr-FR');
+    const q = supportFilter ? supportFilter.value.trim() : '';
+    try {
+      const [{ messages, pagination }, summary] = await Promise.all([
+        adminApi.listSupportMessages({ q, status: currentSupportStatusFilter, page: 1, pageSize: 50 }),
+        adminApi.getSupportSummary(),
+      ]);
+      renderSupportRows(messages);
+      const sub = document.getElementById('supportListSub');
+      if (sub) sub.textContent = `${fmt.format(pagination.total)} message(s) au total`;
+      const foot = document.getElementById('supportTableFootLabel');
+      if (foot) foot.textContent = `Affichage de ${messages.length} sur ${fmt.format(pagination.total)} message(s)`;
+      const kpiUnread = document.getElementById('kpiSupportUnread');
+      if (kpiUnread) kpiUnread.textContent = fmt.format(summary.unread);
+      const kpiTotal = document.getElementById('kpiSupportTotal');
+      if (kpiTotal) kpiTotal.textContent = fmt.format(summary.total);
+      const kpiToday = document.getElementById('kpiSupportToday');
+      if (kpiToday) kpiToday.textContent = fmt.format(summary.last24h);
+    } catch (err) {
+      supportTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les messages.'}</td></tr>`;
+      const sub = document.getElementById('supportListSub');
+      if (sub) sub.textContent = 'Erreur de chargement.';
+    }
+  }
+
+  let supportSearchDebounce;
+  if (supportFilter) {
+    supportFilter.addEventListener('input', () => {
+      clearTimeout(supportSearchDebounce);
+      supportSearchDebounce = setTimeout(refreshSupportPage, 300);
+    });
+  }
+  if (supportStatusFilter) {
+    supportStatusFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      supportStatusFilter.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSupportStatusFilter = btn.dataset.status;
+      refreshSupportPage();
+    });
+  }
+
+  refreshSupportPage();
+}
+
+// =========================================================
 // Page : Paramètres
 // =========================================================
 // Les interrupteurs de préférences sont déjà gérés plus haut de façon

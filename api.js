@@ -266,6 +266,23 @@ const adminApi = {
     return apiFetch(`/backoffice/analytics/top-streaks?limit=${limit}`).then((d) => d.users);
   },
 
+  // ---------- Support (GET/POST /backoffice/support/*) ----------
+  // Messages envoyés par les utilisateurs depuis l'écran Support de l'app.
+
+  listSupportMessages({ q = '', status = 'all', page = 1, pageSize = 50 } = {}) {
+    const params = new URLSearchParams({ status, page: String(page), pageSize: String(pageSize) });
+    if (q) params.set('q', q);
+    return apiFetch(`/backoffice/support/messages?${params.toString()}`);
+  },
+
+  getSupportSummary() {
+    return apiFetch('/backoffice/support/summary');
+  },
+
+  markSupportMessageRead(messageId) {
+    return apiFetch(`/backoffice/support/messages/${messageId}/read`, { method: 'POST' });
+  },
+
   /** true si un access token est présent localement (ne garantit pas qu'il est encore valide). */
   hasSession() {
     return Boolean(getStoredTokens()?.accessToken);
