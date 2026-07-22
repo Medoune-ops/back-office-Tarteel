@@ -30,14 +30,14 @@
     <form id="loginForm" class="login-form">
       <label>
         Adresse email
-        <input type="email" id="loginEmail" placeholder="prenom@tarteel.app" required />
+        <input type="email" id="loginEmail" name="email" autocomplete="email" placeholder="prenom@tarteel.app" required />
       </label>
       <label>
         Mot de passe
         <div class="password-field">
-          <input type="password" id="loginPassword" placeholder="Votre mot de passe" required />
-          <button type="button" class="password-toggle-btn" data-target="loginPassword" title="Afficher / masquer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Votre mot de passe" required />
+          <button type="button" class="password-toggle-btn" data-target="loginPassword" title="Afficher / masquer" aria-label="Afficher ou masquer le mot de passe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </label>
@@ -57,8 +57,8 @@
   </div>
 </div>
 
-<div class="toast" id="toast">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 13 4 4L19 7"/></svg>
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
   <span id="toastMsg">Modifications enregistrées</span>
 </div>
 

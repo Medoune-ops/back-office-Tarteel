@@ -297,7 +297,7 @@ if (announceSendBtn) {
     entry.style.cursor = 'default';
     entry.innerHTML = `
       <span class="feed-icon" style="--fi-bg: ${type.bg}; --fi-color: ${type.color}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${type.icon}</svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${type.icon}</svg>
       </span>
       <span class="feed-text"><b>${title}</b><br/>${message}</span>
       <span class="feed-time">à l'instant</span>
@@ -357,8 +357,8 @@ function renderMemberRow(member, colorIndex) {
     </span>
     <div class="member-row-actions">
       <span class="badge ${member.isOwner ? 'premium' : 'free'}">${member.isOwner ? 'Admin' : 'Membre'}</span>
-      <button class="member-pwd-btn js-change-password" data-member-id="${member.id}" data-member="${member.displayName}" title="Modifier le mot de passe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <button class="member-pwd-btn js-change-password" data-member-id="${member.id}" data-member="${member.displayName}" title="Modifier le mot de passe" aria-label="Modifier le mot de passe de ${member.displayName}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </button>
     </div>
   `;
@@ -588,7 +588,7 @@ function renderActivityLogs(logs) {
     return `
       <div class="activity-log-row" data-member="${memberName}">
         <span class="activity-log-icon ${meta.icon}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${iconSvg}</svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${iconSvg}</svg>
         </span>
         <div class="activity-log-info">
           <div class="activity-log-text">${meta.text(memberName, log)}</div>
@@ -638,8 +638,10 @@ document.querySelectorAll('.switch').forEach(sw => {
   if (sw.id === 'eventPremiumSwitch') return; // géré séparément avec confirmation
   sw.addEventListener('click', () => {
     sw.classList.toggle('on');
+    const isOn = sw.classList.contains('on');
+    sw.setAttribute('aria-pressed', String(isOn));
     const label = sw.closest('.toggle-row').querySelector('.toggle-row-title').textContent;
-    showToast(`${label} ${sw.classList.contains('on') ? 'activé' : 'désactivé'}`);
+    showToast(`${label} ${isOn ? 'activé' : 'désactivé'}`);
   });
 });
 
@@ -723,6 +725,7 @@ if (eventPremiumSwitch) {
         const ids = await allUserIdsWithStatus('free');
         const { succeeded, failed } = await runBoundedGrant(ids, 5, (id) => adminApi.grantPremium(id, 'lifetime'));
         eventPremiumSwitch.classList.add('on');
+        eventPremiumSwitch.setAttribute('aria-pressed', 'true');
         eventPremiumStatus.textContent = 'Activé pour tous';
         eventPremiumCard.classList.add('active');
         showToast(`Premium gratuit activé : ${succeeded}/${ids.length} utilisateur(s)${failed > 0 ? ` (${failed} échec(s))` : ''}`);
@@ -730,6 +733,7 @@ if (eventPremiumSwitch) {
         const ids = await allUserIdsWithStatus('premium');
         const { succeeded, failed } = await runBoundedGrant(ids, 5, (id) => adminApi.revokeGrantedPremium(id));
         eventPremiumSwitch.classList.remove('on');
+        eventPremiumSwitch.setAttribute('aria-pressed', 'false');
         eventPremiumStatus.textContent = 'Désactivé';
         eventPremiumCard.classList.remove('active');
         showToast(`Premium gratuit désactivé : ${succeeded}/${ids.length} vérifié(s)${failed > 0 ? ` (${failed} échec(s))` : ''}`);
@@ -910,7 +914,7 @@ function renderOverviewFeed(users) {
     return `
     <div class="feed-item">
       <span class="feed-icon" style="--fi-bg: var(--accent-dim); --fi-color: var(--accent)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
       </span>
       <span class="feed-text"><b>${u.displayName}</b> s'est inscrit</span>
       <span class="feed-time">${time}</span>
@@ -1020,11 +1024,12 @@ const userAvatarColors = ['#6B4DFF,#5638CC', '#F0820C,#C96A0A', '#F0B252,#C98A2E
 const ICON_FLAME = '🔥';
 const ICON_GEM = '💎';
 // Cœur : dans l'app c'est une vraie icône (Feather "heart", rouge #FF4B4B), pas un emoji — on reproduit ça ici.
-const ICON_HEART_FILLED = '<svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
-const ICON_HEART_EMPTY = '<svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
+const ICON_HEART_FILLED = '<svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
+const ICON_HEART_EMPTY = '<svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
 
+/** Les cœurs individuels sont décoratifs (aria-hidden) ; le compte réel est porté par aria-label sur l'élément englobant via role="img". */
 function heartsHtml(n) {
-  return ICON_HEART_FILLED.repeat(n) + ICON_HEART_EMPTY.repeat(5 - n);
+  return `<span role="img" aria-label="${n} cœur${n > 1 ? 's' : ''} sur 5">${ICON_HEART_FILLED.repeat(n)}${ICON_HEART_EMPTY.repeat(5 - n)}</span>`;
 }
 function leagueBadge(league) {
   if (!league) return '<span class="league-badge bronze">Sans ligue</span>';
@@ -1043,10 +1048,10 @@ function activityDot(isBanned) {
 }
 function actionsHtml(isBanned) {
   const banBtn = isBanned
-    ? '<button class="danger act-unban" title="Réactiver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>'
-    : '<button class="danger act-ban" title="Bannir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>';
+    ? '<button class="danger act-unban" title="Réactiver" aria-label="Réactiver cet utilisateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>'
+    : '<button class="danger act-ban" title="Bannir" aria-label="Bannir cet utilisateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>';
   return `<div class="row-actions">
-    <button class="act-view" title="Voir la fiche et offrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="act-view" title="Voir la fiche et offrir" aria-label="Voir la fiche et offrir un cadeau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     ${banBtn}
   </div>`;
 }
@@ -1097,8 +1102,10 @@ if (userModalOverlay) {
   document.getElementById('userModalClose').addEventListener('click', () => userModalOverlay.classList.remove('open'));
   userModalOverlay.addEventListener('click', (e) => { if (e.target === userModalOverlay) userModalOverlay.classList.remove('open'); });
 
-  document.getElementById('grantHeartsBtn').addEventListener('click', async () => {
+  const grantHeartsBtn = document.getElementById('grantHeartsBtn');
+  grantHeartsBtn.addEventListener('click', async () => {
     const amount = Math.max(1, Math.min(5, Number(document.getElementById('grantHeartsInput').value) || 1));
+    grantHeartsBtn.disabled = true;
     try {
       const updated = await adminApi.grantHearts(currentModalUser.id, amount);
       currentModalUser = updated;
@@ -1107,11 +1114,15 @@ if (userModalOverlay) {
       showToast(`${amount} cœur(s) offert(s) à ${currentModalUser.displayName}`);
     } catch (err) {
       showToast(err.message || "Échec de l'octroi de cœurs");
+    } finally {
+      grantHeartsBtn.disabled = false;
     }
   });
 
-  document.getElementById('grantGemsBtn').addEventListener('click', async () => {
+  const grantGemsBtn = document.getElementById('grantGemsBtn');
+  grantGemsBtn.addEventListener('click', async () => {
     const amount = Math.max(1, Number(document.getElementById('grantGemsInput').value) || 0);
+    grantGemsBtn.disabled = true;
     try {
       const updated = await adminApi.grantGems(currentModalUser.id, amount);
       currentModalUser = updated;
@@ -1120,13 +1131,17 @@ if (userModalOverlay) {
       showToast(`${amount.toLocaleString('fr-FR')} gemmes offertes à ${currentModalUser.displayName}`);
     } catch (err) {
       showToast(err.message || "Échec de l'octroi de gemmes");
+    } finally {
+      grantGemsBtn.disabled = false;
     }
   });
 
-  document.getElementById('grantPremiumBtn').addEventListener('click', async () => {
+  const grantPremiumBtn = document.getElementById('grantPremiumBtn');
+  grantPremiumBtn.addEventListener('click', async () => {
     const durationValue = document.getElementById('grantPremiumDuration').value;
     const durationLabels = { '7': '7 jours', '30': '1 mois', '90': '3 mois', '365': '1 an', 'lifetime': 'à vie' };
     const durationDays = durationValue === 'lifetime' ? 'lifetime' : Number(durationValue);
+    grantPremiumBtn.disabled = true;
     try {
       const updated = await adminApi.grantPremium(currentModalUser.id, durationDays);
       currentModalUser = updated;
@@ -1136,6 +1151,8 @@ if (userModalOverlay) {
       showToast(`Premium offert à ${currentModalUser.displayName} (${durationLabels[durationValue]})`);
     } catch (err) {
       showToast(err.message || "Échec de l'octroi Premium");
+    } finally {
+      grantPremiumBtn.disabled = false;
     }
   });
 }
@@ -1361,13 +1378,13 @@ if (giftUsersBody) {
       <tr data-user-id="${u.id}">
         ${showCheckbox ? `<td><span class="perm-checkbox"><input type="checkbox" class="gift-row-checkbox" data-user-id="${u.id}" ${selectedUserIds.has(u.id) ? 'checked' : ''} /></span></td>` : ''}
         <td>
-          <div class="u-cell" style="cursor:pointer;" data-open-fiche="${u.id}">
+          <button type="button" class="u-cell u-cell-btn" data-open-fiche="${u.id}" aria-label="Voir la fiche et offrir un cadeau à ${u.displayName}">
             <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
             <div>
               <div class="u-name">${u.displayName}</div>
               <div class="u-email">${u.email}</div>
             </div>
-          </div>
+          </button>
         </td>
         <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
         <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
@@ -1679,7 +1696,7 @@ if (supportTableBody) {
         <td>${m.read ? '<span class="status-dot active">Lu</span>' : '<span class="status-dot idle">Non lu</span>'}</td>
         <td style="text-align:right;">
           <div class="row-actions">
-            <button class="act-view" title="Voir le message" data-open-message="${m.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button class="act-view" title="Voir le message" aria-label="Voir le message de ${m.displayName || 'cet utilisateur'}" data-open-message="${m.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </td>
       </tr>
