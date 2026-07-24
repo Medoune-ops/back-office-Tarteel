@@ -1647,28 +1647,56 @@ const kpiDau = document.getElementById('kpiDau');
 const kpiWau = document.getElementById('kpiWau');
 const kpiRetention = document.getElementById('kpiRetention');
 const signupsChart = document.getElementById('signupsChart');
+const requestsDailyChart = document.getElementById('requestsDailyChart');
+const requestsMonthlyChart = document.getElementById('requestsMonthlyChart');
 
-function renderSignupsChart(series) {
-  if (!signupsChart) return;
+/**
+ * Graphique en barres générique : `series` = [{ label: string, count: number }],
+ * `unitLabel` = mot affiché dans l'infobulle (ex: "inscription", "requête").
+ */
+function renderBarChart(container, series, unitLabel) {
+  if (!container) return;
   if (series.length === 0) {
-    signupsChart.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
+    container.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
     return;
   }
   const max = Math.max(1, ...series.map((d) => d.count));
-  signupsChart.innerHTML = series.map((d) => {
+  container.innerHTML = series.map((d) => {
     const pct = Math.round((d.count / max) * 100);
-    const label = new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-    return `<div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="${label} · ${d.count} inscription${d.count > 1 ? 's' : ''}">
+    return `<div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="${d.label} · ${d.count} ${unitLabel}${d.count > 1 ? 's' : ''}">
       <div style="width:100%; height:${Math.max(pct, 2)}%; border-radius:3px 3px 0 0; background:linear-gradient(180deg, var(--accent), var(--secondary));"></div>
     </div>`;
   }).join('');
 }
 
+function renderSignupsChart(series) {
+  renderBarChart(signupsChart, series.map((d) => ({
+    label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+    count: d.count,
+  })), 'inscription');
+}
+
+function renderRequestsDailyChart(series) {
+  renderBarChart(requestsDailyChart, series.map((d) => ({
+    label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+    count: d.count,
+  })), 'requête');
+}
+
+function renderRequestsMonthlyChart(series) {
+  renderBarChart(requestsMonthlyChart, series.map((d) => ({
+    label: new Date(`${d.month}-01`).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
+    count: d.count,
+  })), 'requête');
+}
+
 async function refreshAnalyticsPage() {
   try {
-    const [summary, series] = await Promise.all([
+    const [summary, signupsSeries, requestsDaily, requestsMonthly] = await Promise.all([
       adminApi.getAnalyticsSummary(),
       adminApi.getSignupsTimeseries(30),
+      adminApi.getRequestsTimeseries(30),
+      adminApi.getRequestsMonthly(12),
     ]);
     const fmt = new Intl.NumberFormat('fr-FR');
     if (kpiTotalUsers) kpiTotalUsers.textContent = fmt.format(summary.totalUsers);
@@ -1677,7 +1705,9 @@ async function refreshAnalyticsPage() {
     if (kpiDau) kpiDau.textContent = fmt.format(summary.dau);
     if (kpiWau) kpiWau.textContent = fmt.format(summary.wau);
     if (kpiRetention) kpiRetention.innerHTML = `${summary.retention30dPct}<span>%</span>`;
-    renderSignupsChart(series);
+    renderSignupsChart(signupsSeries);
+    renderRequestsDailyChart(requestsDaily);
+    renderRequestsMonthlyChart(requestsMonthly);
   } catch (e) {
     if (signupsChart) signupsChart.innerHTML = `<div class="content-meta">Erreur de chargement : ${e.message || e}</div>`;
   }

@@ -272,6 +272,14 @@ const adminApi = {
     return apiFetch(`/backoffice/analytics/signups-timeseries?days=${days}`).then((d) => d.series);
   },
 
+  getRequestsTimeseries(days = 30) {
+    return apiFetch(`/backoffice/analytics/requests-timeseries?days=${days}`).then((d) => d.series);
+  },
+
+  getRequestsMonthly(months = 12) {
+    return apiFetch(`/backoffice/analytics/requests-monthly?months=${months}`).then((d) => d.series);
+  },
+
   getTopStreaks(limit = 5) {
     return apiFetch(`/backoffice/analytics/top-streaks?limit=${limit}`).then((d) => d.users);
   },
