@@ -636,6 +636,7 @@ if (activityLogFilter) {
 // ---------- Interrupteurs génériques (Monétisation / Paramètres) ----------
 document.querySelectorAll('.switch').forEach(sw => {
   if (sw.id === 'eventPremiumSwitch') return; // géré séparément avec confirmation
+  if (sw.id === 'paymentsEnabledSwitch') return; // réel, branché sur /backoffice/config (voir plus bas)
   sw.addEventListener('click', () => {
     sw.classList.toggle('on');
     const isOn = sw.classList.contains('on');
@@ -644,6 +645,44 @@ document.querySelectorAll('.switch').forEach(sw => {
     showToast(`${label} ${isOn ? 'activé' : 'désactivé'}`);
   });
 });
+
+// ---------- Paiements visibles dans l'app (réel, GET/PATCH /backoffice/config) ----------
+const paymentsEnabledSwitch = document.getElementById('paymentsEnabledSwitch');
+if (paymentsEnabledSwitch) {
+  const sub = document.getElementById('paymentsToggleSub');
+  const applyState = (enabled) => {
+    paymentsEnabledSwitch.classList.toggle('on', enabled);
+    paymentsEnabledSwitch.setAttribute('aria-pressed', String(enabled));
+    if (sub) {
+      sub.textContent = enabled
+        ? 'Visibles — les utilisateurs voient les offres Premium, gemmes, etc.'
+        : 'Masqués — aucun bouton de paiement visible dans l\'app (ex: revue store en cours)';
+    }
+  };
+
+  adminApi.getAppConfig()
+    .then((cfg) => {
+      applyState(cfg.paymentsEnabled);
+      paymentsEnabledSwitch.disabled = false;
+    })
+    .catch(() => {
+      if (sub) sub.textContent = 'Impossible de charger ce réglage';
+    });
+
+  paymentsEnabledSwitch.addEventListener('click', async () => {
+    const next = !paymentsEnabledSwitch.classList.contains('on');
+    paymentsEnabledSwitch.disabled = true;
+    try {
+      const cfg = await adminApi.updateAppConfig({ paymentsEnabled: next });
+      applyState(cfg.paymentsEnabled);
+      showToast(`Paiements ${cfg.paymentsEnabled ? 'réactivés' : 'masqués'} dans l'app`);
+    } catch (e) {
+      showToast(e?.message || 'Échec de la mise à jour');
+    } finally {
+      paymentsEnabledSwitch.disabled = false;
+    }
+  });
+}
 
 // ---------- Premium gratuit pour tous (événement type Ramadan, page Cadeaux) ----------
 const eventPremiumSwitch = document.getElementById('eventPremiumSwitch');

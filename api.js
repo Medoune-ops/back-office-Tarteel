@@ -252,6 +252,16 @@ const adminApi = {
     return apiFetch(`/backoffice/monetisation/transactions?${params.toString()}`);
   },
 
+  // ---------- Réglages produit globaux (GET/PATCH /backoffice/config) ----------
+
+  getAppConfig() {
+    return apiFetch('/backoffice/config');
+  },
+
+  updateAppConfig(patch) {
+    return apiFetch('/backoffice/config', { method: 'PATCH', body: JSON.stringify(patch) });
+  },
+
   // ---------- Analytique (GET /backoffice/analytics/*) ----------
 
   getAnalyticsSummary() {
