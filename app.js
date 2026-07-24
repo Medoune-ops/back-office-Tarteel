@@ -1649,6 +1649,8 @@ const kpiRetention = document.getElementById('kpiRetention');
 const signupsChart = document.getElementById('signupsChart');
 const requestsDailyChart = document.getElementById('requestsDailyChart');
 const requestsMonthlyChart = document.getElementById('requestsMonthlyChart');
+const kpiRequestsToday = document.getElementById('kpiRequestsToday');
+const kpiRequestsMonth = document.getElementById('kpiRequestsMonth');
 
 /**
  * Graphique en barres générique : `series` = [{ label: string, count: number }],
@@ -1705,6 +1707,10 @@ async function refreshAnalyticsPage() {
     if (kpiDau) kpiDau.textContent = fmt.format(summary.dau);
     if (kpiWau) kpiWau.textContent = fmt.format(summary.wau);
     if (kpiRetention) kpiRetention.innerHTML = `${summary.retention30dPct}<span>%</span>`;
+    // Dernier point de chaque série = aujourd'hui / mois en cours (les deux
+    // endpoints renvoient déjà la période courante en dernière position).
+    if (kpiRequestsToday) kpiRequestsToday.textContent = fmt.format(requestsDaily.at(-1)?.count ?? 0);
+    if (kpiRequestsMonth) kpiRequestsMonth.textContent = fmt.format(requestsMonthly.at(-1)?.count ?? 0);
     renderSignupsChart(signupsSeries);
     renderRequestsDailyChart(requestsDaily);
     renderRequestsMonthlyChart(requestsMonthly);
