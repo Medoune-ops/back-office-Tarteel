@@ -345,32 +345,64 @@ if (announceSendBtn) {
     });
   }
 
-  announceSendBtn.addEventListener('click', () => {
+  function renderHistoryEntry(item) {
+    const type = typePlaceholders[item.type] || typePlaceholders.info;
+    const emptyState = announceHistory.querySelector('.feed-item[data-empty-state]');
+    if (emptyState) emptyState.remove();
+    const entry = document.createElement('div');
+    entry.className = 'feed-item';
+    entry.style.cursor = 'default';
+    const detail = `${item.sent}/${item.targeted} envoyés${item.disabled ? `, ${item.disabled} token(s) invalide(s)` : ''} — ${item.sentBy}`;
+    entry.innerHTML = `
+      <span class="feed-icon" style="--fi-bg: ${type.bg}; --fi-color: ${type.color}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${type.icon}</svg>
+      </span>
+      <span class="feed-text"><b>${item.title}</b><br/>${item.message}<br/><small>${detail}</small></span>
+      <span class="feed-time">${new Date(item.sentAt).toLocaleString('fr-FR')}</span>
+    `;
+    announceHistory.appendChild(entry);
+  }
+
+  async function loadAnnounceHistory() {
+    try {
+      const items = await adminApi.listAnnouncements();
+      announceHistory.innerHTML = '';
+      if (!items.length) {
+        announceHistory.innerHTML = '<div class="feed-item" data-empty-state style="cursor:default"><span class="feed-text">Aucune annonce envoyée pour l\'instant.</span></div>';
+        return;
+      }
+      items.forEach(renderHistoryEntry);
+    } catch (e) {
+      // Historique non bloquant : le composeur reste utilisable hors-ligne.
+    }
+  }
+  loadAnnounceHistory();
+
+  announceSendBtn.addEventListener('click', async () => {
     const title = announceTitleInput.value.trim();
     const message = announceMessageInput.value.trim();
     if (!title || !message) {
       showToast('Ajoutez un titre et un message avant d\'envoyer');
       return;
     }
-    const type = typePlaceholders[currentAnnounceType];
-    const emptyState = announceHistory.querySelector('.feed-item[data-empty-state]');
-    if (emptyState) emptyState.remove();
-    const entry = document.createElement('div');
-    entry.className = 'feed-item';
-    entry.style.cursor = 'default';
-    entry.innerHTML = `
-      <span class="feed-icon" style="--fi-bg: ${type.bg}; --fi-color: ${type.color}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${type.icon}</svg>
-      </span>
-      <span class="feed-text"><b>${title}</b><br/>${message}</span>
-      <span class="feed-time">à l'instant</span>
-    `;
-    announceHistory.insertBefore(entry, announceHistory.firstChild);
-
-    showToast(`Notification envoyée à ${audienceLabels[currentAudience]}`);
-    announceTitleInput.value = '';
-    announceMessageInput.value = '';
-    updatePreview();
+    announceSendBtn.disabled = true;
+    try {
+      const result = await adminApi.sendAnnouncement({
+        type: currentAnnounceType,
+        title,
+        message,
+        audience: currentAudience,
+      });
+      showToast(`Notification envoyée à ${result.sent}/${result.targeted} appareil(s) (${audienceLabels[currentAudience]})`);
+      announceTitleInput.value = '';
+      announceMessageInput.value = '';
+      updatePreview();
+      await loadAnnounceHistory();
+    } catch (e) {
+      showToast(e?.message || 'Échec de l\'envoi de la notification');
+    } finally {
+      announceSendBtn.disabled = false;
+    }
   });
 }
 

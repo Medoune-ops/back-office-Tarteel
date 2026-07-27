@@ -301,6 +301,19 @@ const adminApi = {
     return apiFetch(`/backoffice/support/messages/${messageId}/read`, { method: 'POST' });
   },
 
+  // ---------- Annonces (POST /backoffice/notifications/broadcast, GET .../history) ----------
+
+  sendAnnouncement({ type, title, message, audience }) {
+    return apiFetch('/backoffice/notifications/broadcast', {
+      method: 'POST',
+      body: JSON.stringify({ type, title, message, audience }),
+    });
+  },
+
+  listAnnouncements(limit = 30) {
+    return apiFetch(`/backoffice/notifications/history?limit=${limit}`);
+  },
+
   /** true si un access token est présent localement (ne garantit pas qu'il est encore valide). */
   hasSession() {
     return Boolean(getStoredTokens()?.accessToken);
