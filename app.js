@@ -645,6 +645,50 @@ function bindChangePasswordButton(btn) {
   });
 }
 
+// ---------- Modal "changer MON mot de passe" (n'importe quel membre, pour lui-même) ----------
+const ownPasswordModalOverlay = document.getElementById('ownPasswordModalOverlay');
+if (ownPasswordModalOverlay) {
+  const currentInput = document.getElementById('ownCurrentPasswordInput');
+  const newInput = document.getElementById('ownNewPasswordInput');
+  const saveBtn = document.getElementById('ownPasswordModalSave');
+
+  function openOwnPasswordModal() {
+    currentInput.value = '';
+    newInput.value = '';
+    ownPasswordModalOverlay.classList.add('open');
+  }
+
+  const openLink = document.getElementById('profileChangePasswordLink');
+  if (openLink) openLink.addEventListener('click', (e) => { e.preventDefault(); openOwnPasswordModal(); });
+  if (location.hash === '#account-security') openOwnPasswordModal();
+
+  document.getElementById('ownPasswordModalCancel').addEventListener('click', () => ownPasswordModalOverlay.classList.remove('open'));
+  ownPasswordModalOverlay.addEventListener('click', (e) => { if (e.target === ownPasswordModalOverlay) ownPasswordModalOverlay.classList.remove('open'); });
+
+  saveBtn.addEventListener('click', async () => {
+    const currentPassword = currentInput.value;
+    const newPassword = newInput.value;
+    if (!currentPassword) {
+      showToast('Saisissez votre mot de passe actuel');
+      return;
+    }
+    if (!newPassword || newPassword.length < 8) {
+      showToast('Le nouveau mot de passe doit contenir au moins 8 caractères');
+      return;
+    }
+    saveBtn.disabled = true;
+    try {
+      await adminApi.changeOwnPassword(currentPassword, newPassword);
+      ownPasswordModalOverlay.classList.remove('open');
+      showToast('Mot de passe mis à jour');
+    } catch (err) {
+      showToast(err.message || 'Échec de la mise à jour du mot de passe');
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+}
+
 // ---------- Journal d'activité de l'équipe (Paramètres) ----------
 const activityLogFilter = document.getElementById('activityLogFilter');
 const activityLogList = document.getElementById('activityLogList');
@@ -1083,6 +1127,14 @@ function renderOverviewDonut(activePremium, totalUsers) {
   const circumference = 477.5;
   const arc = document.getElementById('donutPremiumArc');
   if (arc) arc.setAttribute('stroke-dasharray', `${(premiumPct / 100) * circumference} ${circumference}`);
+  const freeArc = document.getElementById('donutFreeArc');
+  if (freeArc) {
+    // Démarre là où l'arc Premium se termine (tous deux partent du même point
+    // en haut avec rotate(-90) — sans ce décalage supplémentaire les deux arcs
+    // se superposeraient au lieu de se compléter bout à bout).
+    freeArc.setAttribute('stroke-dasharray', `${(freePct / 100) * circumference} ${circumference}`);
+    freeArc.setAttribute('transform', `rotate(${-90 + (premiumPct / 100) * 360} 100 100)`);
+  }
   const freePctText = document.getElementById('donutFreePct');
   if (freePctText) freePctText.textContent = `${freePct}%`;
   const freePctLabel = document.getElementById('donutFreePctLabel');
