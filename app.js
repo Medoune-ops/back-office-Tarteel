@@ -161,9 +161,55 @@ if (profileBtn) {
   }
 }
 
-// ---------- Modale édition du tarif (Vue d'ensemble + Monétisation) ----------
+// ---------- Tarification réelle (GET/PATCH /backoffice/config) ----------
+// Correspondance bouton (data-item) <-> champ backend AppConfig. Le prix
+// Premium mensuel/annuel n'a pas de data-item (modale dédiée, voir plus bas).
+const PRICING_FIELD_BY_ITEM = {
+  familyMonthly: 'premiumFamilyMonthlyPriceEur',
+  familyAnnual: 'premiumFamilyYearlyPriceEur',
+  pack500: 'gemPack500PriceEur',
+  pack3000: 'gemPack3000PriceEur',
+  pack7000: 'gemPack7000PriceEur',
+  heartsGems: 'gemCostHeartRefill',
+  heartsCash: 'heartRefillPriceEur',
+  streakFreeze: 'gemCostStreakFreeze',
+  doubleXp: 'gemCostDoubleXp',
+};
+
+function formatPricingValue(value, unit) {
+  return unit === '€'
+    ? value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
+    : `💎 ${value.toLocaleString('fr-FR')}`;
+}
+
+/** Recharge tous les affichages de prix (modales fermées) depuis le serveur —
+ *  appelé au chargement de la page ET après chaque sauvegarde réussie, pour
+ *  ne jamais afficher une valeur locale non confirmée par le backend. */
+async function refreshPricingDisplay() {
+  const cfg = await adminApi.getAppConfig();
+  const p = cfg.pricing;
+  if (!p) return;
+
+  const monthlyStr = p.premiumMonthlyPriceEur.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const annualStr = p.premiumYearlyPriceEur.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  document.querySelectorAll('.js-price-value').forEach(el => { el.textContent = monthlyStr; });
+  document.querySelectorAll('.js-annual-value').forEach(el => { el.textContent = annualStr; });
+
+  for (const [item, field] of Object.entries(PRICING_FIELD_BY_ITEM)) {
+    const btn = document.querySelector(`.js-edit-item[data-item="${item}"]`);
+    const valueEl = document.getElementById(`price-${item}`);
+    if (!btn || !valueEl) continue;
+    const value = p[field];
+    btn.dataset.value = value;
+    valueEl.textContent = formatPricingValue(value, btn.dataset.unit);
+  }
+}
+
+// ---------- Modale édition du tarif Premium individuel (Vue d'ensemble + Monétisation) ----------
 const priceModalOverlay = document.getElementById('priceModalOverlay');
 if (priceModalOverlay) {
+  const priceModalSave = document.getElementById('priceModalSave');
+
   function openPriceModal() { priceModalOverlay.classList.add('open'); }
 
   document.querySelectorAll('.js-edit-price').forEach(btn => {
@@ -172,15 +218,23 @@ if (priceModalOverlay) {
   document.getElementById('priceModalCancel').addEventListener('click', () => priceModalOverlay.classList.remove('open'));
   priceModalOverlay.addEventListener('click', (e) => { if (e.target === priceModalOverlay) priceModalOverlay.classList.remove('open'); });
 
-  document.getElementById('priceModalSave').addEventListener('click', () => {
+  priceModalSave.addEventListener('click', async () => {
     const monthly = Number(document.getElementById('priceInputMonthly').value) || 0;
     const annual = Number(document.getElementById('priceInputAnnual').value) || 0;
-    const monthlyStr = monthly.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const annualStr = annual.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    document.querySelectorAll('.js-price-value').forEach(el => { el.textContent = monthlyStr; });
-    document.querySelectorAll('.js-annual-value').forEach(el => { el.textContent = annualStr; });
-    priceModalOverlay.classList.remove('open');
-    showToast('Tarif mis à jour avec succès');
+    priceModalSave.disabled = true;
+    try {
+      await adminApi.updateAppConfig({
+        premiumMonthlyPriceEur: monthly,
+        premiumYearlyPriceEur: annual,
+      });
+      await refreshPricingDisplay();
+      priceModalOverlay.classList.remove('open');
+      showToast('Tarif mis à jour avec succès');
+    } catch (e) {
+      showToast(e?.message || 'Échec de la mise à jour du tarif');
+    } finally {
+      priceModalSave.disabled = false;
+    }
   });
 }
 
@@ -190,6 +244,7 @@ if (itemPriceModalOverlay) {
   const itemPriceModalTitle = document.getElementById('itemPriceModalTitle');
   const itemPriceModalLabel = document.getElementById('itemPriceModalLabel');
   const itemPriceInput = document.getElementById('itemPriceInput');
+  const itemPriceModalSave = document.getElementById('itemPriceModalSave');
   let currentEditItem = null;
 
   document.querySelectorAll('.js-edit-item').forEach(btn => {
@@ -209,23 +264,31 @@ if (itemPriceModalOverlay) {
   document.getElementById('itemPriceModalCancel').addEventListener('click', () => itemPriceModalOverlay.classList.remove('open'));
   itemPriceModalOverlay.addEventListener('click', (e) => { if (e.target === itemPriceModalOverlay) itemPriceModalOverlay.classList.remove('open'); });
 
-  document.getElementById('itemPriceModalSave').addEventListener('click', () => {
+  itemPriceModalSave.addEventListener('click', async () => {
     if (!currentEditItem) return;
+    const field = PRICING_FIELD_BY_ITEM[currentEditItem];
     const btn = document.querySelector(`.js-edit-item[data-item="${currentEditItem}"]`);
-    const valueEl = document.getElementById(`price-${currentEditItem}`);
-    const unit = btn.dataset.unit;
+    if (!field || !btn) return;
     const newValue = Number(itemPriceInput.value) || 0;
-    btn.dataset.value = newValue;
 
-    if (unit === '€') {
-      valueEl.textContent = newValue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    } else {
-      valueEl.textContent = `💎 ${newValue.toLocaleString('fr-FR')}`;
+    itemPriceModalSave.disabled = true;
+    try {
+      await adminApi.updateAppConfig({ [field]: newValue });
+      await refreshPricingDisplay();
+      itemPriceModalOverlay.classList.remove('open');
+      showToast(`« ${btn.dataset.label} » mis à jour avec succès`);
+    } catch (e) {
+      showToast(e?.message || 'Échec de la mise à jour');
+    } finally {
+      itemPriceModalSave.disabled = false;
     }
-
-    itemPriceModalOverlay.classList.remove('open');
-    showToast(`« ${btn.dataset.label} » mis à jour avec succès`);
   });
+}
+
+// Charge les VRAIS prix au chargement de la page Monétisation (remplace les
+// valeurs figées codées dans le HTML tant que le fetch n'a pas répondu).
+if (priceModalOverlay || itemPriceModalOverlay) {
+  refreshPricingDisplay().catch(() => { /* garde les valeurs HTML par défaut si hors-ligne */ });
 }
 
 // ---------- Compositeur d'annonces (Paramètres) — distinct des rappels automatiques ----------
