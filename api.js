@@ -97,7 +97,14 @@ async function refreshSession() {
  */
 async function apiFetch(path, options = {}) {
   const tokens = getStoredTokens();
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  // Ne pose Content-Type: application/json que s'il y a vraiment un corps —
+  // sinon Fastify rejette la requête en 400 ("Body cannot be empty when
+  // content-type is set to 'application/json'"), ce qui cassait silencieusement
+  // tous les POST sans payload (ex: marquer un message support comme lu).
+  const headers = {
+    ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(options.headers || {}),
+  };
   if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
 
   let res;
