@@ -726,14 +726,26 @@ table.users tbody tr.row-hidden { display: none; }
 }
 .modal h3 { margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 600; }
 .modal label { font-size: 12px; color: var(--text-3); display: flex; flex-direction: column; gap: 6px; }
-.modal input, .modal select {
+.modal input, .modal select, .modal textarea {
   background-color: var(--bg); color: var(--text-1);
   border: 1px solid var(--panel-border-strong); border-radius: var(--radius-sm);
   padding: 9px 11px; font-size: 13px; font-family: var(--font-body); outline: none;
 }
-.modal input:focus-visible, .modal select:focus-visible {
+.modal input:focus-visible, .modal select:focus-visible, .modal textarea:focus-visible {
   border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim);
 }
+
+/* ---------- Fil de discussion Support (bulles utilisateur/admin) ---------- */
+.support-bubble-row { display: flex; flex-direction: column; max-width: 82%; }
+.support-bubble-row.from-user { align-self: flex-start; align-items: flex-start; }
+.support-bubble-row.from-admin { align-self: flex-end; align-items: flex-end; }
+.support-bubble {
+  border-radius: var(--radius-md); padding: 9px 12px; font-size: 13px; line-height: 1.5;
+  white-space: pre-wrap;
+}
+.support-bubble.from-user { background: var(--panel-solid); border: 1px solid var(--panel-border); color: var(--text-1); border-bottom-left-radius: 4px; }
+.support-bubble.from-admin { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.support-bubble-time { font-size: 10.5px; color: var(--text-3); margin-top: 3px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 
 /* ---------- Modal Fiche utilisateur (offrir cœurs / gemmes / Premium) ---------- */

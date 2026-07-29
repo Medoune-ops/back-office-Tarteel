@@ -292,9 +292,9 @@ const adminApi = {
   },
 
   // ---------- Support (GET/POST /backoffice/support/*) ----------
-  // Messages envoyés par les utilisateurs depuis l'écran Support de l'app.
+  // Conversation continue avec chaque utilisateur (boîte de réception).
 
-  listSupportMessages({ q = '', status = 'all', page = 1, pageSize = 50 } = {}) {
+  listSupportThreads({ q = '', status = 'all', page = 1, pageSize = 50 } = {}) {
     const params = new URLSearchParams({ status, page: String(page), pageSize: String(pageSize) });
     if (q) params.set('q', q);
     return apiFetch(`/backoffice/support/messages?${params.toString()}`);
@@ -304,8 +304,15 @@ const adminApi = {
     return apiFetch('/backoffice/support/summary');
   },
 
-  markSupportMessageRead(messageId) {
-    return apiFetch(`/backoffice/support/messages/${messageId}/read`, { method: 'POST' });
+  getSupportThread(userId) {
+    return apiFetch(`/backoffice/support/messages/${userId}/thread`).then((d) => d.messages);
+  },
+
+  replySupportThread(userId, message) {
+    return apiFetch(`/backoffice/support/messages/${userId}/reply`, {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    });
   },
 
   // ---------- Annonces (POST /backoffice/notifications/broadcast, GET .../history) ----------

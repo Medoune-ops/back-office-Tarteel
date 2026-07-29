@@ -209,9 +209,9 @@
   </div>
 </div>
 
-<!-- Modal détail message support -->
+<!-- Modal fil de discussion support -->
 <div class="modal-overlay" id="supportModalOverlay">
-  <div class="modal user-modal">
+  <div class="modal user-modal" style="max-width:520px;">
     <button class="user-modal-close" id="supportModalClose" title="Fermer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
     </button>
@@ -224,19 +224,13 @@
       </div>
     </div>
 
-    <div class="user-modal-section">
-      <div class="user-modal-section-title">Reçu le</div>
-      <div class="user-modal-premium-info" id="supportModalDate"></div>
+    <div id="supportThreadList" style="max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:4px 2px; margin-top:12px;">
+      <div style="text-align:center; color:var(--text-3); font-size:12.5px; padding:20px;">Chargement…</div>
     </div>
 
-    <div class="user-modal-section">
-      <div class="user-modal-section-title">Message</div>
-      <div class="user-modal-premium-info" id="supportModalMessage" style="white-space:pre-wrap;"></div>
-    </div>
-
-    <div class="user-modal-grant-row">
-      <button class="btn-edit user-modal-grant-btn" id="supportModalReplyBtn">Répondre par email</button>
-      <button class="btn-secondary user-modal-grant-btn" id="supportModalMarkBtn">Marquer comme lu</button>
+    <div class="user-modal-grant-row" style="margin-top:14px;">
+      <textarea id="supportReplyInput" placeholder="Écrire une réponse…" rows="2"></textarea>
+      <button class="btn-edit user-modal-grant-btn" id="supportReplySendBtn">Envoyer</button>
     </div>
   </div>
 </div>

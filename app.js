@@ -1881,12 +1881,13 @@ if (supportTableBody) {
   const supportStatusFilter = document.getElementById('supportStatusFilter');
   const supportModalOverlay = document.getElementById('supportModalOverlay');
   const supportModalClose = document.getElementById('supportModalClose');
-  const supportModalMarkBtn = document.getElementById('supportModalMarkBtn');
-  const supportModalReplyBtn = document.getElementById('supportModalReplyBtn');
+  const supportThreadList = document.getElementById('supportThreadList');
+  const supportReplyInput = document.getElementById('supportReplyInput');
+  const supportReplySendBtn = document.getElementById('supportReplySendBtn');
 
   let currentSupportStatusFilter = 'all';
-  let supportMessagesById = new Map();
-  let currentSupportMessage = null;
+  let supportThreadsByUser = new Map();
+  let currentSupportUserId = null;
 
   function formatSupportDate(iso) {
     return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1896,72 +1897,98 @@ if (supportTableBody) {
     return text.length > max ? `${text.slice(0, max)}…` : text;
   }
 
-  function renderSupportRows(messages) {
-    if (messages.length === 0) {
-      supportTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">Aucun message pour le moment.</td></tr>';
+  function renderSupportRows(threads) {
+    if (threads.length === 0) {
+      supportTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">Aucune conversation pour le moment.</td></tr>';
       return;
     }
-    supportMessagesById = new Map(messages.map(m => [m.id, m]));
-    supportTableBody.innerHTML = messages.map(m => `
-      <tr data-message-id="${m.id}" style="cursor:pointer; ${m.read ? '' : 'font-weight:600;'}">
+    supportThreadsByUser = new Map(threads.map(t => [t.userId, t]));
+    supportTableBody.innerHTML = threads.map(t => `
+      <tr data-user-id="${t.userId}" style="cursor:pointer; ${t.unread ? 'font-weight:600;' : ''}">
         <td>
           <div class="u-cell">
-            <span class="u-avatar" style="--u-c1:${avatarColorsFor(m.userId || m.id).split(',')[0]}; --u-c2:${avatarColorsFor(m.userId || m.id).split(',')[1]}">${m.avatarInitials || '?'}</span>
+            <span class="u-avatar" style="--u-c1:${avatarColorsFor(t.userId).split(',')[0]}; --u-c2:${avatarColorsFor(t.userId).split(',')[1]}">${t.avatarInitials || '?'}</span>
             <div>
-              <div class="u-name">${m.displayName || 'Utilisateur'}</div>
-              <div class="u-email">${m.email || ''}</div>
+              <div class="u-name">${t.displayName || 'Utilisateur'}</div>
+              <div class="u-email">${t.email || ''}</div>
             </div>
           </div>
         </td>
-        <td>${truncate(m.message, 80)}</td>
-        <td><span class="feed-time">${formatSupportDate(m.createdAt)}</span></td>
-        <td>${m.read ? '<span class="status-dot active">Lu</span>' : '<span class="status-dot idle">Non lu</span>'}</td>
+        <td>${t.lastMessageFromAdmin ? '<i>Vous : </i>' : ''}${truncate(t.lastMessage, 80)}</td>
+        <td><span class="feed-time">${formatSupportDate(t.lastMessageAt)}</span></td>
+        <td>${t.unread ? `<span class="status-dot idle">${t.unread} non lu(s)</span>` : '<span class="status-dot active">Lu</span>'}</td>
         <td style="text-align:right;">
           <div class="row-actions">
-            <button class="act-view" title="Voir le message" aria-label="Voir le message de ${m.displayName || 'cet utilisateur'}" data-open-message="${m.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button class="act-view" title="Voir la conversation" aria-label="Voir la conversation avec ${t.displayName || 'cet utilisateur'}" data-open-thread="${t.userId}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </td>
       </tr>
     `).join('');
 
-    supportTableBody.querySelectorAll('[data-open-message]').forEach(btn => {
+    supportTableBody.querySelectorAll('[data-open-thread]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openSupportModal(supportMessagesById.get(btn.getAttribute('data-open-message')));
+        openSupportModal(supportThreadsByUser.get(btn.getAttribute('data-open-thread')));
       });
     });
-    supportTableBody.querySelectorAll('tr[data-message-id]').forEach(row => {
-      row.addEventListener('click', () => openSupportModal(supportMessagesById.get(row.getAttribute('data-message-id'))));
+    supportTableBody.querySelectorAll('tr[data-user-id]').forEach(row => {
+      row.addEventListener('click', () => openSupportModal(supportThreadsByUser.get(row.getAttribute('data-user-id'))));
     });
   }
 
-  function openSupportModal(m) {
-    if (!m || !supportModalOverlay) return;
-    currentSupportMessage = m;
-    const colors = avatarColorsFor(m.userId || m.id);
-    document.getElementById('supportModalInitials').textContent = m.avatarInitials || '?';
+  function renderThreadMessages(messages) {
+    if (!supportThreadList) return;
+    supportThreadList.innerHTML = messages.map(m => `
+      <div class="support-bubble-row ${m.fromAdmin ? 'from-admin' : 'from-user'}">
+        <div class="support-bubble ${m.fromAdmin ? 'from-admin' : 'from-user'}">${m.message.replace(/</g, '&lt;')}</div>
+        <div class="support-bubble-time">${formatSupportDate(m.createdAt)}</div>
+      </div>
+    `).join('');
+    supportThreadList.scrollTop = supportThreadList.scrollHeight;
+  }
+
+  async function openSupportModal(t) {
+    if (!t || !supportModalOverlay) return;
+    currentSupportUserId = t.userId;
+    const colors = avatarColorsFor(t.userId);
+    document.getElementById('supportModalInitials').textContent = t.avatarInitials || '?';
     document.getElementById('supportModalInitials').style.background = `linear-gradient(135deg, ${colors})`;
-    document.getElementById('supportModalName').textContent = m.displayName || 'Utilisateur';
-    document.getElementById('supportModalEmail').textContent = m.email || '';
-    document.getElementById('supportModalDate').textContent = formatSupportDate(m.createdAt);
-    document.getElementById('supportModalMessage').textContent = m.message;
-    supportModalMarkBtn.textContent = m.read ? 'Marquer comme non lu' : 'Marquer comme lu';
-    supportModalReplyBtn.onclick = () => { if (m.email) window.location.href = `mailto:${m.email}`; };
+    document.getElementById('supportModalName').textContent = t.displayName || 'Utilisateur';
+    document.getElementById('supportModalEmail').textContent = t.email || '';
+    if (supportReplyInput) supportReplyInput.value = '';
     supportModalOverlay.classList.add('open');
+
+    if (supportThreadList) supportThreadList.innerHTML = '<div style="text-align:center; color:var(--text-3); font-size:12.5px; padding:20px;">Chargement…</div>';
+    try {
+      const messages = await adminApi.getSupportThread(t.userId);
+      renderThreadMessages(messages);
+      refreshSupportPage(); // le compteur "non lu" de la ligne vient d'être remis à zéro côté serveur
+    } catch (err) {
+      if (supportThreadList) supportThreadList.innerHTML = `<div style="text-align:center; color:var(--text-3); font-size:12.5px; padding:20px;">${err.message || 'Impossible de charger la conversation.'}</div>`;
+    }
   }
 
   if (supportModalClose) {
     supportModalClose.addEventListener('click', () => supportModalOverlay.classList.remove('open'));
     supportModalOverlay.addEventListener('click', (e) => { if (e.target === supportModalOverlay) supportModalOverlay.classList.remove('open'); });
-    supportModalMarkBtn.addEventListener('click', async () => {
-      if (!currentSupportMessage) return;
+  }
+
+  if (supportReplySendBtn) {
+    supportReplySendBtn.addEventListener('click', async () => {
+      const message = supportReplyInput ? supportReplyInput.value.trim() : '';
+      if (!message || !currentSupportUserId) return;
+      supportReplySendBtn.disabled = true;
       try {
-        await adminApi.markSupportMessageRead(currentSupportMessage.id);
-        showToast('Statut mis à jour');
-        supportModalOverlay.classList.remove('open');
+        await adminApi.replySupportThread(currentSupportUserId, message);
+        supportReplyInput.value = '';
+        const messages = await adminApi.getSupportThread(currentSupportUserId);
+        renderThreadMessages(messages);
+        showToast('Réponse envoyée');
         refreshSupportPage();
       } catch (err) {
-        showToast(err.message || 'Échec de la mise à jour');
+        showToast(err.message || 'Échec de l\'envoi de la réponse');
+      } finally {
+        supportReplySendBtn.disabled = false;
       }
     });
   }
@@ -1970,15 +1997,15 @@ if (supportTableBody) {
     const fmt = new Intl.NumberFormat('fr-FR');
     const q = supportFilter ? supportFilter.value.trim() : '';
     try {
-      const [{ messages, pagination }, summary] = await Promise.all([
-        adminApi.listSupportMessages({ q, status: currentSupportStatusFilter, page: 1, pageSize: 50 }),
+      const [{ threads, pagination }, summary] = await Promise.all([
+        adminApi.listSupportThreads({ q, status: currentSupportStatusFilter, page: 1, pageSize: 50 }),
         adminApi.getSupportSummary(),
       ]);
-      renderSupportRows(messages);
+      renderSupportRows(threads);
       const sub = document.getElementById('supportListSub');
-      if (sub) sub.textContent = `${fmt.format(pagination.total)} message(s) au total`;
+      if (sub) sub.textContent = `${fmt.format(pagination.total)} conversation(s) au total`;
       const foot = document.getElementById('supportTableFootLabel');
-      if (foot) foot.textContent = `Affichage de ${messages.length} sur ${fmt.format(pagination.total)} message(s)`;
+      if (foot) foot.textContent = `Affichage de ${threads.length} sur ${fmt.format(pagination.total)} conversation(s)`;
       const kpiUnread = document.getElementById('kpiSupportUnread');
       if (kpiUnread) kpiUnread.textContent = fmt.format(summary.unread);
       const kpiTotal = document.getElementById('kpiSupportTotal');
@@ -1986,7 +2013,7 @@ if (supportTableBody) {
       const kpiToday = document.getElementById('kpiSupportToday');
       if (kpiToday) kpiToday.textContent = fmt.format(summary.last24h);
     } catch (err) {
-      supportTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les messages.'}</td></tr>`;
+      supportTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les conversations.'}</td></tr>`;
       const sub = document.getElementById('supportListSub');
       if (sub) sub.textContent = 'Erreur de chargement.';
     }
