@@ -13,6 +13,13 @@ const API_BASE_URL = (location.hostname === 'localhost' || location.protocol ===
 
 const TOKEN_STORAGE_KEY = 'tarteelAdminTokens';
 
+// Nettoyage ponctuel : avant ce changement, la session vivait en localStorage
+// (persistait entre fermetures de navigateur). On l'efface une fois pour ne
+// laisser traîner aucun vieux token — le nouveau code ne lit/écrit plus que
+// sessionStorage (voir plus bas) désormais.
+localStorage.removeItem(TOKEN_STORAGE_KEY);
+localStorage.removeItem('tarteelAdminProfile');
+
 function getDeviceId() {
   let id = localStorage.getItem('tarteelAdminDeviceId');
   if (!id) {
@@ -28,38 +35,44 @@ function getDeviceId() {
   return id;
 }
 
+// La session (tokens + profil admin) vit en sessionStorage, PAS localStorage :
+// contrairement à localStorage, sessionStorage est vidé automatiquement à la
+// fermeture de l'onglet/navigateur — l'admin doit se reconnecter à chaque
+// nouvelle session de navigation, même si le refresh token (14j) serait
+// encore valide côté serveur. deviceId reste en localStorage (doit rester
+// stable pour identifier l'installation d'un login à l'autre).
 function getStoredTokens() {
   try {
-    return JSON.parse(localStorage.getItem(TOKEN_STORAGE_KEY) || 'null');
+    return JSON.parse(sessionStorage.getItem(TOKEN_STORAGE_KEY) || 'null');
   } catch {
     return null;
   }
 }
 
 function storeTokens(tokens) {
-  localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(tokens));
+  sessionStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(tokens));
 }
 
 function clearTokens() {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  sessionStorage.removeItem(TOKEN_STORAGE_KEY);
 }
 
 function getCurrentAdmin() {
   try {
-    return JSON.parse(localStorage.getItem('tarteelAdminProfile') || 'null');
+    return JSON.parse(sessionStorage.getItem('tarteelAdminProfile') || 'null');
   } catch {
     return null;
   }
 }
 
 function storeCurrentAdmin(admin) {
-  localStorage.setItem('tarteelAdminProfile', JSON.stringify(admin));
+  sessionStorage.setItem('tarteelAdminProfile', JSON.stringify(admin));
 }
 
 /** Redirige vers la page de connexion, sauf si on y est déjà. */
 function redirectToLogin() {
   clearTokens();
-  localStorage.removeItem('tarteelAdminProfile');
+  sessionStorage.removeItem('tarteelAdminProfile');
   if (!window.location.pathname.endsWith('connexion.html')) {
     window.location.href = 'connexion.html';
   }

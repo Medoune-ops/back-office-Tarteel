@@ -776,6 +776,7 @@ if (activityLogFilter) {
 document.querySelectorAll('.switch').forEach(sw => {
   if (sw.id === 'eventPremiumSwitch') return; // géré séparément avec confirmation
   if (sw.id === 'paymentsEnabledSwitch') return; // réel, branché sur /backoffice/config (voir plus bas)
+  if (sw.id === 'emailVerificationEnabledSwitch') return; // réel, branché sur /backoffice/config (voir plus bas)
   sw.addEventListener('click', () => {
     sw.classList.toggle('on');
     const isOn = sw.classList.contains('on');
@@ -823,7 +824,57 @@ if (paymentsEnabledSwitch) {
   });
 }
 
+// ---------- Vérification d'email à l'inscription (réel, GET/PATCH /backoffice/config) ----------
+// ON : un code à 4 chiffres est envoyé par email à l'inscription, le compte
+// n'a pas de session tant qu'il n'est pas confirmé. OFF : comportement
+// d'avant la fonctionnalité, compte utilisable immédiatement. L'état est figé
+// PAR COMPTE au moment de l'inscription — changer ce switch n'affecte jamais
+// rétroactivement un compte déjà créé, ni pour le bloquer ni pour le débloquer.
+const emailVerificationEnabledSwitch = document.getElementById('emailVerificationEnabledSwitch');
+if (emailVerificationEnabledSwitch) {
+  const sub = document.getElementById('emailVerificationToggleSub');
+  const applyState = (enabled) => {
+    emailVerificationEnabledSwitch.classList.toggle('on', enabled);
+    emailVerificationEnabledSwitch.setAttribute('aria-pressed', String(enabled));
+    if (sub) {
+      sub.textContent = enabled
+        ? 'Activé — un code de confirmation est envoyé par email à chaque inscription'
+        : 'Désactivé — les comptes sont créés et utilisables directement, sans vérification';
+    }
+  };
+
+  adminApi.getAppConfig()
+    .then((cfg) => {
+      applyState(cfg.emailVerificationEnabled);
+      emailVerificationEnabledSwitch.disabled = false;
+    })
+    .catch(() => {
+      if (sub) sub.textContent = 'Impossible de charger ce réglage';
+    });
+
+  emailVerificationEnabledSwitch.addEventListener('click', async () => {
+    const next = !emailVerificationEnabledSwitch.classList.contains('on');
+    emailVerificationEnabledSwitch.disabled = true;
+    try {
+      const cfg = await adminApi.updateAppConfig({ emailVerificationEnabled: next });
+      applyState(cfg.emailVerificationEnabled);
+      showToast(`Vérification d'email ${cfg.emailVerificationEnabled ? 'activée' : 'désactivée'}`);
+    } catch (e) {
+      showToast(e?.message || 'Échec de la mise à jour');
+    } finally {
+      emailVerificationEnabledSwitch.disabled = false;
+    }
+  });
+}
+
 // ---------- Premium gratuit pour tous (événement type Ramadan, page Cadeaux) ----------
+// Réel, branché sur AppConfig.globalPremiumPromoActive (GET/PATCH /backoffice/config) :
+// contrairement à l'ancien mécanisme (bulk-grant individuel figé au moment du
+// clic), c'est un INTERRUPTEUR persistant — réévalué à chaque connexion d'un
+// utilisateur (voir me.service.ts::syncUserState côté backend). Ça veut dire
+// qu'un compte créé PENDANT que c'est actif a aussi Premium automatiquement,
+// et que la désactivation coupe TOUT LE MONDE instantanément (sauf les vrais
+// abonnés payants, jamais touchés) — sans boucle sur chaque utilisateur ici.
 const eventPremiumSwitch = document.getElementById('eventPremiumSwitch');
 if (eventPremiumSwitch) {
   const eventPremiumModalOverlay = document.getElementById('eventPremiumModalOverlay');
@@ -834,40 +885,21 @@ if (eventPremiumSwitch) {
   const eventPremiumCard = eventPremiumSwitch.closest('.event-premium-card');
   const fmt = new Intl.NumberFormat('fr-FR');
 
-  /** Récupère tous les ids d'un statut donné, en paginant au besoin (la table n'affiche que 50 lignes). */
-  async function allUserIdsWithStatus(status) {
-    const ids = [];
-    let page = 1;
-    const pageSize = 100;
-    while (true) {
-      const { users, pagination } = await adminApi.listUsers({ status, page, pageSize });
-      users.forEach(u => ids.push(u.id));
-      if (page >= pagination.totalPages) break;
-      page++;
-    }
-    return ids;
-  }
+  const applyState = (active) => {
+    eventPremiumSwitch.classList.toggle('on', active);
+    eventPremiumSwitch.setAttribute('aria-pressed', String(active));
+    eventPremiumStatus.textContent = active ? 'Activé pour tous' : 'Désactivé';
+    eventPremiumCard.classList.toggle('active', active);
+  };
 
-  async function runBoundedGrant(items, limit, fn) {
-    let succeeded = 0;
-    let failed = 0;
-    let cursor = 0;
-    async function worker() {
-      while (cursor < items.length) {
-        const item = items[cursor];
-        cursor++;
-        if (item === undefined) continue;
-        try {
-          await fn(item);
-          succeeded++;
-        } catch {
-          failed++;
-        }
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-    return { succeeded, failed };
-  }
+  adminApi.getAppConfig()
+    .then((cfg) => {
+      applyState(cfg.globalPremiumPromoActive);
+      eventPremiumSwitch.disabled = false;
+    })
+    .catch(() => {
+      eventPremiumStatus.textContent = 'Impossible de charger ce réglage';
+    });
 
   eventPremiumSwitch.addEventListener('click', async () => {
     const willActivate = !eventPremiumSwitch.classList.contains('on');
@@ -878,14 +910,14 @@ if (eventPremiumSwitch) {
       eventPremiumModalOverlay.classList.add('open');
       try {
         const { pagination } = await adminApi.listUsers({ status: 'free', page: 1, pageSize: 1 });
-        eventPremiumModalBody.textContent = `${fmt.format(pagination.total)} utilisateur(s) actuellement gratuit(s) recevront un accès Premium complet sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.`;
+        eventPremiumModalBody.textContent = `${fmt.format(pagination.total)} utilisateur(s) actuellement gratuit(s) auront un accès Premium complet sans facturation, y compris les NOUVEAUX inscrits tant que c'est actif, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.`;
       } catch {
-        eventPremiumModalBody.textContent = "Les utilisateurs actuellement gratuits recevront un accès Premium complet sans facturation, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
+        eventPremiumModalBody.textContent = "Les utilisateurs actuellement gratuits auront un accès Premium complet sans facturation, y compris les nouveaux inscrits tant que c'est actif, jusqu'à désactivation manuelle. Les abonnements payants existants ne sont pas affectés.";
       }
       return;
     }
     eventPremiumModalTitle.textContent = 'Désactiver Premium gratuit pour tous ?';
-    eventPremiumModalBody.textContent = "Les utilisateurs ayant reçu Premium via ce geste repasseront en offre gratuite. Les abonnés ayant réellement payé ne sont jamais touchés.";
+    eventPremiumModalBody.textContent = "Tous les utilisateurs qui avaient Premium via ce geste le perdront instantanément. Les abonnés ayant réellement payé ne sont jamais touchés.";
     eventPremiumModalConfirm.textContent = 'Désactiver';
     eventPremiumModalOverlay.classList.add('open');
   });
@@ -899,23 +931,9 @@ if (eventPremiumSwitch) {
     const originalLabel = eventPremiumModalConfirm.textContent;
     eventPremiumModalConfirm.textContent = 'En cours…';
     try {
-      if (willActivate) {
-        const ids = await allUserIdsWithStatus('free');
-        const { succeeded, failed } = await runBoundedGrant(ids, 5, (id) => adminApi.grantPremium(id, 'lifetime'));
-        eventPremiumSwitch.classList.add('on');
-        eventPremiumSwitch.setAttribute('aria-pressed', 'true');
-        eventPremiumStatus.textContent = 'Activé pour tous';
-        eventPremiumCard.classList.add('active');
-        showToast(`Premium gratuit activé : ${succeeded}/${ids.length} utilisateur(s)${failed > 0 ? ` (${failed} échec(s))` : ''}`);
-      } else {
-        const ids = await allUserIdsWithStatus('premium');
-        const { succeeded, failed } = await runBoundedGrant(ids, 5, (id) => adminApi.revokeGrantedPremium(id));
-        eventPremiumSwitch.classList.remove('on');
-        eventPremiumSwitch.setAttribute('aria-pressed', 'false');
-        eventPremiumStatus.textContent = 'Désactivé';
-        eventPremiumCard.classList.remove('active');
-        showToast(`Premium gratuit désactivé : ${succeeded}/${ids.length} vérifié(s)${failed > 0 ? ` (${failed} échec(s))` : ''}`);
-      }
+      const cfg = await adminApi.updateAppConfig({ globalPremiumPromoActive: willActivate });
+      applyState(cfg.globalPremiumPromoActive);
+      showToast(cfg.globalPremiumPromoActive ? 'Premium gratuit activé pour tous' : 'Premium gratuit désactivé pour tous');
       eventPremiumModalOverlay.classList.remove('open');
     } catch (err) {
       showToast(err.message || "Échec de l'opération");
