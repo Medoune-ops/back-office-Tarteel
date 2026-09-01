@@ -431,7 +431,10 @@ function renderMemberRow(member, colorIndex) {
     ? '<span class="perm-cell full">Accès total — tous les modules</span>'
     : (member.permissions || [])
         .map(p => {
-          const label = MODULE_LABEL_BY_ENUM[p.module] || p.module;
+          let label = MODULE_LABEL_BY_ENUM[p.module] || p.module;
+          // Le module 'users' couvre aussi Support et Cadeaux côté backend
+          // (pas de module dédié) — on le précise pour ne pas induire en erreur.
+          if (p.module === 'users') label += ' (+ Support, Cadeaux)';
           if (p.canEdit) return `<span class="perm-cell full">${label} — modifier</span>`;
           if (p.canView) return `<span class="perm-cell partial">${label} — voir</span>`;
           return '';

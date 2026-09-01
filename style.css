@@ -1024,6 +1024,7 @@ table.users tbody tr.row-hidden { display: none; }
 .perm-checkbox input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
 .perm-checkbox input:disabled { cursor: not-allowed; opacity: 0.35; }
 .perm-grid-note { font-size: 11px; color: var(--text-3); margin-top: -6px; }
+.perm-grid-hint { font-size: 10.5px; color: var(--text-3); font-weight: 400; }
 
 /* ---------- Compositeur d'annonces (Paramètres) ---------- */
 .announce-body { padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
