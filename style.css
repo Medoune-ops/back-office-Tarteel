@@ -879,10 +879,13 @@ table.users tbody tr.row-hidden { display: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ---------- Responsive ---------- */
+/* !important dans ce bloc : de nombreuses .kpi-row/.charts-row/.lower-row
+   portent un grid-template-columns en style inline (ratio propre à chaque
+   section), qu'une règle de classe seule ne peut pas surclasser. */
 @media (max-width: 1280px) {
-  .kpi-row { grid-template-columns: repeat(2, 1fr); }
-  .charts-row { grid-template-columns: 1fr; }
-  .lower-row { grid-template-columns: 1fr 1fr; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr) !important; }
+  .charts-row { grid-template-columns: 1fr !important; }
+  .lower-row { grid-template-columns: 1fr 1fr !important; }
 }
 
 @media (max-width: 1024px) {
@@ -893,7 +896,10 @@ table.users tbody tr.row-hidden { display: none; }
   .nav-item svg { width: 19px; height: 19px; }
   .nav-item.active::before { left: -10px; }
   .content { padding: 22px 18px 40px; }
-  .lower-row { grid-template-columns: 1fr; }
+  /* !important nécessaire : de nombreux .lower-row portent un
+     grid-template-columns en style inline (ratio propre à chaque section),
+     qu'une règle de classe seule ne peut pas surclasser. */
+  .lower-row { grid-template-columns: 1fr !important; }
   .topbar { padding: 0 18px; flex-wrap: wrap; height: auto; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
   .search { width: 100%; order: 3; }
 }
@@ -1159,7 +1165,7 @@ table.users tbody tr.row-hidden { display: none; }
 .login-foot { font-size: 11px; color: var(--text-3); line-height: 1.5; text-align: center; }
 
 @media (max-width: 720px) {
-  .kpi-row { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: 1fr !important; }
   .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
   .topbar-right { flex-wrap: wrap; }
   .avatar { border-left: none; padding-left: 0; }

@@ -169,8 +169,8 @@
             <div class="panel-title">Messages</div>
             <div class="panel-title-sub" id="supportListSub">Chargement…</div>
           </div>
-          <div style="display:flex; gap:10px;">
-            <div class="search" style="width:260px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="search" style="width:260px; max-width:100%;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
               <input id="supportFilter" type="text" placeholder="Nom, email ou contenu…" />
             </div>
@@ -201,6 +201,7 @@
 
         <div class="table-foot">
           <span id="supportTableFootLabel">Chargement…</span>
+          <button type="button" class="btn-secondary" id="supportLoadMoreBtn" style="display:none;">Afficher plus</button>
         </div>
       </div>
     </section>

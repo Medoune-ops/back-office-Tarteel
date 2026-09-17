@@ -1570,12 +1570,18 @@ if (giftUsersBody) {
   const giftBulkModalCancel = document.getElementById('giftBulkModalCancel');
   const giftBulkModalConfirm = document.getElementById('giftBulkModalConfirm');
 
+  const giftUsersLoadMoreBtn = document.getElementById('giftUsersLoadMoreBtn');
+  const GIFT_USERS_PAGE_SIZE = 50;
+
   let targetMode = 'segment'; // 'segment' | 'selection'
   let currentSegment = 'all';
   let currentKind = 'hearts';
   let currentGiftStatusFilter = 'all';
   const selectedUserIds = new Set();
   let giftUsersById = new Map();
+  let giftUsersCurrentPage = 1;
+  let giftUsersTotalPages = 1;
+  let giftUsersTotalCount = 0;
 
   // ---------- Mode de ciblage ----------
   giftTargetMode.addEventListener('click', (e) => {
@@ -1679,19 +1685,60 @@ if (giftUsersBody) {
     renderGiftUsersRows();
   });
 
+  function updateGiftUsersFoot() {
+    const foot = document.getElementById('giftUsersFootLabel');
+    if (foot) {
+      foot.textContent = giftUsersById.size > 0
+        ? `Affichage de ${giftUsersById.size.toLocaleString('fr-FR')} utilisateur(s) sur ${giftUsersTotalCount.toLocaleString('fr-FR')}`
+        : 'Aucun utilisateur.';
+    }
+    if (giftUsersLoadMoreBtn) {
+      giftUsersLoadMoreBtn.style.display = giftUsersCurrentPage < giftUsersTotalPages ? '' : 'none';
+    }
+  }
+
   async function refreshGiftUsersTable() {
     const q = giftUserFilter.value.trim();
+    giftUsersCurrentPage = 1;
     try {
-      const { users, pagination } = await adminApi.listUsers({ q, status: currentGiftStatusFilter, page: 1, pageSize: 50 });
+      const { users, pagination } = await adminApi.listUsers({ q, status: currentGiftStatusFilter, page: 1, pageSize: GIFT_USERS_PAGE_SIZE });
       giftUsersById = new Map(users.map(u => [u.id, u]));
+      giftUsersTotalPages = pagination.totalPages;
+      giftUsersTotalCount = pagination.total;
       renderGiftUsersRows();
       const sub = document.getElementById('giftUsersSub');
       if (sub) sub.textContent = `${pagination.total.toLocaleString('fr-FR')} comptes au total — cliquez un utilisateur pour un cadeau individuel`;
-      const foot = document.getElementById('giftUsersFootLabel');
-      if (foot) foot.textContent = `Affichage de ${users.length} utilisateur(s) sur ${pagination.total.toLocaleString('fr-FR')}`;
+      updateGiftUsersFoot();
     } catch (err) {
       giftUsersBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+      if (giftUsersLoadMoreBtn) giftUsersLoadMoreBtn.style.display = 'none';
     }
+  }
+
+  async function loadMoreGiftUsers() {
+    if (!giftUsersLoadMoreBtn || giftUsersCurrentPage >= giftUsersTotalPages) return;
+    const q = giftUserFilter.value.trim();
+    const nextPage = giftUsersCurrentPage + 1;
+    giftUsersLoadMoreBtn.disabled = true;
+    giftUsersLoadMoreBtn.textContent = 'Chargement…';
+    try {
+      const { users, pagination } = await adminApi.listUsers({ q, status: currentGiftStatusFilter, page: nextPage, pageSize: GIFT_USERS_PAGE_SIZE });
+      users.forEach(u => giftUsersById.set(u.id, u));
+      giftUsersCurrentPage = nextPage;
+      giftUsersTotalPages = pagination.totalPages;
+      giftUsersTotalCount = pagination.total;
+      renderGiftUsersRows();
+      updateGiftUsersFoot();
+    } catch (err) {
+      showToast(err.message || 'Impossible de charger la suite de la liste.');
+    } finally {
+      giftUsersLoadMoreBtn.disabled = false;
+      giftUsersLoadMoreBtn.textContent = 'Afficher plus';
+    }
+  }
+
+  if (giftUsersLoadMoreBtn) {
+    giftUsersLoadMoreBtn.addEventListener('click', loadMoreGiftUsers);
   }
 
   let giftSearchDebounce;
@@ -1957,9 +2004,15 @@ if (supportTableBody) {
   const supportReplyInput = document.getElementById('supportReplyInput');
   const supportReplySendBtn = document.getElementById('supportReplySendBtn');
 
+  const supportLoadMoreBtn = document.getElementById('supportLoadMoreBtn');
+  const SUPPORT_PAGE_SIZE = 50;
+
   let currentSupportStatusFilter = 'all';
   let supportThreadsByUser = new Map();
   let currentSupportUserId = null;
+  let supportCurrentPage = 1;
+  let supportTotalPages = 1;
+  let supportTotalCount = 0;
 
   function formatSupportDate(iso) {
     return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1969,12 +2022,12 @@ if (supportTableBody) {
     return text.length > max ? `${text.slice(0, max)}…` : text;
   }
 
-  function renderSupportRows(threads) {
+  function renderSupportRows() {
+    const threads = Array.from(supportThreadsByUser.values());
     if (threads.length === 0) {
       supportTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">Aucune conversation pour le moment.</td></tr>';
       return;
     }
-    supportThreadsByUser = new Map(threads.map(t => [t.userId, t]));
     supportTableBody.innerHTML = threads.map(t => `
       <tr data-user-id="${t.userId}" style="cursor:pointer; ${t.unread ? 'font-weight:600;' : ''}">
         <td>
@@ -2065,19 +2118,35 @@ if (supportTableBody) {
     });
   }
 
+  function updateSupportFoot() {
+    const fmt = new Intl.NumberFormat('fr-FR');
+    const foot = document.getElementById('supportTableFootLabel');
+    if (foot) {
+      foot.textContent = supportThreadsByUser.size > 0
+        ? `Affichage de ${fmt.format(supportThreadsByUser.size)} sur ${fmt.format(supportTotalCount)} conversation(s)`
+        : 'Aucune conversation.';
+    }
+    if (supportLoadMoreBtn) {
+      supportLoadMoreBtn.style.display = supportCurrentPage < supportTotalPages ? '' : 'none';
+    }
+  }
+
   async function refreshSupportPage() {
     const fmt = new Intl.NumberFormat('fr-FR');
     const q = supportFilter ? supportFilter.value.trim() : '';
+    supportCurrentPage = 1;
     try {
       const [{ threads, pagination }, summary] = await Promise.all([
-        adminApi.listSupportThreads({ q, status: currentSupportStatusFilter, page: 1, pageSize: 50 }),
+        adminApi.listSupportThreads({ q, status: currentSupportStatusFilter, page: 1, pageSize: SUPPORT_PAGE_SIZE }),
         adminApi.getSupportSummary(),
       ]);
-      renderSupportRows(threads);
+      supportThreadsByUser = new Map(threads.map(t => [t.userId, t]));
+      supportTotalPages = pagination.totalPages;
+      supportTotalCount = pagination.total;
+      renderSupportRows();
       const sub = document.getElementById('supportListSub');
       if (sub) sub.textContent = `${fmt.format(pagination.total)} conversation(s) au total`;
-      const foot = document.getElementById('supportTableFootLabel');
-      if (foot) foot.textContent = `Affichage de ${threads.length} sur ${fmt.format(pagination.total)} conversation(s)`;
+      updateSupportFoot();
       const kpiUnread = document.getElementById('kpiSupportUnread');
       if (kpiUnread) kpiUnread.textContent = fmt.format(summary.unread);
       const kpiTotal = document.getElementById('kpiSupportTotal');
@@ -2088,7 +2157,34 @@ if (supportTableBody) {
       supportTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les conversations.'}</td></tr>`;
       const sub = document.getElementById('supportListSub');
       if (sub) sub.textContent = 'Erreur de chargement.';
+      if (supportLoadMoreBtn) supportLoadMoreBtn.style.display = 'none';
     }
+  }
+
+  async function loadMoreSupport() {
+    if (!supportLoadMoreBtn || supportCurrentPage >= supportTotalPages) return;
+    const q = supportFilter ? supportFilter.value.trim() : '';
+    const nextPage = supportCurrentPage + 1;
+    supportLoadMoreBtn.disabled = true;
+    supportLoadMoreBtn.textContent = 'Chargement…';
+    try {
+      const { threads, pagination } = await adminApi.listSupportThreads({ q, status: currentSupportStatusFilter, page: nextPage, pageSize: SUPPORT_PAGE_SIZE });
+      threads.forEach(t => supportThreadsByUser.set(t.userId, t));
+      supportCurrentPage = nextPage;
+      supportTotalPages = pagination.totalPages;
+      supportTotalCount = pagination.total;
+      renderSupportRows();
+      updateSupportFoot();
+    } catch (err) {
+      showToast(err.message || 'Impossible de charger la suite de la liste.');
+    } finally {
+      supportLoadMoreBtn.disabled = false;
+      supportLoadMoreBtn.textContent = 'Afficher plus';
+    }
+  }
+
+  if (supportLoadMoreBtn) {
+    supportLoadMoreBtn.addEventListener('click', loadMoreSupport);
   }
 
   let supportSearchDebounce;
