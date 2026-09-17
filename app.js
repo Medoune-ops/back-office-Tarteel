@@ -1367,14 +1367,16 @@ if (userModalOverlay) {
 const userFilterFull = document.getElementById('userFilterFull');
 const userStatusFilter = document.getElementById('userStatusFilter');
 const usersTableFullBody = document.getElementById('usersTableFullBody');
+const usersLoadMoreBtn = document.getElementById('usersLoadMoreBtn');
+const USERS_PAGE_SIZE = 50;
 let currentStatusFilter = 'all';
 let usersById = new Map();
+let usersCurrentPage = 1;
+let usersTotalPages = 1;
+let usersTotalCount = 0;
 
-function renderUsersRows(users, total) {
-  const tbody = document.getElementById('usersTableFullBody');
-  if (!tbody) return;
-  usersById = new Map(users.map(u => [u.id, u]));
-  tbody.innerHTML = users.map(u => `
+function userRowHtml(u) {
+  return `
     <tr data-user-id="${u.id}">
       <td>
         <div class="u-cell">
@@ -1394,22 +1396,71 @@ function renderUsersRows(users, total) {
       <td>${activityDot(u.isBanned)}</td>
       <td>${actionsHtml(u.isBanned)}</td>
     </tr>
-  `).join('');
+  `;
+}
+
+function updateUsersFoot() {
   const footLabel = document.getElementById('tableFootLabelFull');
+  const shown = usersById.size;
   if (footLabel) {
-    footLabel.textContent = `Affichage de 1 à ${users.length} sur ${total.toLocaleString('fr-FR')} utilisateurs`;
+    footLabel.textContent = usersTotalCount > 0
+      ? `Affichage de ${shown.toLocaleString('fr-FR')} sur ${usersTotalCount.toLocaleString('fr-FR')} utilisateurs`
+      : 'Aucun utilisateur.';
   }
+  if (usersLoadMoreBtn) {
+    usersLoadMoreBtn.style.display = usersCurrentPage < usersTotalPages ? '' : 'none';
+  }
+}
+
+function renderUsersRows(users, total, { append = false } = {}) {
+  const tbody = document.getElementById('usersTableFullBody');
+  if (!tbody) return;
+  if (append) {
+    users.forEach(u => usersById.set(u.id, u));
+    tbody.insertAdjacentHTML('beforeend', users.map(userRowHtml).join(''));
+  } else {
+    usersById = new Map(users.map(u => [u.id, u]));
+    tbody.innerHTML = users.map(userRowHtml).join('');
+  }
+  usersTotalCount = total;
+  updateUsersFoot();
 }
 
 async function refreshUsersTable() {
   if (!usersTableFullBody) return;
   const q = userFilterFull ? userFilterFull.value.trim() : '';
+  usersCurrentPage = 1;
   try {
-    const { users, pagination } = await adminApi.listUsers({ q, status: currentStatusFilter, page: 1, pageSize: 50 });
+    const { users, pagination } = await adminApi.listUsers({ q, status: currentStatusFilter, page: 1, pageSize: USERS_PAGE_SIZE });
+    usersTotalPages = pagination.totalPages;
     renderUsersRows(users, pagination.total);
   } catch (err) {
     usersTableFullBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+    if (usersLoadMoreBtn) usersLoadMoreBtn.style.display = 'none';
   }
+}
+
+async function loadMoreUsers() {
+  if (!usersLoadMoreBtn || usersCurrentPage >= usersTotalPages) return;
+  const q = userFilterFull ? userFilterFull.value.trim() : '';
+  const nextPage = usersCurrentPage + 1;
+  usersLoadMoreBtn.disabled = true;
+  usersLoadMoreBtn.textContent = 'Chargement…';
+  try {
+    const { users, pagination } = await adminApi.listUsers({ q, status: currentStatusFilter, page: nextPage, pageSize: USERS_PAGE_SIZE });
+    usersCurrentPage = nextPage;
+    usersTotalPages = pagination.totalPages;
+    renderUsersRows(users, pagination.total, { append: true });
+  } catch (err) {
+    showToast(err.message || 'Impossible de charger la suite de la liste.');
+  } finally {
+    usersLoadMoreBtn.disabled = false;
+    usersLoadMoreBtn.textContent = 'Afficher plus';
+  }
+}
+
+if (usersLoadMoreBtn) {
+  usersLoadMoreBtn.addEventListener('click', loadMoreUsers);
 }
 
 async function refreshUsersKpis() {
