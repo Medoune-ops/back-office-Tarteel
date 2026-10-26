@@ -414,6 +414,7 @@ const MODULE_ENUM_BY_LABEL = {
   'Monétisation': 'monetization',
   'Analytique': 'analytics',
   'Annonces push': 'push_announcements',
+  'Modération': 'moderation',
   'Paramètres — équipe': 'team',
 };
 const MODULE_LABEL_BY_ENUM = Object.fromEntries(
@@ -2235,4 +2236,221 @@ if (pushNotifCountDaily) {
 // initialisés au moment de l'appel.
 if (document.getElementById('page-overview')) {
   refreshOverviewPage();
+}
+
+
+// =========================================================
+// Page : Modération — signalements des fonctions entre amis
+// (GET/POST /backoffice/moderation/*, permission « moderation »)
+// =========================================================
+const moderationTableBody = document.getElementById('moderationTableBody');
+if (moderationTableBody) {
+  const statusFilter = document.getElementById('moderationStatusFilter');
+  const loadMoreBtn = document.getElementById('moderationLoadMoreBtn');
+  const footLabel = document.getElementById('moderationTableFootLabel');
+  const listSub = document.getElementById('moderationListSub');
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const REASON_LABEL = { spam: 'Spam', harassment: 'Harcèlement', inappropriate: 'Contenu inapproprié', other: 'Autre' };
+  const KIND_LABEL = { user: 'Profil', message: 'Message', achievement: 'Réussite' };
+  const STATUS_LABEL = { open: 'À traiter', reviewed: 'Classé', actioned: 'Sanctionné' };
+
+  let currentStatus = 'open';
+  let items = [];
+  let nextCursor = null;
+
+  const formatDate = (iso) =>
+    new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  const who = (u) => (u ? `${esc(u.displayName)}<div class="feed-time">${esc(u.email || '')}</div>` : '—');
+
+  /** Résumé lisible de l'objet signalé (le texte libre n'existe que dans le mot d'un message). */
+  function describeTarget(r) {
+    const t = r.target;
+    if (r.targetKind === 'message' && t) {
+      const note = t.note ? `« ${esc(t.note)} »` : '<span class="feed-time">sans mot</span>';
+      return `${KIND_LABEL.message} (${esc(t.kind)}) — ${note}`;
+    }
+    if (r.targetKind === 'achievement' && t) return `${KIND_LABEL.achievement} — ${esc(t.type)}`;
+    return KIND_LABEL[r.targetKind] || esc(r.targetKind);
+  }
+
+  function badges(r) {
+    const u = r.targetUser || {};
+    const out = [];
+    if (u.bannedAt) out.push('<span class="badge" style="background:#e5484d22;color:#e5484d">Banni</span>');
+    if (u.friendsDisabledAt) out.push('<span class="badge" style="background:#F0B25233;color:var(--amber)">Amis coupés</span>');
+    if (r.reportsAgainstTarget > 1) out.push(`<span class="badge">${r.reportsAgainstTarget} signalements</span>`);
+    return out.join(' ');
+  }
+
+  function render() {
+    if (items.length === 0) {
+      moderationTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">Aucun signalement.</td></tr>';
+    } else {
+      moderationTableBody.innerHTML = items.map((r) => {
+        const u = r.targetUser || {};
+        const actions = r.status === 'open'
+          ? `<button class="btn-secondary" data-act="dismiss" data-id="${esc(r.id)}">Classer</button>
+             <button class="btn-secondary" data-act="disable_friends" data-id="${esc(r.id)}">Couper les amis</button>
+             <button class="btn-edit" data-act="ban" data-id="${esc(r.id)}" style="background:#e5484d">Bannir</button>`
+          : (u.friendsDisabledAt && !u.bannedAt
+            ? `<button class="btn-secondary" data-restore="${esc(u.id)}">Rétablir les amis</button>`
+            : `<span class="feed-time">${STATUS_LABEL[r.status] || esc(r.status)}</span>`);
+        return `
+          <tr>
+            <td>${who(u)}<div style="margin-top:4px">${badges(r)}</div></td>
+            <td>${REASON_LABEL[r.reason] || esc(r.reason)}${r.details ? `<div class="feed-time">${esc(r.details)}</div>` : ''}</td>
+            <td>${describeTarget(r)}</td>
+            <td>${who(r.reporter)}</td>
+            <td><span class="feed-time">${formatDate(r.createdAt)}</span></td>
+            <td style="text-align:right; white-space:nowrap; display:flex; gap:6px; justify-content:flex-end;">${actions}</td>
+          </tr>`;
+      }).join('');
+    }
+    footLabel.textContent = `${items.length} signalement${items.length > 1 ? 's' : ''} affiché${items.length > 1 ? 's' : ''}`;
+    loadMoreBtn.style.display = nextCursor ? '' : 'none';
+  }
+
+  async function loadSummary() {
+    try {
+      const s = await adminApi.getModerationSummary();
+      document.getElementById('kpiModerationOpen').textContent = s.open;
+      document.getElementById('kpiModerationToday').textContent = s.last24h;
+    } catch (e) {
+      console.error('Résumé modération', e);
+    }
+  }
+
+  async function load(reset) {
+    if (reset) { items = []; nextCursor = null; }
+    try {
+      const page = await adminApi.listReports({ status: currentStatus, cursor: reset ? null : nextCursor });
+      items = items.concat(page.items);
+      nextCursor = page.nextCursor;
+      listSub.textContent = STATUS_LABEL[currentStatus];
+      render();
+    } catch (e) {
+      listSub.textContent = e?.code === 'FORBIDDEN'
+        ? 'Accès refusé — il faut la permission « Modération »'
+        : 'Impossible de charger les signalements';
+      moderationTableBody.innerHTML = '';
+    }
+  }
+
+  const CONFIRM = {
+    dismiss: 'Classer ce signalement sans suite ?',
+    disable_friends: 'Couper l\'accès aux fonctions entre amis pour ce compte ? (L\'apprentissage n\'est pas touché.) Tous ses signalements ouverts seront marqués comme traités.',
+    ban: 'Bannir ce compte ? Ses sessions sont révoquées immédiatement. Tous ses signalements ouverts seront marqués comme traités.',
+  };
+
+  moderationTableBody.addEventListener('click', async (e) => {
+    const restore = e.target.closest('[data-restore]');
+    if (restore) {
+      if (!confirm('Rétablir l\'accès aux fonctions entre amis pour ce compte ?')) return;
+      restore.disabled = true;
+      try {
+        await adminApi.setFriendsAccess(restore.getAttribute('data-restore'), true);
+        showToast('Accès aux fonctions entre amis rétabli');
+        await load(true);
+      } catch (err) {
+        showToast(err?.message || 'Échec');
+        restore.disabled = false;
+      }
+      return;
+    }
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-act');
+    if (!confirm(CONFIRM[action])) return;
+    btn.disabled = true;
+    try {
+      await adminApi.resolveReport(btn.getAttribute('data-id'), action);
+      showToast({ dismiss: 'Signalement classé', disable_friends: 'Fonctions entre amis coupées', ban: 'Compte banni' }[action]);
+      await Promise.all([load(true), loadSummary()]);
+    } catch (err) {
+      showToast(err?.message || 'Échec');
+      btn.disabled = false;
+    }
+  });
+
+  statusFilter.querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => {
+      statusFilter.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      currentStatus = b.getAttribute('data-status');
+      load(true);
+    });
+  });
+  loadMoreBtn.addEventListener('click', () => load(false));
+
+  loadSummary();
+  load(true);
+}
+
+// =========================================================
+// Monétisation → « Fonctions entre amis » (GET/PATCH /backoffice/config, champ `friends`)
+// =========================================================
+const friendsEnabledSwitch = document.getElementById('friendsEnabledSwitch');
+if (friendsEnabledSwitch) {
+  const rewardsSwitch = document.getElementById('challengeRewardsSwitch');
+  const form = document.getElementById('friendsLimitsForm');
+  const saveBtn = document.getElementById('friendsLimitsSaveBtn');
+  const NUMBER_FIELDS = ['challengeWinGems', 'challengeCompleteGems', 'challengeRewardedPerWeek', 'messagesPerDayFree', 'messagesPerDayPremium'];
+
+  const apply = (friends) => {
+    friendsEnabledSwitch.classList.toggle('on', friends.friendsEnabled);
+    friendsEnabledSwitch.setAttribute('aria-pressed', String(friends.friendsEnabled));
+    const beta = friends.friendsBetaUserIds || [];
+    document.getElementById('friendsEnabledSub').textContent = !friends.friendsEnabled
+      ? 'Désactivées — aucune trace dans l\'app'
+      : (beta.length ? `Activées pour ${beta.length} compte${beta.length > 1 ? 's' : ''} bêta seulement` : 'Activées pour tout le monde');
+    rewardsSwitch.classList.toggle('on', friends.challengeRewardsEnabled);
+    rewardsSwitch.setAttribute('aria-pressed', String(friends.challengeRewardsEnabled));
+    document.getElementById('challengeRewardsSub').textContent = friends.challengeRewardsEnabled
+      ? 'Versées en fin de défi (gagnant et objectif atteint)'
+      : 'Suspendues — aucun défi ne rapporte de gemmes';
+    NUMBER_FIELDS.forEach((f) => { form.elements[f].value = friends[f]; });
+    form.elements.friendsBetaUserIds.value = beta.join('\n');
+  };
+
+  const enableAll = (on) => { friendsEnabledSwitch.disabled = !on; rewardsSwitch.disabled = !on; saveBtn.disabled = !on; };
+
+  adminApi.getAppConfig()
+    .then((cfg) => {
+      if (!cfg.friends) throw new Error('Réglages amis absents (backend à mettre à jour)');
+      apply(cfg.friends);
+      enableAll(true);
+    })
+    .catch((e) => { document.getElementById('friendsEnabledSub').textContent = e?.message || 'Impossible de charger ces réglages'; });
+
+  async function patch(body, okMessage) {
+    enableAll(false);
+    try {
+      const cfg = await adminApi.updateAppConfig(body);
+      apply(cfg.friends);
+      showToast(okMessage);
+    } catch (e) {
+      showToast(e?.message || 'Échec de la mise à jour');
+    } finally {
+      enableAll(true);
+    }
+  }
+
+  friendsEnabledSwitch.addEventListener('click', () => {
+    const next = !friendsEnabledSwitch.classList.contains('on');
+    if (next && !confirm('Activer les fonctions entre amis dans l\'app ?')) return;
+    patch({ friendsEnabled: next }, `Fonctions entre amis ${next ? 'activées' : 'désactivées'}`);
+  });
+  rewardsSwitch.addEventListener('click', () => {
+    const next = !rewardsSwitch.classList.contains('on');
+    patch({ challengeRewardsEnabled: next }, `Gemmes des défis ${next ? 'réactivées' : 'suspendues'}`);
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const body = {};
+    NUMBER_FIELDS.forEach((f) => { body[f] = Number(form.elements[f].value); });
+    body.friendsBetaUserIds = form.elements.friendsBetaUserIds.value.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
+    patch(body, 'Réglages des fonctions entre amis enregistrés');
+  });
 }

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modération — Tarteel Back Office</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="mesh"></div>
+<div class="geo-texture"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
+      <div>
+        <div class="brand-name">Tarteel</div>
+        <div class="brand-sub">Back Office</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-label">Général</div>
+      <a class="nav-item" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Vue d'ensemble
+      </a>
+      <a class="nav-item" href="utilisateurs.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16.5 4.5a3.2 3.2 0 0 1 0 6.3"/><path d="M21.5 20c0-2.8-1.9-5.1-4.5-6"/></svg>
+        Utilisateurs
+      </a>
+      <a class="nav-item" href="cadeaux.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg>
+        Cadeaux
+      </a>
+      <a class="nav-item" href="monetisation.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 7v5l3.5 2"/><path d="M3 12h2M3 8.5l1.8-1"/></svg>
+        Monétisation
+      </a>
+      <a class="nav-item" href="analytique.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V10M11 19V5M18 19v-7"/><path d="M2.5 19.5h19"/></svg>
+        Analytique
+      </a>
+      <a class="nav-item" href="support.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+        Support
+      </a>
+      <a class="nav-item active" href="moderation.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8v4.5M12 15.8v.2"/></svg>
+        Modération
+      </a>
+      <a class="nav-item" href="parametres.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 17.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 13a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 6.68a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 2.34a1.65 1.65 0 0 0 1-1.51V0"/></svg>
+        Paramètres
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <b>v2.4.1</b> · Environnement Production<br/>
+      Dernière synchro il y a 2 min
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="globalSearch" type="text" placeholder="Rechercher un utilisateur, une leçon…" />
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <span class="env-badge"><span class="dot"></span> Production</span>
+        <button class="icon-btn" id="themeToggle" title="Changer de thème" aria-label="Changer de thème">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+        </button>
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications" aria-haspopup="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="ping" id="notifPing" style="display:none"></span>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <div class="notif-panel-head">
+              <span class="notif-panel-title">Notifications</span>
+              <button class="notif-panel-clear" id="notifClearBtn">Tout marquer comme lu</button>
+            </div>
+            <div class="notif-panel-list" id="notifList">
+              <div class="notif-panel-empty">Aucune notification pour le moment.</div>
+            </div>
+          </div>
+        </div>
+        <div class="avatar-wrap">
+          <button class="avatar" id="profileBtn">
+            <div class="avatar-img">FN</div>
+            <div class="avatar-text">
+              <div class="avatar-name">Fatou Ndiaye</div>
+              <div class="avatar-role">Admin produit</div>
+            </div>
+          </button>
+          <div class="profile-panel" id="profilePanel">
+            <div class="profile-panel-head">
+              <div class="profile-panel-avatar">FN</div>
+              <div>
+                <div class="profile-panel-name">Fatou Ndiaye</div>
+                <div class="profile-panel-email">fatou@tarteel.app</div>
+              </div>
+            </div>
+            <div class="profile-panel-body">
+              <div class="profile-panel-role-row">
+                <span class="profile-panel-role-label">Rôle actuel</span>
+                <span class="badge premium">Admin</span>
+              </div>
+              <div class="profile-panel-perms">
+                <span class="perm-cell full">Accès total — tous les modules</span>
+              </div>
+            </div>
+            <div class="profile-panel-links">
+              <a class="profile-panel-link" href="parametres.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 17.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 13a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 6.68a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 2.34a1.65 1.65 0 0 0 1-1.51V0"/></svg>
+                Gérer l'équipe et les invitations
+              </a>
+              <a class="profile-panel-link" href="parametres.html#account-security">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Changer mon mot de passe
+              </a>
+              <button class="profile-panel-link" id="profileThemeLink">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+                Changer de thème
+              </button>
+              <button class="profile-panel-link danger" id="profileLogoutBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+    <!-- ============ PAGE: MODÉRATION ============ -->
+    <section class="page" id="page-moderation">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Modération</div>
+          <div class="page-sub">Signalements envoyés depuis les fonctions entre amis (profil, message, réussite)</div>
+        </div>
+      </div>
+
+      <div class="kpi-row" style="grid-template-columns: repeat(2,1fr);">
+        <div class="panel kpi" style="--glow-color: var(--accent-dim); padding:16px 20px;">
+          <span class="kpi-label">Signalements à traiter</span>
+          <div class="kpi-value" style="font-size:26px;" id="kpiModerationOpen">—</div>
+        </div>
+        <div class="panel kpi" style="--glow-color: #F0B25233; padding:16px 20px;">
+          <span class="kpi-label">Reçus dans les dernières 24h</span>
+          <div class="kpi-value" style="font-size:26px; color:var(--amber)" id="kpiModerationToday">—</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head" style="padding-bottom:16px; flex-wrap:wrap;">
+          <div>
+            <div class="panel-title">Signalements</div>
+            <div class="panel-title-sub" id="moderationListSub">Chargement…</div>
+          </div>
+          <div class="range-toggle" id="moderationStatusFilter">
+            <button data-status="open" class="active">À traiter</button>
+            <button data-status="actioned">Sanctionnés</button>
+            <button data-status="reviewed">Classés</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="users" id="moderationTable">
+            <thead>
+              <tr>
+                <th>Compte signalé</th>
+                <th>Motif</th>
+                <th>Contenu signalé</th>
+                <th>Signalé par</th>
+                <th>Reçu</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="moderationTableBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-foot">
+          <span id="moderationTableFootLabel">Chargement…</span>
+          <button type="button" class="btn-secondary" id="moderationLoadMoreBtn" style="display:none;">Afficher plus</button>
+        </div>
+      </div>
+    </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+  <span id="toastMsg">Modifications enregistrées</span>
+</div>
+
+<script src="api.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

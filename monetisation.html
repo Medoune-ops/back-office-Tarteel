@@ -49,6 +49,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
         Support
       </a>
+      <a class="nav-item" href="moderation.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8v4.5M12 15.8v.2"/></svg>
+        Modération
+      </a>
       <a class="nav-item" href="parametres.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 17.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 13a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 6.68a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 2.34a1.65 1.65 0 0 0 1-1.51V0"/></svg>
         Paramètres
@@ -419,6 +423,43 @@
               <button class="switch" id="emailVerificationEnabledSwitch" data-feature="email-verification-enabled" aria-pressed="false" aria-label="Vérification d'email à l'inscription" disabled><span class="switch-knob"></span></button>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="lower-row" style="grid-template-columns: 1fr;">
+        <div class="panel" id="friendsConfigPanel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Fonctions entre amis</div>
+              <div class="panel-title-sub">Amis, défis, réussites partagées et hadiths envoyés — appliqué dans l'app en 10 secondes, sans redéploiement</div>
+            </div>
+          </div>
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Fonctions entre amis actives</div>
+                <div class="toggle-row-sub" id="friendsEnabledSub">Chargement…</div>
+              </div>
+              <button class="switch" id="friendsEnabledSwitch" aria-pressed="false" aria-label="Fonctions entre amis actives" disabled><span class="switch-knob"></span></button>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Gemmes des défis</div>
+                <div class="toggle-row-sub" id="challengeRewardsSub">Chargement…</div>
+              </div>
+              <button class="switch" id="challengeRewardsSwitch" aria-pressed="false" aria-label="Gemmes des défis" disabled><span class="switch-knob"></span></button>
+            </div>
+          </div>
+          <form id="friendsLimitsForm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; padding:16px 0 4px;">
+            <label class="field"><span>Gemmes du gagnant</span><input type="number" min="0" max="10000" name="challengeWinGems" required /></label>
+            <label class="field"><span>Gemmes objectif atteint</span><input type="number" min="0" max="10000" name="challengeCompleteGems" required /></label>
+            <label class="field"><span>Défis récompensés / semaine / personne</span><input type="number" min="0" max="100" name="challengeRewardedPerWeek" required /></label>
+            <label class="field"><span>Envois / jour (gratuit)</span><input type="number" min="0" max="1000" name="messagesPerDayFree" required /></label>
+            <label class="field"><span>Envois / jour (Premium)</span><input type="number" min="0" max="1000" name="messagesPerDayPremium" required /></label>
+            <label class="field" style="grid-column: 1 / -1;"><span>Comptes bêta (identifiants, un par ligne — vide = tout le monde)</span><textarea name="friendsBetaUserIds" rows="3"></textarea></label>
+            <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn-edit" id="friendsLimitsSaveBtn" disabled>Enregistrer</button>
+            </div>
+          </form>
         </div>
       </div>
     </section>
