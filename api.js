@@ -328,6 +328,34 @@ const adminApi = {
     });
   },
 
+  // ---------- Modération (GET/POST /backoffice/moderation/*) ----------
+  // Signalements des fonctions entre amis. Permission « moderation ».
+
+  listReports({ status = 'open', cursor = null, limit = 30 } = {}) {
+    const params = new URLSearchParams({ status, limit: String(limit) });
+    if (cursor) params.set('cursor', cursor);
+    return apiFetch(`/backoffice/moderation/reports?${params.toString()}`);
+  },
+
+  getModerationSummary() {
+    return apiFetch('/backoffice/moderation/summary');
+  },
+
+  /** action : 'dismiss' (classer) | 'disable_friends' (couper les amis) | 'ban' (bannir). */
+  resolveReport(reportId, action, note) {
+    return apiFetch(`/backoffice/moderation/reports/${reportId}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify(note ? { action, note } : { action }),
+    });
+  },
+
+  setFriendsAccess(userId, enabled) {
+    return apiFetch(`/backoffice/moderation/users/${userId}/${enabled ? 'friends-enable' : 'friends-disable'}`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+
   // ---------- Annonces (POST /backoffice/notifications/broadcast, GET .../history) ----------
 
   sendAnnouncement({ type, title, message, audience }) {
