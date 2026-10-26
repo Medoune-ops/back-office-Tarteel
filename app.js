@@ -781,6 +781,10 @@ document.querySelectorAll('.switch').forEach(sw => {
   if (sw.id === 'eventPremiumSwitch') return; // géré séparément avec confirmation
   if (sw.id === 'paymentsEnabledSwitch') return; // réel, branché sur /backoffice/config (voir plus bas)
   if (sw.id === 'emailVerificationEnabledSwitch') return; // réel, branché sur /backoffice/config (voir plus bas)
+  // Réels, branchés sur /backoffice/config (voir « Fonctions entre amis » plus bas). Sans cette
+  // exclusion, ce gestionnaire basculait l'interrupteur AVANT le vrai : celui-ci lisait l'état
+  // déjà inversé et envoyait la valeur contraire (friendsEnabled: false au lieu de true).
+  if (sw.id === 'friendsEnabledSwitch' || sw.id === 'challengeRewardsSwitch') return;
   sw.addEventListener('click', () => {
     sw.classList.toggle('on');
     const isOn = sw.classList.contains('on');
