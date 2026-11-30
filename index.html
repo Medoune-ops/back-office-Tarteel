@@ -275,23 +275,26 @@
           </div>
           <div class="donut-wrap">
             <svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Répartition des comptes Gratuit et Premium">
+              <defs>
+                <filter id="donut-glow"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="var(--chart-1)" flood-opacity="0.35"/></filter>
+              </defs>
               <circle cx="100" cy="100" r="76" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="18"/>
-              <circle id="donutFreeArc" cx="100" cy="100" r="76" fill="none" stroke="var(--secondary)" stroke-width="18"
-                stroke-dasharray="477.5 477.5" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-              <circle id="donutPremiumArc" cx="100" cy="100" r="76" fill="none" stroke="var(--accent)" stroke-width="18"
-                stroke-dasharray="0 477.5" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+              <circle id="donutFreeArc" cx="100" cy="100" r="76" fill="none" stroke="var(--chart-2)" stroke-width="18"
+                stroke-dasharray="477.5 477.5" stroke-linecap="round" transform="rotate(-90 100 100)" style="transition: stroke-dasharray .8s ease, transform .8s ease"/>
+              <circle id="donutPremiumArc" cx="100" cy="100" r="76" fill="none" stroke="var(--chart-1)" stroke-width="18"
+                stroke-dasharray="0 477.5" stroke-linecap="round" transform="rotate(-90 100 100)" filter="url(#donut-glow)" style="transition: stroke-dasharray .8s ease"/>
               <text x="100" y="93" text-anchor="middle" font-family="var(--font-display)" font-size="28" font-weight="700" fill="currentColor" id="donutFreePct">—</text>
               <text x="100" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="currentColor" opacity="0.55">Gratuit</text>
             </svg>
             <div class="donut-legend" aria-label="Légende répartition des comptes">
               <div class="donut-legend-item">
-                <span class="donut-legend-dot" style="--dot-color: var(--secondary)"></span>
+                <span class="donut-legend-dot" style="--dot-color: var(--chart-2)"></span>
                 <span class="donut-legend-label">Gratuit</span>
                 <span class="donut-legend-value" id="donutFreePctLabel">—</span>
                 <span class="donut-legend-count" id="donutFreeCount">—</span>
               </div>
               <div class="donut-legend-item">
-                <span class="donut-legend-dot" style="--dot-color: var(--accent)"></span>
+                <span class="donut-legend-dot" style="--dot-color: var(--chart-1)"></span>
                 <span class="donut-legend-label">Premium</span>
                 <span class="donut-legend-value" id="donutPremiumPctLabel">—</span>
                 <span class="donut-legend-count" id="donutPremiumCount">—</span>

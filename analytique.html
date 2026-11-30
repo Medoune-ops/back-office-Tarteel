@@ -248,6 +248,29 @@
         </div>
       </div>
 
+      <div class="charts-row" style="grid-template-columns: 1fr 1fr; margin-top:16px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Profil d'engagement</div>
+              <div class="panel-title-sub">Vue radar des indicateurs clés</div>
+            </div>
+          </div>
+          <div class="chart-surface chart-surface-square" id="engagementRadarChart"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Objectifs &amp; rétention</div>
+              <div class="panel-title-sub">Jauges radiales en temps réel</div>
+            </div>
+          </div>
+          <div class="gauge-grid" id="analyticsGaugeGrid">
+            <div class="chart-empty">Chargement…</div>
+          </div>
+        </div>
+      </div>
+
       <div class="charts-row" style="grid-template-columns: 1fr; margin-top:16px;">
         <div class="panel ranking-panel" id="analyticsRankingPanel">
           <div class="panel-head">
