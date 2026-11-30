@@ -26,8 +26,8 @@
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-sm: 8px;
-  --font-display: 'Manrope', 'Space Grotesk', 'Inter', sans-serif;
-  --font-body: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
   /* Paliers de ligues Tarteel */
   --league-bronze: #B5701F;
