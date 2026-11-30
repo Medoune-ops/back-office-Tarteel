@@ -179,56 +179,76 @@
       <!-- KPI ROW -->
       <div class="kpi-row">
 
-        <div class="panel kpi" style="--glow-color: var(--accent-dim)">
+        <div class="panel kpi" style="--glow-color: var(--accent-dim); --kpi-color: var(--accent)">
           <div class="kpi-top">
             <span class="kpi-label">Utilisateurs (total)</span>
             <span class="kpi-icon" style="--icon-bg: var(--accent-dim); --icon-color: var(--accent)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16.5 4.5a3.2 3.2 0 0 1 0 6.3"/><path d="M21.5 20c0-2.8-1.9-5.1-4.5-6"/></svg>
             </span>
           </div>
-          <div class="kpi-value" id="kpiOverviewUsers">—</div>
+          <div class="kpi-main">
+            <div class="kpi-value" id="kpiOverviewUsers">—</div>
+            <span class="kpi-delta" id="kpiOverviewUsersDelta" aria-live="polite"></span>
+          </div>
+          <div class="kpi-chart" id="kpiOverviewUsersChart" aria-hidden="true"></div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label" id="kpiOverviewUsersSub">Chargement…</span>
           </div>
+          <div class="kpi-progress"><div class="kpi-progress-bar" id="kpiOverviewUsersProgress" style="width:0%"></div></div>
         </div>
 
-        <div class="panel kpi" style="--glow-color: var(--secondary-dim)">
+        <div class="panel kpi" style="--glow-color: var(--secondary-dim); --kpi-color: var(--secondary)">
           <div class="kpi-top">
             <span class="kpi-label">Inscriptions (7 derniers jours)</span>
             <span class="kpi-icon" style="--icon-bg: var(--secondary-dim); --icon-color: var(--secondary)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
             </span>
           </div>
-          <div class="kpi-value" id="kpiOverviewSignups">—</div>
+          <div class="kpi-main">
+            <div class="kpi-value" id="kpiOverviewSignups">—</div>
+            <span class="kpi-delta" id="kpiOverviewSignupsDelta" aria-live="polite"></span>
+          </div>
+          <div class="kpi-chart" id="kpiOverviewSignupsChart" aria-hidden="true"></div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label" id="kpiOverviewSignupsSub">Chargement…</span>
           </div>
+          <div class="kpi-progress"><div class="kpi-progress-bar" id="kpiOverviewSignupsProgress" style="width:0%"></div></div>
         </div>
 
-        <div class="panel kpi" style="--glow-color: var(--accent-dim)">
+        <div class="panel kpi" style="--glow-color: var(--green-dim); --kpi-color: var(--green)">
           <div class="kpi-top">
             <span class="kpi-label">Leçons publiées</span>
-            <span class="kpi-icon" style="--icon-bg: var(--accent-dim); --icon-color: var(--accent)">
+            <span class="kpi-icon" style="--icon-bg: var(--green-dim); --icon-color: var(--green)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="m9 13 2.2 2.2L16 10"/></svg>
             </span>
           </div>
-          <div class="kpi-value" id="kpiOverviewLessons">—</div>
+          <div class="kpi-main">
+            <div class="kpi-value" id="kpiOverviewLessons">—</div>
+            <span class="kpi-delta" id="kpiOverviewLessonsDelta" aria-live="polite"></span>
+          </div>
+          <div class="kpi-chart" id="kpiOverviewLessonsChart" aria-hidden="true"></div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label" id="kpiOverviewLessonsSub">Chargement…</span>
           </div>
+          <div class="kpi-progress"><div class="kpi-progress-bar" id="kpiOverviewLessonsProgress" style="width:0%"></div></div>
         </div>
 
-        <div class="panel kpi" style="--glow-color: var(--secondary-dim)">
+        <div class="panel kpi" style="--glow-color: var(--secondary-dim); --kpi-color: var(--secondary)">
           <div class="kpi-top">
             <span class="kpi-label">Conversion Premium</span>
             <span class="kpi-icon" style="--icon-bg: var(--secondary-dim); --icon-color: var(--secondary)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
           </div>
-          <div class="kpi-value" id="kpiOverviewConversion">—</div>
+          <div class="kpi-main">
+            <div class="kpi-value" id="kpiOverviewConversion">—</div>
+            <span class="kpi-delta" id="kpiOverviewConversionDelta" aria-live="polite"></span>
+          </div>
+          <div class="kpi-chart" id="kpiOverviewConversionChart" aria-hidden="true"></div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label" id="kpiOverviewConversionSub">Chargement…</span>
           </div>
+          <div class="kpi-progress"><div class="kpi-progress-bar" id="kpiOverviewConversionProgress" style="width:0%"></div></div>
         </div>
       </div>
 

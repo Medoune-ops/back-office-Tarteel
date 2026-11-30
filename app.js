@@ -1026,6 +1026,7 @@ const rangeDays = { '7j': 7, '30j': 30, '90j': 90 };
 const rangeToggle = document.getElementById('rangeToggle');
 
 function renderOverviewSignupsChart(series) {
+  renderKpiSparkline('kpiOverviewSignupsChart', series.map((d) => d.count || 0));
   if (!overviewSignupsChart) return;
   if (series.length === 0) {
     overviewSignupsChart.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
@@ -1256,6 +1257,57 @@ function animateKpiValue(el, target, { formatter = (v) => String(Math.round(v)),
   requestAnimationFrame(tick);
 }
 
+function setKpiDelta(id, delta, { suffix = '%', invert = false } = {}) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (delta === null || delta === undefined || Number.isNaN(delta)) { el.textContent = ''; el.className = 'kpi-delta'; return; }
+  const flat = Math.abs(delta) < 0.05;
+  const up = delta > 0;
+  const good = invert ? !up : up;
+  el.className = `kpi-delta ${flat ? '' : good ? 'up' : 'down'}`.trim();
+  const arrow = flat ? '→' : up ? '↑' : '↓';
+  const value = Math.abs(delta);
+  const formatted = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  el.textContent = `${arrow} ${formatted}${suffix}`;
+}
+
+function setKpiProgress(id, pct) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const safe = Math.max(0, Math.min(100, Number(pct) || 0));
+  el.style.width = `${safe}%`;
+}
+
+function renderKpiSparkline(id, points = []) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!points.length) { el.innerHTML = ''; return; }
+  const w = 320, h = 72, pad = 6;
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const span = max - min || 1;
+  const coords = points.map((p, i) => {
+    const x = (i / Math.max(1, points.length - 1)) * w;
+    const y = h - pad - ((p - min) / span) * (h - pad * 2);
+    return [x, y];
+  });
+  const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c[0].toFixed(2)} ${c[1].toFixed(2)}`).join(' ');
+  const area = `${line} L ${w} ${h} L 0 ${h} Z`;
+  const last = coords[coords.length - 1];
+  el.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${area}" fill="url(#${id}-g)" stroke="none"></path>
+      <path d="${line}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="${last[0].toFixed(2)}" cy="${last[1].toFixed(2)}" r="4" fill="currentColor"></circle>
+    </svg>`;
+}
+
 async function refreshOverviewPage() {
   const fmt = new Intl.NumberFormat('fr-FR');
   try {
@@ -1267,18 +1319,28 @@ async function refreshOverviewPage() {
     ]);
 
     animateKpiValue(document.getElementById('kpiOverviewUsers'), analytics.totalUsers, { formatter: (v) => fmt.format(Math.round(v)) });
+    setKpiDelta('kpiOverviewUsersDelta', analytics.signups7d > 0 ? analytics.signups7d : null, { suffix: ' 7j' });
+    setKpiProgress('kpiOverviewUsersProgress', analytics.totalUsers ? (analytics.dau / analytics.totalUsers) * 100 : 0);
     const kpiUsersSub = document.getElementById('kpiOverviewUsersSub');
-    if (kpiUsersSub) kpiUsersSub.textContent = `${fmt.format(analytics.dau)} actifs aujourd'hui`;
+    if (kpiUsersSub) kpiUsersSub.textContent = `${fmt.format(analytics.dau)} actifs aujourd’hui · ${analytics.totalUsers ? Math.round((analytics.dau / analytics.totalUsers) * 100) : 0}% DAU`;
 
+    const weeklyAvg = analytics.signups30d / 4.2857;
+    const signupsDelta = weeklyAvg > 0 ? ((analytics.signups7d - weeklyAvg) / weeklyAvg) * 100 : null;
     animateKpiValue(document.getElementById('kpiOverviewSignups'), analytics.signups7d, { formatter: (v) => fmt.format(Math.round(v)) });
+    setKpiDelta('kpiOverviewSignupsDelta', signupsDelta, { suffix: '%' });
+    setKpiProgress('kpiOverviewSignupsProgress', analytics.signups30d ? (analytics.signups7d / analytics.signups30d) * 100 : 0);
     const kpiSignupsSub = document.getElementById('kpiOverviewSignupsSub');
     if (kpiSignupsSub) kpiSignupsSub.textContent = `${fmt.format(analytics.signups30d)} sur 30 jours`;
 
     animateKpiValue(document.getElementById('kpiOverviewLessons'), content.lessonCount, { formatter: (v) => fmt.format(Math.round(v)) });
+    setKpiDelta('kpiOverviewLessonsDelta', content.avgCompletionPct, { suffix: '% compl.' });
+    setKpiProgress('kpiOverviewLessonsProgress', content.avgCompletionPct);
     const kpiLessonsSub = document.getElementById('kpiOverviewLessonsSub');
     if (kpiLessonsSub) kpiLessonsSub.textContent = `${content.avgCompletionPct}% de complétion moyenne`;
 
     animateKpiValue(document.getElementById('kpiOverviewConversion'), monetisation.premiumConversionPct, { formatter: (v) => `${Math.round(v)}%` });
+    setKpiDelta('kpiOverviewConversionDelta', monetisation.premiumConversionPct, { suffix: '%' });
+    setKpiProgress('kpiOverviewConversionProgress', monetisation.premiumConversionPct);
     const kpiConversionSub = document.getElementById('kpiOverviewConversionSub');
     if (kpiConversionSub) kpiConversionSub.textContent = `${fmt.format(monetisation.activePremiumUsers)} abonnés actifs`;
 
