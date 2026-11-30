@@ -1036,18 +1036,10 @@ const rangeToggle = document.getElementById('rangeToggle');
 function renderOverviewSignupsChart(series) {
   renderKpiSparkline('kpiOverviewSignupsChart', series.map((d) => d.count || 0));
   if (!overviewSignupsChart) return;
-  if (series.length === 0) {
-    overviewSignupsChart.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
-    return;
-  }
-  const max = Math.max(1, ...series.map((d) => d.count));
-  overviewSignupsChart.innerHTML = series.map((d) => {
-    const pct = Math.round((d.count / max) * 100);
-    const label = new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-    return `<div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="${label} · ${d.count} inscription${d.count > 1 ? 's' : ''}">
-      <div style="width:100%; height:${Math.max(pct, 2)}%; border-radius:3px 3px 0 0; background:linear-gradient(180deg, var(--accent), var(--secondary));"></div>
-    </div>`;
-  }).join('');
+  renderBarChart(overviewSignupsChart, (series || []).map((d) => ({
+    label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+    count: d.count,
+  })), 'inscription');
 }
 
 async function loadOverviewSignupsChart(rangeKey) {
@@ -2073,22 +2065,107 @@ const kpiRequestsToday = document.getElementById('kpiRequestsToday');
 const kpiRequestsMonth = document.getElementById('kpiRequestsMonth');
 
 /**
- * Graphique en barres générique : `series` = [{ label: string, count: number }],
- * `unitLabel` = mot affiché dans l'infobulle (ex: "inscription", "requête").
+ * Graphique en barres futuriste (SVG) : `series` = [{ label: string, count: number }]
  */
+let __chartId = 0;
 function renderBarChart(container, series, unitLabel) {
   if (!container) return;
-  if (series.length === 0) {
-    container.innerHTML = '<div class="content-meta">Aucune donnée pour le moment.</div>';
+  if (!series || series.length === 0) {
+    container.innerHTML = '<div class="chart-empty">Aucune donnée pour le moment.</div>';
     return;
   }
-  const max = Math.max(1, ...series.map((d) => d.count));
-  container.innerHTML = series.map((d) => {
-    const pct = Math.round((d.count / max) * 100);
-    return `<div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="${d.label} · ${d.count} ${unitLabel}${d.count > 1 ? 's' : ''}">
-      <div style="width:100%; height:${Math.max(pct, 2)}%; border-radius:3px 3px 0 0; background:linear-gradient(180deg, var(--accent), var(--secondary));"></div>
-    </div>`;
+
+  const uid = `chart-${++__chartId}`;
+  const W = 1000;
+  const H = 360;
+  const pad = { top: 18, right: 18, bottom: 42, left: 52 };
+  const innerW = W - pad.left - pad.right;
+  const innerH = H - pad.top - pad.bottom;
+  const maxVal = Math.max(1, ...series.map((d) => Number(d.count) || 0));
+  const tickCount = 4;
+  const tickStep = Math.ceil(maxVal / tickCount / 1) * 1 || 1;
+  const niceMax = Math.max(tickStep * tickCount, maxVal);
+  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => i * (niceMax / tickCount));
+  const barGap = series.length > 20 ? 0.22 : 0.28;
+  const barW = (innerW / series.length) * (1 - barGap);
+  const fmt = new Intl.NumberFormat('fr-FR');
+
+  const yFor = (v) => pad.top + innerH - (v / niceMax) * innerH;
+
+  const grid = ticks.map((t) => {
+    const y = yFor(t).toFixed(2);
+    return `<g>
+      <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--panel-border-strong)" stroke-opacity="0.45" stroke-dasharray="4 6" />
+      <text x="${pad.left - 10}" y="${y}" text-anchor="end" dominant-baseline="middle" fill="var(--text-3)" font-size="11" font-family="var(--font-body)">${fmt.format(Math.round(t))}</text>
+    </g>`;
   }).join('');
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bars = series.map((d, i) => {
+    const val = Number(d.count) || 0;
+    const x = pad.left + i * (innerW / series.length) + ((innerW / series.length) - barW) / 2;
+    const y = yFor(val);
+    const h = Math.max(0, pad.top + innerH - y);
+    const labelEvery = series.length > 24 ? 5 : series.length > 12 ? 3 : 1;
+    const showLabel = i % labelEvery === 0 || i === series.length - 1;
+    const safeLabel = String(d.label ?? '');
+    const anim = reduceMotion ? '' : `
+        <animate attributeName="height" from="0" to="${h.toFixed(2)}" dur="0.7s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1" keyTimes="0;1" />
+        <animate attributeName="y" from="${pad.top + innerH}" to="${y.toFixed(2)}" dur="0.7s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1" keyTimes="0;1" />`;
+    return `<g class="chart-bar-group" data-index="${i}">
+      <rect x="${x.toFixed(2)}" y="${pad.top}" width="${barW.toFixed(2)}" height="${innerH}" fill="transparent" />
+      <rect class="chart-bar" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${h.toFixed(2)}" rx="6" fill="url(#${uid}-grad)" filter="url(#${uid}-glow)" opacity="0.96">${anim}
+      </rect>
+      <rect class="chart-hit" x="${(pad.left + i * (innerW / series.length)).toFixed(2)}" y="${pad.top}" width="${(innerW / series.length).toFixed(2)}" height="${innerH + pad.bottom}" fill="transparent" data-label="${safeLabel.replace(/"/g, '&quot;')}" data-value="${val}" />
+      ${showLabel ? `<text x="${(x + barW / 2).toFixed(2)}" y="${H - 14}" text-anchor="middle" fill="var(--text-3)" font-size="11" font-family="var(--font-body)">${safeLabel}</text>` : ''}
+    </g>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="chart-tooltip" id="${uid}-tooltip" aria-hidden="true">
+      <div class="chart-tooltip-label"></div>
+      <div class="chart-tooltip-value"></div>
+    </div>
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique en barres">
+      <defs>
+        <linearGradient id="${uid}-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.98" />
+          <stop offset="100%" stop-color="var(--secondary)" stop-opacity="0.78" />
+        </linearGradient>
+        <filter id="${uid}-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="var(--accent)" flood-opacity="0.35" />
+        </filter>
+      </defs>
+      ${grid}
+      ${bars}
+    </svg>`;
+
+  const tooltip = container.querySelector(`#${uid}-tooltip`);
+  const labelEl = tooltip?.querySelector('.chart-tooltip-label');
+  const valueEl = tooltip?.querySelector('.chart-tooltip-value');
+  const svg = container.querySelector('svg');
+  if (!tooltip || !labelEl || !valueEl || !svg) return;
+
+  const show = (hit, evt) => {
+    const label = hit.getAttribute('data-label') || '';
+    const value = Number(hit.getAttribute('data-value') || 0);
+    labelEl.textContent = label;
+    valueEl.innerHTML = `${fmt.format(value)}<span>${unitLabel}${value > 1 ? 's' : ''}</span>`;
+    const rect = container.getBoundingClientRect();
+    const x = evt.clientX - rect.left;
+    const y = evt.clientY - rect.top;
+    tooltip.style.left = `${x}px`;
+    tooltip.style.top = `${y}px`;
+    tooltip.classList.add('visible');
+  };
+  const hide = () => tooltip.classList.remove('visible');
+
+  container.querySelectorAll('.chart-hit').forEach((hit) => {
+    hit.addEventListener('mousemove', (evt) => show(hit, evt));
+    hit.addEventListener('mouseenter', (evt) => show(hit, evt));
+    hit.addEventListener('mouseleave', hide);
+  });
+  container.addEventListener('mouseleave', hide);
 }
 
 function renderSignupsChart(series) {
