@@ -25,40 +25,43 @@
 </head>
 <body>
 
-<div class="mesh"></div>
-<div class="geo-texture"></div>
+<div class="mesh" aria-hidden="true"></div>
+<div class="geo-texture" aria-hidden="true"></div>
 
-<div class="login-screen">
-  <div class="login-card">
+<a class="skip-link" href="#main-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:1000;" onfocus="this.style.left='16px';this.style.top='16px';this.style.width='auto';this.style.height='auto';this.style.padding='10px 14px';this.style.background='var(--surface,#111)';this.style.color='var(--text,#fff)';this.style.borderRadius='8px';" onblur="this.style.left='-9999px';this.style.top='auto';this.style.width='1px';this.style.height='1px';this.style.padding='0';">Aller au contenu principal</a>
+
+<main class="login-screen" id="main-content">
+  <section class="login-card" aria-labelledby="login-title">
     <div class="login-brand">
       <div class="brand-mark" style="width:44px; height:44px;"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
       <div>
-        <div class="brand-name" style="font-size:19px;">Tarteel</div>
-        <div class="brand-sub">Back Office</div>
+        <p class="brand-name" style="font-size:19px; margin:0;">Tarteel</p>
+        <p class="brand-sub" style="margin:0;">Back Office</p>
       </div>
     </div>
 
     <div class="login-head">
-      <h1>Connexion à l'équipe</h1>
-      <p>Utilisez les identifiants qui vous ont été transmis par l'administrateur.</p>
+      <p class="page-eyebrow" aria-hidden="true">Accès sécurisé</p>
+      <h1 id="login-title">Connexion à l’équipe</h1>
+      <p>Accédez à votre espace d’administration avec les identifiants transmis par l’administrateur.</p>
     </div>
 
-    <form id="loginForm" class="login-form">
-      <label>
+    <form id="loginForm" class="login-form" novalidate>
+      <label for="loginEmail">
         Adresse email
-        <input type="email" id="loginEmail" name="email" autocomplete="email" placeholder="prenom@tarteel.app" required />
+        <input type="email" id="loginEmail" name="email" autocomplete="email" spellcheck="false" autocapitalize="none" placeholder="prenom@tarteel.app…" required aria-describedby="loginError" />
       </label>
-      <label>
+      <label for="loginPassword">
         Mot de passe
         <div class="password-field">
-          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Votre mot de passe" required />
-          <button type="button" class="password-toggle-btn" data-target="loginPassword" title="Afficher / masquer" aria-label="Afficher ou masquer le mot de passe">
+          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Votre mot de passe…" required aria-describedby="loginError" />
+          <button type="button" class="password-toggle-btn" data-target="loginPassword" title="Afficher ou masquer le mot de passe" aria-label="Afficher ou masquer le mot de passe">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </label>
 
-      <div class="login-error" id="loginError" hidden>
+      <div class="login-error" id="loginError" role="alert" aria-live="assertive" hidden>
         Email ou mot de passe incorrect. Vérifiez les identifiants transmis par votre administrateur.
       </div>
 
@@ -67,11 +70,11 @@
       </button>
     </form>
 
-    <div class="login-foot">
-      Pas encore d'identifiants ? Seul un administrateur peut créer votre compte et vous les transmettre — il n'y a pas d'auto-inscription.
-    </div>
-  </div>
-</div>
+    <p class="login-foot">
+      Pas encore d’identifiants&nbsp;? Seul un administrateur peut créer votre compte et vous les transmettre — il n’y a pas d’auto-inscription.
+    </p>
+  </section>
+</main>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>

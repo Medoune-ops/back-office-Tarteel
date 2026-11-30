@@ -155,14 +155,23 @@ if (notifBtn) {
   const notifPanel = document.getElementById('notifPanel');
   const notifPing = document.getElementById('notifPing');
 
+  const syncNotif = (open) => {
+    notifBtn.setAttribute('aria-expanded', String(open));
+    notifPanel.setAttribute('aria-hidden', String(!open));
+  };
+  syncNotif(notifPanel.classList.contains('open'));
+
   notifBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    notifPanel.classList.toggle('open');
+    const open = !notifPanel.classList.contains('open');
+    notifPanel.classList.toggle('open', open);
+    syncNotif(open);
   });
 
   document.addEventListener('click', (e) => {
     if (notifPanel.classList.contains('open') && !notifPanel.contains(e.target) && e.target !== notifBtn) {
       notifPanel.classList.remove('open');
+      syncNotif(false);
     }
   });
 
@@ -199,14 +208,23 @@ if (profileBtn) {
     }
   }
 
+  const syncProfile = (open) => {
+    profileBtn.setAttribute('aria-expanded', String(open));
+    profilePanel.setAttribute('aria-hidden', String(!open));
+  };
+  syncProfile(profilePanel.classList.contains('open'));
+
   profileBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    profilePanel.classList.toggle('open');
+    const open = !profilePanel.classList.contains('open');
+    profilePanel.classList.toggle('open', open);
+    syncProfile(open);
   });
 
   document.addEventListener('click', (e) => {
     if (profilePanel.classList.contains('open') && !profilePanel.contains(e.target) && e.target !== profileBtn) {
       profilePanel.classList.remove('open');
+      syncProfile(false);
     }
   });
 
@@ -215,6 +233,7 @@ if (profileBtn) {
     profileThemeLink.addEventListener('click', () => {
       themeToggle.click();
       profilePanel.classList.remove('open');
+      syncProfile(false);
     });
   }
 
@@ -222,6 +241,7 @@ if (profileBtn) {
   if (profileLogoutBtn) {
     profileLogoutBtn.addEventListener('click', () => {
       profilePanel.classList.remove('open');
+      syncProfile(false);
       adminApi.logout();
     });
   }
