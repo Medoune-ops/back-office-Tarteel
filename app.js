@@ -1122,28 +1122,30 @@ function renderOverviewUsersRows(users) {
   if (!overviewUsersBody) return;
   overviewUsersById = new Map(users.map(u => [u.id, u]));
   if (users.length === 0) {
-    overviewUsersBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-3); padding:20px;">Aucun utilisateur.</td></tr>';
+    overviewUsersBody.innerHTML = '<tr class="table-empty-row"><td colspan="7"><div class="table-empty-state"><span class="table-empty-icon">◎</span><span>Aucun utilisateur trouvé.</span></div></td></tr>';
     return;
   }
-  overviewUsersBody.innerHTML = users.map(u => `
-    <tr data-user-id="${u.id}" data-name="${u.displayName}" data-email="${u.email}">
+  overviewUsersBody.innerHTML = users.map(u => {
+    const colors = avatarColorsFor(u.id).split(',');
+    return `
+    <tr class="user-row" data-user-id="${u.id}" data-name="${u.displayName}" data-email="${u.email}" data-premium="${u.isPremium ? '1' : '0'}" data-banned="${u.isBanned ? '1' : '0'}">
       <td>
         <div class="u-cell">
-          <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
-          <div>
-            <div class="u-name">${u.displayName}</div>
-            <div class="u-email">${u.email}</div>
+          <span class="u-avatar" style="--u-c1:${colors[0]}; --u-c2:${colors[1]}"><span class="u-avatar-text">${u.avatarInitials}</span></span>
+          <div class="u-ident">
+            <div class="u-name" title="${u.displayName}">${u.displayName}</div>
+            <div class="u-email" title="${u.email}">${u.email}</div>
           </div>
         </div>
       </td>
-      <td><span class="xp-val">${u.xp.toLocaleString('fr-FR')} XP</span></td>
-      <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
+      <td><span class="xp-val" title="${u.xp.toLocaleString('fr-FR')} XP"><span class="xp-val-num">${u.xp.toLocaleString('fr-FR')}</span><span class="xp-val-unit">XP</span></span></td>
+      <td><span class="streak-val">${ICON_FLAME} <span class="streak-val-num">${u.streak}</span></span></td>
       <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
       <td>${statusBadge(u.isPremium)}</td>
       <td>${activityDot(u.isBanned)}</td>
-      <td>${actionsHtml(u.isBanned)}</td>
+      <td class="td-actions">${actionsHtml(u.isBanned)}</td>
     </tr>
-  `).join('');
+  `;}).join('');
 }
 
 if (overviewUsersBody) {
@@ -1185,7 +1187,7 @@ async function loadOverviewUsers() {
     const footLabel = document.getElementById('tableFootLabel');
     if (footLabel) footLabel.textContent = `Affichage des ${users.length} derniers inscrits · voir la page Utilisateurs pour la liste complète`;
   } catch (err) {
-    overviewUsersBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+    overviewUsersBody.innerHTML = `<tr class="table-empty-row"><td colspan="7"><div class="table-empty-state is-error"><span class="table-empty-icon">⚠</span><span>${err.message || 'Impossible de charger les utilisateurs.'}</span></div></td></tr>`;
   }
 }
 
@@ -1411,20 +1413,20 @@ function leagueBadge(league) {
 }
 function statusBadge(isPremium) {
   return isPremium
-    ? '<span class="badge premium">★ Premium</span>'
-    : '<span class="badge free">Gratuit</span>';
+    ? '<span class="badge premium"><span class="badge-label">Premium</span></span>'
+    : '<span class="badge free"><span class="badge-label">Gratuit</span></span>';
 }
 function activityDot(isBanned) {
   return isBanned
-    ? '<span class="status-dot banned">Banni</span>'
-    : '<span class="status-dot active">Actif</span>';
+    ? '<span class="status-dot banned"><span class="status-dot-label">Banni</span></span>'
+    : '<span class="status-dot active"><span class="status-dot-label">Actif</span></span>';
 }
 function actionsHtml(isBanned) {
   const banBtn = isBanned
-    ? '<button class="danger act-unban" title="Réactiver" aria-label="Réactiver cet utilisateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>'
-    : '<button class="danger act-ban" title="Bannir" aria-label="Bannir cet utilisateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>';
+    ? '<button type="button" class="danger act-unban" title="Réactiver" aria-label="Réactiver cet utilisateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg></button>'
+    : '<button type="button" class="danger act-ban" title="Bannir" aria-label="Bannir cet utilisateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></button>';
   return `<div class="row-actions">
-    <button class="act-view" title="Voir la fiche et offrir" aria-label="Voir la fiche et offrir un cadeau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button type="button" class="act-view" title="Voir la fiche" aria-label="Voir la fiche et offrir un cadeau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     ${banBtn}
   </div>`;
 }
@@ -1542,25 +1544,28 @@ let usersTotalPages = 1;
 let usersTotalCount = 0;
 
 function userRowHtml(u) {
+  const colors = avatarColorsFor(u.id).split(',');
+  const c1 = colors[0];
+  const c2 = colors[1];
   return `
-    <tr data-user-id="${u.id}">
+    <tr class="user-row" data-user-id="${u.id}" data-premium="${u.isPremium ? '1' : '0'}" data-banned="${u.isBanned ? '1' : '0'}">
       <td>
         <div class="u-cell">
-          <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
-          <div>
-            <div class="u-name">${u.displayName}</div>
-            <div class="u-email">${u.email}</div>
+          <span class="u-avatar" style="--u-c1:${c1}; --u-c2:${c2}"><span class="u-avatar-text">${u.avatarInitials}</span></span>
+          <div class="u-ident">
+            <div class="u-name" title="${u.displayName}">${u.displayName}</div>
+            <div class="u-email" title="${u.email}">${u.email}</div>
           </div>
         </div>
       </td>
-      <td><span class="xp-val">${u.xp.toLocaleString('fr-FR')} XP</span></td>
-      <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
+      <td><span class="xp-val" title="${u.xp.toLocaleString('fr-FR')} XP"><span class="xp-val-num">${u.xp.toLocaleString('fr-FR')}</span><span class="xp-val-unit">XP</span></span></td>
+      <td><span class="streak-val" title="Série de ${u.streak} jour${u.streak > 1 ? 's' : ''}">${ICON_FLAME} <span class="streak-val-num">${u.streak}</span></span></td>
       <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
-      <td><span class="gem-val">${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}</span></td>
+      <td><span class="gem-val" title="${u.gems.toLocaleString('fr-FR')} gemmes">${ICON_GEM} <span class="gem-val-num">${u.gems.toLocaleString('fr-FR')}</span></span></td>
       <td>${leagueBadge(u.league)}</td>
       <td>${statusBadge(u.isPremium)}</td>
       <td>${activityDot(u.isBanned)}</td>
-      <td>${actionsHtml(u.isBanned)}</td>
+      <td class="td-actions">${actionsHtml(u.isBanned)}</td>
     </tr>
   `;
 }
@@ -1586,7 +1591,9 @@ function renderUsersRows(users, total, { append = false } = {}) {
     tbody.insertAdjacentHTML('beforeend', users.map(userRowHtml).join(''));
   } else {
     usersById = new Map(users.map(u => [u.id, u]));
-    tbody.innerHTML = users.map(userRowHtml).join('');
+    tbody.innerHTML = users.length
+      ? users.map(userRowHtml).join('')
+      : '<tr class="table-empty-row"><td colspan="9"><div class="table-empty-state"><span class="table-empty-icon">◎</span><span>Aucun utilisateur ne correspond à ce filtre.</span></div></td></tr>';
   }
   usersTotalCount = total;
   updateUsersFoot();
@@ -1601,7 +1608,7 @@ async function refreshUsersTable() {
     usersTotalPages = pagination.totalPages;
     renderUsersRows(users, pagination.total);
   } catch (err) {
-    usersTableFullBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+    usersTableFullBody.innerHTML = `<tr class="table-empty-row"><td colspan="9"><div class="table-empty-state is-error"><span class="table-empty-icon">⚠</span><span>${err.message || 'Impossible de charger les utilisateurs.'}</span></div></td></tr>`;
     if (usersLoadMoreBtn) usersLoadMoreBtn.style.display = 'none';
   }
 }
@@ -1799,29 +1806,31 @@ if (giftUsersBody) {
 
   function renderGiftUsersRows() {
     const rows = Array.from(giftUsersById.values());
+    const showCheckbox = targetMode === 'selection';
     if (rows.length === 0) {
-      giftUsersBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">Aucun utilisateur.</td></tr>';
+      giftUsersBody.innerHTML = '<tr class="table-empty-row"><td colspan="6"><div class="table-empty-state"><span class="table-empty-icon">◎</span><span>Aucun utilisateur trouvé.</span></div></td></tr>';
       return;
     }
-    const showCheckbox = targetMode === 'selection';
-    giftUsersBody.innerHTML = rows.map(u => `
-      <tr data-user-id="${u.id}">
+    giftUsersBody.innerHTML = rows.map(u => {
+      const colors = avatarColorsFor(u.id).split(',');
+      return `
+      <tr class="user-row" data-user-id="${u.id}" data-premium="${u.isPremium ? '1' : '0'}" data-banned="${u.isBanned ? '1' : '0'}">
         ${showCheckbox ? `<td><span class="perm-checkbox"><input type="checkbox" class="gift-row-checkbox" data-user-id="${u.id}" ${selectedUserIds.has(u.id) ? 'checked' : ''} /></span></td>` : ''}
         <td>
           <button type="button" class="u-cell u-cell-btn" data-open-fiche="${u.id}" aria-label="Voir la fiche et offrir un cadeau à ${u.displayName}">
-            <span class="u-avatar" style="--u-c1:${avatarColorsFor(u.id).split(',')[0]}; --u-c2:${avatarColorsFor(u.id).split(',')[1]}">${u.avatarInitials}</span>
-            <div>
-              <div class="u-name">${u.displayName}</div>
-              <div class="u-email">${u.email}</div>
+            <span class="u-avatar" style="--u-c1:${colors[0]}; --u-c2:${colors[1]}"><span class="u-avatar-text">${u.avatarInitials}</span></span>
+            <div class="u-ident">
+              <div class="u-name" title="${u.displayName}">${u.displayName}</div>
+              <div class="u-email" title="${u.email}">${u.email}</div>
             </div>
           </button>
         </td>
-        <td><span class="streak-val">${ICON_FLAME} ${u.streak}</span></td>
+        <td><span class="streak-val">${ICON_FLAME} <span class="streak-val-num">${u.streak}</span></span></td>
         <td><span class="hearts-val">${heartsHtml(u.hearts)}</span></td>
-        <td><span class="gem-val">${ICON_GEM} ${u.gems.toLocaleString('fr-FR')}</span></td>
+        <td><span class="gem-val">${ICON_GEM} <span class="gem-val-num">${u.gems.toLocaleString('fr-FR')}</span></span></td>
         <td>${statusBadge(u.isPremium)}</td>
       </tr>
-    `).join('');
+    `;}).join('');
 
     if (!showCheckbox) {
       giftUsersBody.querySelectorAll('[data-open-fiche]').forEach(el => {
@@ -1876,7 +1885,7 @@ if (giftUsersBody) {
       if (sub) sub.textContent = `${pagination.total.toLocaleString('fr-FR')} comptes au total — cliquez un utilisateur pour un cadeau individuel`;
       updateGiftUsersFoot();
     } catch (err) {
-      giftUsersBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les utilisateurs.'}</td></tr>`;
+      giftUsersBody.innerHTML = `<tr class="table-empty-row"><td colspan="6"><div class="table-empty-state is-error"><span class="table-empty-icon">⚠</span><span>${err.message || 'Impossible de charger les utilisateurs.'}</span></div></td></tr>`;
       if (giftUsersLoadMoreBtn) giftUsersLoadMoreBtn.style.display = 'none';
     }
   }
@@ -2408,30 +2417,32 @@ if (supportTableBody) {
   function renderSupportRows() {
     const threads = Array.from(supportThreadsByUser.values());
     if (threads.length === 0) {
-      supportTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">Aucune conversation pour le moment.</td></tr>';
+      supportTableBody.innerHTML = '<tr class="table-empty-row"><td colspan="5"><div class="table-empty-state"><span class="table-empty-icon">◎</span><span>Aucune conversation pour le moment.</span></div></td></tr>';
       return;
     }
-    supportTableBody.innerHTML = threads.map(t => `
-      <tr data-user-id="${t.userId}" style="cursor:pointer; ${t.unread ? 'font-weight:600;' : ''}">
+    supportTableBody.innerHTML = threads.map(t => {
+      const colors = avatarColorsFor(t.userId).split(',');
+      return `
+      <tr class="user-row ${t.unread ? 'is-unread' : ''}" data-user-id="${t.userId}" style="cursor:pointer;">
         <td>
           <div class="u-cell">
-            <span class="u-avatar" style="--u-c1:${avatarColorsFor(t.userId).split(',')[0]}; --u-c2:${avatarColorsFor(t.userId).split(',')[1]}">${t.avatarInitials || '?'}</span>
-            <div>
-              <div class="u-name">${t.displayName || 'Utilisateur'}</div>
-              <div class="u-email">${t.email || ''}</div>
+            <span class="u-avatar" style="--u-c1:${colors[0]}; --u-c2:${colors[1]}"><span class="u-avatar-text">${t.avatarInitials || '?'}</span></span>
+            <div class="u-ident">
+              <div class="u-name" title="${t.displayName || 'Utilisateur'}">${t.displayName || 'Utilisateur'}</div>
+              <div class="u-email" title="${t.email || ''}">${t.email || ''}</div>
             </div>
           </div>
         </td>
-        <td>${t.lastMessageFromAdmin ? '<i>Vous : </i>' : ''}${truncate(t.lastMessage, 80)}</td>
+        <td><div class="support-msg-preview">${t.lastMessageFromAdmin ? '<span class="support-msg-you">Vous</span>' : ''}<span class="support-msg-text">${truncate(t.lastMessage, 80)}</span></div></td>
         <td><span class="feed-time">${formatSupportDate(t.lastMessageAt)}</span></td>
-        <td>${t.unread ? `<span class="status-dot idle">${t.unread} non lu(s)</span>` : '<span class="status-dot active">Lu</span>'}</td>
-        <td style="text-align:right;">
+        <td>${t.unread ? `<span class="status-dot idle"><span class="status-dot-label">${t.unread} non lu${t.unread > 1 ? 's' : ''}</span></span>` : '<span class="status-dot active"><span class="status-dot-label">Lu</span></span>'}</td>
+        <td class="td-actions">
           <div class="row-actions">
-            <button class="act-view" title="Voir la conversation" aria-label="Voir la conversation avec ${t.displayName || 'cet utilisateur'}" data-open-thread="${t.userId}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="act-view" title="Voir la conversation" aria-label="Voir la conversation avec ${t.displayName || 'cet utilisateur'}" data-open-thread="${t.userId}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </td>
       </tr>
-    `).join('');
+    `;}).join('');
 
     supportTableBody.querySelectorAll('[data-open-thread]').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -2537,7 +2548,7 @@ if (supportTableBody) {
       const kpiToday = document.getElementById('kpiSupportToday');
       if (kpiToday) kpiToday.textContent = fmt.format(summary.last24h);
     } catch (err) {
-      supportTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:20px;">${err.message || 'Impossible de charger les conversations.'}</td></tr>`;
+      supportTableBody.innerHTML = `<tr class="table-empty-row"><td colspan="5"><div class="table-empty-state is-error"><span class="table-empty-icon">⚠</span><span>${err.message || 'Impossible de charger les conversations.'}</span></div></td></tr>`;
       const sub = document.getElementById('supportListSub');
       if (sub) sub.textContent = 'Erreur de chargement.';
       if (supportLoadMoreBtn) supportLoadMoreBtn.style.display = 'none';
@@ -2644,7 +2655,13 @@ if (moderationTableBody) {
   const formatDate = (iso) =>
     new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-  const who = (u) => (u ? `${esc(u.displayName)}<div class="feed-time">${esc(u.email || '')}</div>` : '—');
+  const who = (u) => {
+    if (!u) return '—';
+    const initials = (u.avatarInitials || (u.displayName || '?').split(/\s+/).map(p => p[0]).join('').slice(0,2).toUpperCase());
+    const id = u.id || u.userId || u.displayName || 'x';
+    const colors = avatarColorsFor(String(id)).split(',');
+    return `<div class="u-cell"><span class="u-avatar" style="--u-c1:${colors[0]}; --u-c2:${colors[1]}"><span class="u-avatar-text">${esc(initials)}</span></span><div class="u-ident"><div class="u-name" title="${esc(u.displayName || '')}">${esc(u.displayName || 'Utilisateur')}</div><div class="u-email" title="${esc(u.email || '')}">${esc(u.email || '')}</div></div></div>`;
+  };
 
   /** Résumé lisible de l'objet signalé (le texte libre n'existe que dans le mot d'un message). */
   function describeTarget(r) {
@@ -2668,25 +2685,25 @@ if (moderationTableBody) {
 
   function render() {
     if (items.length === 0) {
-      moderationTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-3); padding:20px;">Aucun signalement.</td></tr>';
+      moderationTableBody.innerHTML = '<tr class="table-empty-row"><td colspan="6"><div class="table-empty-state"><span class="table-empty-icon">◎</span><span>Aucun signalement dans cette vue.</span></div></td></tr>';
     } else {
       moderationTableBody.innerHTML = items.map((r) => {
         const u = r.targetUser || {};
         const actions = r.status === 'open'
-          ? `<button class="btn-secondary" data-act="dismiss" data-id="${esc(r.id)}">Classer</button>
-             <button class="btn-secondary" data-act="disable_friends" data-id="${esc(r.id)}">Couper les amis</button>
-             <button class="btn-edit" data-act="ban" data-id="${esc(r.id)}" style="background:#e5484d">Bannir</button>`
+          ? `<div class="row-actions" style="justify-content:flex-end;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-secondary" data-act="dismiss" data-id="${esc(r.id)}" style="padding:6px 10px;font-size:11.5px;">Classer</button>
+             <button type="button" class="btn-secondary" data-act="disable_friends" data-id="${esc(r.id)}" style="padding:6px 10px;font-size:11.5px;">Couper amis</button>
+             <button type="button" class="btn-edit" data-act="ban" data-id="${esc(r.id)}" style="padding:6px 10px;font-size:11.5px;background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 14px rgba(239,68,68,.2);">Bannir</button></div>`
           : (u.friendsDisabledAt && !u.bannedAt
-            ? `<button class="btn-secondary" data-restore="${esc(u.id)}">Rétablir les amis</button>`
-            : `<span class="feed-time">${STATUS_LABEL[r.status] || esc(r.status)}</span>`);
+            ? `<div class="row-actions" style="justify-content:flex-end;"><button type="button" class="btn-secondary" data-restore="${esc(u.id)}" style="padding:6px 10px;font-size:11.5px;">Rétablir les amis</button></div>`
+            : `<span class="status-dot ${r.status === 'actioned' ? 'banned' : 'active'}"><span class="status-dot-label">${STATUS_LABEL[r.status] || esc(r.status)}</span></span>`);
         return `
-          <tr>
-            <td>${who(u)}<div style="margin-top:4px">${badges(r)}</div></td>
-            <td>${REASON_LABEL[r.reason] || esc(r.reason)}${r.details ? `<div class="feed-time">${esc(r.details)}</div>` : ''}</td>
-            <td>${describeTarget(r)}</td>
+          <tr class="user-row">
+            <td>${who(u)}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${badges(r)}</div></td>
+            <td><div style="font-weight:600;font-size:12.5px;">${REASON_LABEL[r.reason] || esc(r.reason)}</div>${r.details ? `<div class="feed-time" style="margin-top:4px;">${esc(r.details)}</div>` : ''}</td>
+            <td><div style="font-size:12.5px;color:var(--text-2);">${describeTarget(r)}</div></td>
             <td>${who(r.reporter)}</td>
-            <td><span class="feed-time">${formatDate(r.createdAt)}</span></td>
-            <td style="text-align:right; white-space:nowrap; display:flex; gap:6px; justify-content:flex-end;">${actions}</td>
+            <td><span class="feed-time" style="font-family:var(--font-mono);font-size:11px;">${formatDate(r.createdAt)}</span></td>
+            <td class="td-actions">${actions}</td>
           </tr>`;
       }).join('');
     }
