@@ -777,7 +777,26 @@ table.users tbody tr.row-hidden { display: none; }
 .hearts-val { display: flex; align-items: center; gap: 3px; }
 .leader-streak, .gem-pack-price { color: #F0820C; }
 
-/* ---------- Icône cœur inline (identique à l'app : Feather "heart") ---------- */
+/* ---------- Icônes métier inline (Solar) ---------- */
+.icon-inline { width: 1em; height: 1em; flex-shrink: 0; display: inline-block; vertical-align: -0.125em; }
+.streak-val .icon-inline,
+.gem-val .icon-inline,
+.leader-streak .icon-inline { width: 14px; height: 14px; vertical-align: -2px; }
+.gem-pack-icon .icon-inline { width: 20px; height: 20px; }
+.gem-pack-icon { color: #1CB0F6; display: flex; align-items: center; justify-content: center; }
+.gem-cost-row .v,
+.js-item-value { display: inline-flex; align-items: center; gap: 4px; }
+.gem-cost-row .v .icon-inline,
+.js-item-value .icon-inline,
+.gift-bulk-unit .icon-inline,
+.user-modal-grant-unit .icon-inline { width: 14px; height: 14px; vertical-align: -2px; }
+.gift-bulk-unit,
+.user-modal-grant-unit { display: inline-flex; align-items: center; gap: 4px; }
+.gem-cost-row .v .icon-gem,
+.js-item-value .icon-gem,
+.gift-bulk-unit .icon-gem,
+.user-modal-grant-unit .icon-gem,
+.gem-pack-icon .icon-gem { color: #1CB0F6; }
 .icon-heart { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
 .hearts-val .icon-heart { width: 13px; height: 13px; }
 .icon-heart.filled { color: #FF4B4B; }
@@ -1054,7 +1073,7 @@ table.users tbody tr.row-hidden { display: none; }
 }
 .gem-pack-row:hover { background: var(--panel-border); }
 .gem-pack-row:hover .edit-price-btn { opacity: 1; }
-.gem-pack-icon { font-size: 18px; flex-shrink: 0; }
+.gem-pack-icon { width: 28px; height: 28px; flex-shrink: 0; color: #1CB0F6; display: flex; align-items: center; justify-content: center; }
 .gem-pack-info { flex: 1; min-width: 0; }
 .gem-pack-title { font-size: 13px; font-weight: 600; }
 .gem-pack-sub { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
@@ -1307,9 +1326,36 @@ table.users tbody tr.row-hidden { display: none; }
 .login-error[hidden] { display: none; }
 .login-foot { font-size: 11px; color: var(--text-3); line-height: 1.5; text-align: center; }
 
+/* ---------- Ranking triable (Analytics 12, adaptation statique) ---------- */
+.ranking-panel .panel-head { align-items: flex-start; gap: 12px; }
+.ranking-controls { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border-radius: 10px; background: var(--panel-border); border: 1px solid var(--panel-border-strong); }
+.ranking-sort-btn {
+  appearance: none; border: 0; background: transparent; color: var(--text-2);
+  font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.ranking-sort-btn:hover { color: var(--text-1); }
+.ranking-sort-btn.active { background: var(--panel-solid); color: var(--text-1); box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+.ranking-sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ranking-list { padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.ranking-item { display: grid; grid-template-columns: minmax(140px, 220px) 1fr auto; align-items: center; gap: 14px; }
+.ranking-label { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ranking-rank { width: 22px; height: 22px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-2); background: var(--panel-border); flex-shrink: 0; }
+.ranking-item:nth-child(1) .ranking-rank { color: #2A1C00; background: linear-gradient(135deg, #F0B252, #C98A2E); }
+.ranking-item:nth-child(2) .ranking-rank { color: #1a1d24; background: linear-gradient(135deg, #C7CEDB, #8D96A8); }
+.ranking-item:nth-child(3) .ranking-rank { color: #250f00; background: linear-gradient(135deg, #C88A5A, #9A6338); }
+.ranking-name { font-size: 13px; font-weight: 500; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ranking-bar-wrap { height: 10px; border-radius: 999px; background: var(--panel-border); overflow: hidden; }
+.ranking-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--secondary) 70%, var(--accent))); transition: width .55s cubic-bezier(.2,.8,.2,1); }
+.ranking-value { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-2); min-width: 72px; text-align: right; }
+@media (prefers-reduced-motion: reduce) { .ranking-bar { transition: none; } }
+
 @media (max-width: 720px) {
   .kpi-row { grid-template-columns: 1fr !important; }
   .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
   .topbar-right { flex-wrap: wrap; }
   .avatar { border-left: none; padding-left: 0; }
+  .ranking-item { grid-template-columns: 1fr auto; gap: 8px 12px; }
+  .ranking-label { grid-column: 1 / -1; }
+  .ranking-value { min-width: 0; }
 }

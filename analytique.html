@@ -250,6 +250,22 @@
           </div>
         </div>
       </div>
+
+      <div class="charts-row" style="grid-template-columns: 1fr; margin-top:16px;">
+        <div class="panel ranking-panel" id="analyticsRankingPanel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Classement par série</div>
+              <div class="panel-title-sub" id="analyticsRankingSub">Top apprenants par jours de série — triable</div>
+            </div>
+            <div class="ranking-controls" role="group" aria-label="Trier le classement">
+              <button type="button" class="ranking-sort-btn active" data-sort="value" aria-pressed="true">Valeur</button>
+              <button type="button" class="ranking-sort-btn" data-sort="name" aria-pressed="false">Nom</button>
+            </div>
+          </div>
+          <div class="ranking-list" id="analyticsRankingList" aria-live="polite"></div>
+        </div>
+      </div>
     </section>
 
     </div>

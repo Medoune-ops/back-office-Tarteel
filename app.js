@@ -242,10 +242,14 @@ const PRICING_FIELD_BY_ITEM = {
   doubleXp: 'gemCostDoubleXp',
 };
 
+function isGemUnit(unit) {
+  return unit === 'gem' || unit === '💎';
+}
+
 function formatPricingValue(value, unit) {
-  return unit === '€'
-    ? value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
-    : `💎 ${value.toLocaleString('fr-FR')}`;
+  return isGemUnit(unit)
+    ? `${ICON_GEM} ${value.toLocaleString('fr-FR')}`
+    : value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
 
 /** Recharge tous les affichages de prix (modales fermées) depuis le serveur —
@@ -267,7 +271,7 @@ async function refreshPricingDisplay() {
     if (!btn || !valueEl) continue;
     const value = p[field];
     btn.dataset.value = value;
-    valueEl.textContent = formatPricingValue(value, btn.dataset.unit);
+    valueEl.innerHTML = formatPricingValue(value, btn.dataset.unit);
   }
 }
 
@@ -319,10 +323,11 @@ if (itemPriceModalOverlay) {
       const label = btn.dataset.label;
       const value = btn.dataset.value;
       const unit = btn.dataset.unit;
+      const gem = isGemUnit(unit);
       itemPriceModalTitle.textContent = `Modifier « ${label} »`;
-      itemPriceModalLabel.textContent = unit === '€' ? 'Prix (€)' : 'Coût (gemmes 💎)';
+      itemPriceModalLabel.innerHTML = gem ? `Coût (${ICON_GEM} gemmes)` : 'Prix (€)';
       itemPriceInput.value = value;
-      itemPriceInput.step = unit === '€' ? '0.01' : '1';
+      itemPriceInput.step = gem ? '1' : '0.01';
       itemPriceModalOverlay.classList.add('open');
     });
   });
@@ -1376,12 +1381,12 @@ const leagueTierToKey = { 1: 'bronze', 2: 'silver', 3: 'gold', 4: 'emerald', 5: 
 const leagueLabels = { bronze: 'Bronze', silver: 'Argent', gold: 'Or', emerald: 'Émeraude', diamond: 'Diamant' };
 const userAvatarColors = ['#6B4DFF,#5638CC', '#F0820C,#C96A0A', '#F0B252,#C98A2E', '#8790A3,#565D70', '#1FA873,#177a52'];
 
-// Flamme et gemme : mêmes emojis natifs que dans l'app mobile (pas d'icône vectorielle côté app).
-const ICON_FLAME = '🔥';
-const ICON_GEM = '💎';
-// Cœur : dans l'app c'est une vraie icône (Feather "heart", rouge #FF4B4B), pas un emoji — on reproduit ça ici.
-const ICON_HEART_FILLED = '<svg class="icon-heart filled" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
-const ICON_HEART_EMPTY = '<svg class="icon-heart empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
+// Icônes métier (Solar bold-duotone / outline) — cohérentes avec le reste du dashboard.
+const ICON_FLAME = '<svg class="icon-inline icon-flame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 15.0002C20 19.2547 17.3819 21.1216 15.3588 21.7512C15.2746 21.7774 15.196 21.7793 15.126 21.7627C14.8373 21.6942 14.6942 21.3101 14.9019 21.0116C15.7823 19.7464 16.8 17.8161 16.8 16.0002C16.8 14.0496 15.1559 11.7467 13.8721 10.3263C13.5786 10.0016 13.0667 10.2164 13.0507 10.6539C12.9976 12.1031 12.7689 14.042 11.7828 15.5616C11.6241 15.8062 11.2872 15.8264 11.1063 15.5977C10.7982 15.208 10.4901 14.7267 10.182 14.3464C10.016 14.1416 9.71604 14.1388 9.52461 14.32C8.77825 15.0267 7.73333 16.1288 7.73333 17.5002C7.73333 18.4301 8.0936 19.405 8.50007 20.1893C8.70225 20.5795 8.39657 21.0415 8.01803 20.9595C7.97791 20.9508 7.93697 20.936 7.89573 20.9144C6.11307 19.9789 4 18.0838 4 15.0002C4 11.8538 8.31029 7.49503 9.95605 3.37712C10.2157 2.72733 11.0161 2.42199 11.5727 2.84603C14.9439 5.41409 20 10.3783 20 15.0002Z"/><path fill="currentColor" d="M7.7334 17.5004C7.7334 18.4303 8.09366 19.4052 8.50013 20.1896C8.70231 20.5797 8.39664 21.0417 8.0181 20.9597C8.5 21.5 11.6763 21.9175 15.1261 21.7629C14.8374 21.6944 14.6943 21.3103 14.902 21.0119C15.7824 19.7466 16.8001 17.8163 16.8001 16.0004C16.8001 14.0498 15.156 11.7469 13.8722 10.3265C13.5787 10.0018 13.0667 10.2167 13.0507 10.6541C12.9977 12.1033 12.769 14.0422 11.7829 15.5618C11.6242 15.8064 11.2872 15.8266 11.1064 15.5979C10.7983 15.2083 10.4901 14.7269 10.182 14.3466C10.0161 14.1418 9.71611 14.139 9.52467 14.3202C8.77832 15.0269 7.7334 16.129 7.7334 17.5004Z" opacity=".5"/></svg>';
+const ICON_GEM = '<svg class="icon-inline icon-gem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M6.02473 4.2682C6.48453 3.6704 6.71453 3.3715 7.09173 3.1857C7.46883 3 7.84603 3 8.60023 3H15.4002C16.1544 3 16.5316 3 16.9087 3.1857C17.2859 3.3715 17.5159 3.6704 17.9757 4.2682L21.0247 8.2318C21.4842 8.8292 21.7145 9.1286 21.7073 9.4943C21.7002 9.86 21.4588 10.1497 20.9759 10.7292L13.4086 19.8099C12.7447 20.6066 12.4127 21.005 12.0002 21.005C11.5877 21.005 11.2557 20.6066 10.5918 19.8099L3.02453 10.7292C2.54163 10.1497 2.30023 9.86 2.29313 9.4943C2.28593 9.1286 2.51583 8.8298 2.97523 8.2324L6.02473 4.2682Z" opacity=".5"/><path fill="currentColor" d="M15.5627 3L16.6242 8.72266H21.3918C21.6056 9.02643 21.7121 9.24451 21.7072 9.49414C21.7025 9.73511 21.5961 9.94302 21.3859 10.2227H16.5343L13.0695 20.2109C12.6175 20.7395 12.3361 21.0049 12.0002 21.0049C11.6639 21.0048 11.3827 20.7386 10.9298 20.209L7.46598 10.2227H2.61539C2.40507 9.9429 2.29781 9.73518 2.29313 9.49414C2.28826 9.24445 2.39475 9.02638 2.60856 8.72266H7.37614L8.43668 3H9.94938C9.94933 3.04508 9.94617 3.0908 9.93766 3.13672L8.90153 8.72266H15.0978L14.0627 3.13672C14.0541 3.0908 14.051 3.04508 14.0509 3H15.5627ZM12.0002 18.7139L14.9445 10.2227H9.05485L12.0002 18.7139Z"/></g></svg>';
+// Cœurs : cœur plein/vide (Solar) avec les couleurs métier existantes.
+const ICON_HEART_FILLED = '<svg class="icon-heart filled" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 9.1371C2 14 6.01943 16.5914 8.96173 18.9109C10 19.7294 11 20.5 12 20.5C13 20.5 14 19.7294 15.0383 18.9109C17.9806 16.5914 22 14 22 9.1371C22 4.27416 16.4998 0.825464 12 5.50063C7.50016 0.825464 2 4.27416 2 9.1371Z"/></svg>';
+const ICON_HEART_EMPTY = '<svg class="icon-heart empty" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M5.62436 4.4242C3.96537 5.18252 2.75 6.98623 2.75 9.1371C2.75 11.3345 3.64922 13.0282 4.93829 14.4798C6.00072 15.6761 7.28684 16.6676 8.54113 17.6346C8.83904 17.8643 9.13515 18.0926 9.42605 18.3219C9.95208 18.7366 10.4213 19.1005 10.8736 19.3648C11.3261 19.6293 11.6904 19.75 12 19.75C12.3096 19.75 12.6739 19.6293 13.1264 19.3648C13.5787 19.1005 14.0479 18.7366 14.574 18.3219C14.8649 18.0926 15.161 17.8643 15.4589 17.6346C16.7132 16.6676 17.9993 15.6761 19.0617 14.4798C20.3508 13.0282 21.25 11.3345 21.25 9.1371C21.25 6.98623 20.0346 5.18252 18.3756 4.4242C16.7639 3.68748 14.5983 3.88258 12.5404 6.02074C12.399 6.16763 12.2039 6.25064 12 6.25064C11.7961 6.25064 11.601 6.16763 11.4596 6.02074C9.40166 3.88258 7.23607 3.68748 5.62436 4.4242ZM12 4.45882C9.68795 2.39024 7.09896 2.10087 5.00076 3.05996C2.78471 4.07293 1.25 6.42503 1.25 9.1371C1.25 11.8026 2.3605 13.8361 3.81672 15.4758C4.98287 16.7889 6.41022 17.888 7.67083 18.8586C7.95659 19.0786 8.23378 19.292 8.49742 19.4999C9.00965 19.9037 9.55954 20.3343 10.1168 20.6599C10.6739 20.9854 11.3096 21.25 12 21.25C12.6904 21.25 13.3261 20.9854 13.8832 20.6599C14.4405 20.3343 14.9903 19.9037 15.5026 19.4999C15.7662 19.292 16.0434 19.0786 16.3292 18.8586C17.5898 17.888 19.0171 16.7889 20.1833 15.4758C21.6395 13.8361 22.75 11.8026 22.75 9.1371C22.75 6.42503 21.2153 4.07293 18.9992 3.05996C16.901 2.10087 14.3121 2.39024 12 4.45882Z" clip-rule="evenodd"/></svg>';
 
 /** Les cœurs individuels sont décoratifs (aria-hidden) ; le compte réel est porté par aria-label sur l'élément englobant via role="img". */
 function heartsHtml(n) {
@@ -2602,3 +2607,79 @@ if (friendsEnabledSwitch) {
     patch(body, 'Réglages des fonctions entre amis enregistrés');
   });
 }
+
+// ---------- Analytics 12 (adaptation statique) : classement horizontal triable ----------
+(function initAnalyticsRanking() {
+  const list = document.getElementById('analyticsRankingList');
+  const panel = document.getElementById('analyticsRankingPanel');
+  const sub = document.getElementById('analyticsRankingSub');
+  if (!list || !panel) return;
+
+  let data = [];
+  let sortBy = 'value';
+
+  function getSorted() {
+    const items = data.map((d, i) => ({ ...d, id: i }));
+    if (sortBy === 'name') items.sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+    else items.sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+    return items;
+  }
+
+  function render() {
+    if (!data.length) {
+      list.innerHTML = '<div class="content-meta" style="padding:8px 0;">Aucune donnée de classement disponible.</div>';
+      return;
+    }
+    const items = getSorted();
+    const max = Math.max(1, ...items.map((i) => i.value));
+    list.innerHTML = items.map((item, index) => {
+      const pct = (item.value / max) * 100;
+      const valueLabel = `${item.value.toLocaleString('fr-FR')} jour${item.value > 1 ? 's' : ''}`;
+      return `
+        <div class="ranking-item">
+          <div class="ranking-label">
+            <span class="ranking-rank">${index + 1}</span>
+            <span class="ranking-name" title="${item.name}">${item.name}</span>
+          </div>
+          <div class="ranking-bar-wrap" role="img" aria-label="${item.name}: ${valueLabel} de série">
+            <div class="ranking-bar" style="width:0%" data-width="${pct.toFixed(2)}%"></div>
+          </div>
+          <div class="ranking-value">${valueLabel}</div>
+        </div>`;
+    }).join('');
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bars = list.querySelectorAll('.ranking-bar');
+    if (reduce) {
+      bars.forEach((bar) => { bar.style.width = bar.dataset.width; });
+      return;
+    }
+    requestAnimationFrame(() => {
+      bars.forEach((bar) => { bar.style.width = bar.dataset.width; });
+    });
+  }
+
+  panel.querySelectorAll('.ranking-sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sortBy = btn.dataset.sort === 'name' ? 'name' : 'value';
+      panel.querySelectorAll('.ranking-sort-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      render();
+    });
+  });
+
+  list.innerHTML = '<div class="content-meta" style="padding:8px 0;">Chargement…</div>';
+  adminApi.getTopStreaks(8)
+    .then((users) => {
+      data = (users || []).map((u) => ({ name: u.displayName || 'Utilisateur', value: Number(u.streak) || 0 }));
+      if (sub) sub.textContent = `Top ${data.length} apprenants par jours de série — triable`;
+      render();
+    })
+    .catch((e) => {
+      if (sub) sub.textContent = 'Classement indisponible';
+      list.innerHTML = `<div class="content-meta" style="padding:8px 0;">Erreur de chargement : ${e?.message || e}</div>`;
+    });
+})();
