@@ -624,10 +624,12 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .area-chart-wrap { padding: 8px 12px 20px; }
 
 .donut-wrap { padding: 20px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.donut-stats { display: flex; gap: 22px; width: 100%; justify-content: center; }
-.donut-stat { text-align: center; }
-.donut-stat-value { font-family: var(--font-display); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.donut-stat-label { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.donut-legend { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; }
+.donut-legend-item { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); }
+.donut-legend-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--dot-color, var(--accent)); }
+.donut-legend-label { font-weight: 600; color: var(--text-1); }
+.donut-legend-value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-1); }
+.donut-legend-count { font-variant-numeric: tabular-nums; color: var(--text-3); min-width: 52px; text-align: right; }
 
 /* ---------- Lower row ---------- */
 .lower-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; align-items: stretch; }

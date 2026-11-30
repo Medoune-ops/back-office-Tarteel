@@ -1231,9 +1231,29 @@ function renderOverviewDonut(activePremium, totalUsers) {
   const premiumPctLabel = document.getElementById('donutPremiumPctLabel');
   if (premiumPctLabel) premiumPctLabel.textContent = `${premiumPct}%`;
   const freeCount = document.getElementById('donutFreeCount');
-  if (freeCount) freeCount.textContent = `Gratuit · ${free.toLocaleString('fr-FR')}`;
+  if (freeCount) freeCount.textContent = free.toLocaleString('fr-FR');
   const premiumCount = document.getElementById('donutPremiumCount');
-  if (premiumCount) premiumCount.textContent = `Premium · ${activePremium.toLocaleString('fr-FR')}`;
+  if (premiumCount) premiumCount.textContent = activePremium.toLocaleString('fr-FR');
+}
+
+function animateKpiValue(el, target, { formatter = (v) => String(Math.round(v)), duration = 900 } = {}) {
+  if (!el) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = Number(el.dataset.kpiValue || 0);
+  el.dataset.kpiValue = String(target);
+  if (reduce || !Number.isFinite(from) || !Number.isFinite(target)) {
+    el.textContent = formatter(target);
+    return;
+  }
+  const start = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = from + (target - from) * eased;
+    el.textContent = formatter(p === 1 ? target : val);
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 async function refreshOverviewPage() {
@@ -1246,23 +1266,19 @@ async function refreshOverviewPage() {
       adminApi.getTopStreaks(5),
     ]);
 
-    const kpiUsers = document.getElementById('kpiOverviewUsers');
-    if (kpiUsers) kpiUsers.textContent = fmt.format(analytics.totalUsers);
+    animateKpiValue(document.getElementById('kpiOverviewUsers'), analytics.totalUsers, { formatter: (v) => fmt.format(Math.round(v)) });
     const kpiUsersSub = document.getElementById('kpiOverviewUsersSub');
     if (kpiUsersSub) kpiUsersSub.textContent = `${fmt.format(analytics.dau)} actifs aujourd'hui`;
 
-    const kpiSignups = document.getElementById('kpiOverviewSignups');
-    if (kpiSignups) kpiSignups.textContent = fmt.format(analytics.signups7d);
+    animateKpiValue(document.getElementById('kpiOverviewSignups'), analytics.signups7d, { formatter: (v) => fmt.format(Math.round(v)) });
     const kpiSignupsSub = document.getElementById('kpiOverviewSignupsSub');
     if (kpiSignupsSub) kpiSignupsSub.textContent = `${fmt.format(analytics.signups30d)} sur 30 jours`;
 
-    const kpiLessons = document.getElementById('kpiOverviewLessons');
-    if (kpiLessons) kpiLessons.textContent = fmt.format(content.lessonCount);
+    animateKpiValue(document.getElementById('kpiOverviewLessons'), content.lessonCount, { formatter: (v) => fmt.format(Math.round(v)) });
     const kpiLessonsSub = document.getElementById('kpiOverviewLessonsSub');
     if (kpiLessonsSub) kpiLessonsSub.textContent = `${content.avgCompletionPct}% de complétion moyenne`;
 
-    const kpiConversion = document.getElementById('kpiOverviewConversion');
-    if (kpiConversion) kpiConversion.textContent = `${monetisation.premiumConversionPct}%`;
+    animateKpiValue(document.getElementById('kpiOverviewConversion'), monetisation.premiumConversionPct, { formatter: (v) => `${Math.round(v)}%` });
     const kpiConversionSub = document.getElementById('kpiOverviewConversionSub');
     if (kpiConversionSub) kpiConversionSub.textContent = `${fmt.format(monetisation.activePremiumUsers)} abonnés actifs`;
 
