@@ -1036,10 +1036,10 @@ const rangeToggle = document.getElementById('rangeToggle');
 function renderOverviewSignupsChart(series) {
   renderKpiSparkline('kpiOverviewSignupsChart', series.map((d) => d.count || 0));
   if (!overviewSignupsChart) return;
-  renderBarChart(overviewSignupsChart, (series || []).map((d) => ({
+  renderAreaChart(overviewSignupsChart, (series || []).map((d) => ({
     label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
     count: d.count,
-  })), 'inscription');
+  })), 'inscription', { color: 'var(--chart-1)', color2: 'var(--chart-2)' });
 }
 
 async function loadOverviewSignupsChart(rangeKey) {
@@ -2061,6 +2061,8 @@ const kpiRetention = document.getElementById('kpiRetention');
 const signupsChart = document.getElementById('signupsChart');
 const requestsDailyChart = document.getElementById('requestsDailyChart');
 const requestsMonthlyChart = document.getElementById('requestsMonthlyChart');
+const engagementRadarChart = document.getElementById('engagementRadarChart');
+const analyticsGaugeGrid = document.getElementById('analyticsGaugeGrid');
 const kpiRequestsToday = document.getElementById('kpiRequestsToday');
 const kpiRequestsMonth = document.getElementById('kpiRequestsMonth');
 
@@ -2068,7 +2070,7 @@ const kpiRequestsMonth = document.getElementById('kpiRequestsMonth');
  * Graphique en barres futuriste (SVG) : `series` = [{ label: string, count: number }]
  */
 let __chartId = 0;
-function renderBarChart(container, series, unitLabel) {
+function renderBarChart(container, series, unitLabel, opts = {}) {
   if (!container) return;
   if (!series || series.length === 0) {
     container.innerHTML = '<div class="chart-empty">Aucune donnée pour le moment.</div>';
@@ -2076,6 +2078,8 @@ function renderBarChart(container, series, unitLabel) {
   }
 
   const uid = `chart-${++__chartId}`;
+  const color = opts.color || 'var(--chart-1)';
+  const color2 = opts.color2 || 'var(--chart-2)';
   const W = 1000;
   const H = 360;
   const pad = { top: 18, right: 18, bottom: 42, left: 52 };
@@ -2129,11 +2133,11 @@ function renderBarChart(container, series, unitLabel) {
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique en barres">
       <defs>
         <linearGradient id="${uid}-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.98" />
-          <stop offset="100%" stop-color="var(--secondary)" stop-opacity="0.78" />
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.98" />
+          <stop offset="100%" stop-color="${color2}" stop-opacity="0.72" />
         </linearGradient>
         <filter id="${uid}-glow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="var(--accent)" flood-opacity="0.35" />
+          <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="${color}" flood-opacity="0.35" />
         </filter>
       </defs>
       ${grid}
@@ -2168,25 +2172,151 @@ function renderBarChart(container, series, unitLabel) {
   container.addEventListener('mouseleave', hide);
 }
 
+function renderAreaChart(container, series, unitLabel, opts = {}) {
+  if (!container) return;
+  if (!series || series.length === 0) {
+    container.innerHTML = '<div class="chart-empty">Aucune donnée pour le moment.</div>';
+    return;
+  }
+  const uid = `chart-${++__chartId}`;
+  const color = opts.color || 'var(--chart-1)';
+  const color2 = opts.color2 || color;
+  const W = 1000, H = 360;
+  const pad = { top: 20, right: 20, bottom: 42, left: 52 };
+  const innerW = W - pad.left - pad.right;
+  const innerH = H - pad.top - pad.bottom;
+  const vals = series.map((d) => Number(d.count) || 0);
+  const maxVal = Math.max(1, ...vals);
+  const tickCount = 4;
+  const niceMax = Math.max(1, Math.ceil(maxVal / tickCount) * tickCount);
+  const yFor = (v) => pad.top + innerH - (v / niceMax) * innerH;
+  const xFor = (i) => pad.left + (i / Math.max(1, series.length - 1)) * innerW;
+  const fmt = new Intl.NumberFormat('fr-FR');
+  const pts = vals.map((v, i) => [xFor(i), yFor(v)]);
+  const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
+  const area = `${line} L ${pts[pts.length - 1][0].toFixed(2)} ${(pad.top + innerH).toFixed(2)} L ${pts[0][0].toFixed(2)} ${(pad.top + innerH).toFixed(2)} Z`;
+  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => (niceMax / tickCount) * i);
+  const grid = ticks.map((t) => {
+    const y = yFor(t).toFixed(2);
+    return `<g><line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--panel-border-strong)" stroke-opacity=".45" stroke-dasharray="4 6"/><text x="${pad.left - 10}" y="${y}" text-anchor="end" dominant-baseline="middle" fill="var(--text-3)" font-size="11" font-family="var(--font-body)">${fmt.format(Math.round(t))}</text></g>`;
+  }).join('');
+  const labelEvery = series.length > 24 ? 5 : series.length > 12 ? 3 : 1;
+  const labels = series.map((d, i) => (i % labelEvery === 0 || i === series.length - 1) ? `<text x="${xFor(i).toFixed(2)}" y="${H - 14}" text-anchor="middle" fill="var(--text-3)" font-size="11" font-family="var(--font-body)">${String(d.label ?? '')}</text>` : '').join('');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const anim = reduceMotion ? '' : `<animate attributeName="stroke-dashoffset" from="2000" to="0" dur="0.9s" fill="freeze" />`;
+  container.innerHTML = `
+    <div class="chart-tooltip" id="${uid}-tooltip" aria-hidden="true"><div class="chart-tooltip-label"></div><div class="chart-tooltip-value"></div></div>
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique en aire">
+      <defs>
+        <linearGradient id="${uid}-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="${color}" stop-opacity="0" />
+        </linearGradient>
+        <filter id="${uid}-glow"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="${color}" flood-opacity="0.45"/></filter>
+      </defs>
+      ${grid}
+      <path d="${area}" fill="url(#${uid}-grad)" />
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#${uid}-glow)" stroke-dasharray="2000" stroke-dashoffset="${reduceMotion ? 0 : 2000}">${anim}</path>
+      ${pts.map((p, i) => `<g><circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="4.5" fill="var(--panel-solid)" stroke="${color}" stroke-width="2.5"/><rect class="chart-hit" x="${(xFor(i) - innerW / series.length / 2).toFixed(2)}" y="${pad.top}" width="${(innerW / series.length).toFixed(2)}" height="${innerH + pad.bottom}" fill="transparent" data-label="${String(series[i].label ?? '').replace(/"/g, '&quot;')}" data-value="${vals[i]}"/></g>`).join('')}
+      ${labels}
+    </svg>`;
+  const tooltip = container.querySelector(`#${uid}-tooltip`);
+  const labelEl = tooltip?.querySelector('.chart-tooltip-label');
+  const valueEl = tooltip?.querySelector('.chart-tooltip-value');
+  if (!tooltip || !labelEl || !valueEl) return;
+  const show = (hit, evt) => { labelEl.textContent = hit.getAttribute('data-label') || ''; const v = Number(hit.getAttribute('data-value') || 0); valueEl.innerHTML = `${fmt.format(v)}<span>${unitLabel}${v > 1 ? 's' : ''}</span>`; const r = container.getBoundingClientRect(); tooltip.style.left = `${evt.clientX - r.left}px`; tooltip.style.top = `${evt.clientY - r.top}px`; tooltip.classList.add('visible'); };
+  const hide = () => tooltip.classList.remove('visible');
+  container.querySelectorAll('.chart-hit').forEach((hit) => { hit.addEventListener('mousemove', (e) => show(hit, e)); hit.addEventListener('mouseenter', (e) => show(hit, e)); hit.addEventListener('mouseleave', hide); });
+  container.addEventListener('mouseleave', hide);
+}
+
+function renderEngagementRadar(summary) {
+  if (!engagementRadarChart) return;
+  if (!summary) { engagementRadarChart.innerHTML = '<div class="chart-empty">Aucune donnée.</div>'; return; }
+  const dauRate = summary.totalUsers ? (summary.dau / summary.totalUsers) * 100 : 0;
+  const wauRate = summary.totalUsers ? (summary.wau / summary.totalUsers) * 100 : 0;
+  const growth = summary.signups30d ? Math.min(100, (summary.signups7d / (summary.signups30d / 4.2857 || 1)) * 50) : 0;
+  const streakScore = Math.min(100, (Number(summary.avgStreak) || 0) * 10);
+  const metrics = [
+    { label: 'Rétention 30j', value: Math.min(100, Number(summary.retention30dPct) || 0), color: 'var(--chart-1)' },
+    { label: 'DAU', value: Math.min(100, dauRate), color: 'var(--chart-2)' },
+    { label: 'WAU', value: Math.min(100, wauRate), color: 'var(--chart-3)' },
+    { label: 'Série moy.', value: streakScore, color: 'var(--chart-4)' },
+    { label: 'Croissance 7j', value: Math.min(100, growth), color: 'var(--chart-5)' },
+  ];
+  const size = 360, cx = size / 2, cy = size / 2 + 8, r = 110, levels = 4;
+  const angleFor = (i) => -Math.PI / 2 + (i * (Math.PI * 2 / metrics.length));
+  const point = (i, pct) => { const a = angleFor(i); const rr = r * (pct / 100); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; };
+  const rings = Array.from({ length: levels }, (_, li) => {
+    const pct = ((li + 1) / levels) * 100;
+    const pts = metrics.map((_, i) => point(i, pct).map(n => n.toFixed(2)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="var(--panel-border-strong)" stroke-opacity="0.5" />`;
+  }).join('');
+  const axes = metrics.map((m, i) => {
+    const [x2, y2] = point(i, 100);
+    const [lx, ly] = point(i, 118);
+    const anchor = Math.abs(lx - cx) < 10 ? 'middle' : lx > cx ? 'start' : 'end';
+    return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="var(--panel-border-strong)" stroke-opacity="0.45"/>
+      <text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" text-anchor="${anchor}" dominant-baseline="middle" fill="var(--text-3)" font-size="11" font-family="var(--font-body)">${m.label}</text>`;
+  }).join('');
+  const valuePts = metrics.map((m, i) => point(i, m.value).map(n => n.toFixed(2)).join(',')).join(' ');
+  const dots = metrics.map((m, i) => { const [x, y] = point(i, m.value); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4.5" fill="${m.color}" stroke="var(--panel-solid)" stroke-width="2"><title>${m.label}: ${m.value.toFixed(1)}%</title></circle>`; }).join('');
+  engagementRadarChart.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="Radar d'engagement">
+    <defs><linearGradient id="radar-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.35"/><stop offset="100%" stop-color="var(--chart-2)" stop-opacity="0.2"/></linearGradient></defs>
+    ${rings}${axes}
+    <polygon points="${valuePts}" fill="url(#radar-fill)" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" />
+    ${dots}
+  </svg>`;
+}
+
+function renderAnalyticsGauges(summary) {
+  if (!analyticsGaugeGrid) return;
+  if (!summary) { analyticsGaugeGrid.innerHTML = '<div class="chart-empty">Aucune donnée.</div>'; return; }
+  const dauRate = summary.totalUsers ? (summary.dau / summary.totalUsers) * 100 : 0;
+  const wauRate = summary.totalUsers ? (summary.wau / summary.totalUsers) * 100 : 0;
+  const gauges = [
+    { label: 'Rétention 30j', value: Math.min(100, Number(summary.retention30dPct) || 0), color: 'var(--chart-1)' },
+    { label: 'Taux DAU', value: Math.min(100, dauRate), color: 'var(--chart-2)' },
+    { label: 'Taux WAU', value: Math.min(100, wauRate), color: 'var(--chart-3)' },
+    { label: 'Moy. série / 30j', value: Math.min(100, ((Number(summary.avgStreak) || 0) / 30) * 100), color: 'var(--chart-4)' },
+  ];
+  analyticsGaugeGrid.innerHTML = gauges.map((g, idx) => {
+    const r = 52, c = 2 * Math.PI * r, arc = c * 0.75;
+    const offset = arc - (arc * g.value / 100);
+    const uid = `gauge-${idx}`;
+    return `<div class="gauge-card" style="--chart-color:${g.color}">
+      <svg class="gauge-svg" viewBox="0 0 140 120" role="img" aria-label="${g.label}: ${g.value.toFixed(1)}%">
+        <defs><linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="${g.color}" stop-opacity="0.65"/><stop offset="100%" stop-color="${g.color}" stop-opacity="1"/></linearGradient></defs>
+        <g transform="translate(70,70) rotate(135)">
+          <circle r="${r}" fill="none" stroke="var(--panel-border-strong)" stroke-width="10" stroke-dasharray="${arc} ${c}" stroke-linecap="round" />
+          <circle r="${r}" fill="none" stroke="url(#${uid})" stroke-width="10" stroke-dasharray="${arc} ${c}" stroke-dashoffset="${offset}" stroke-linecap="round" style="transition: stroke-dashoffset .8s ease" />
+        </g>
+        <text x="70" y="74" text-anchor="middle" font-family="var(--font-display)" font-size="20" font-weight="700" fill="var(--text-1)">${g.value.toFixed(0)}%</text>
+      </svg>
+      <div class="gauge-label">${g.label}</div>
+    </div>`;
+  }).join('');
+}
+
 function renderSignupsChart(series) {
-  renderBarChart(signupsChart, series.map((d) => ({
+  renderAreaChart(signupsChart, series.map((d) => ({
     label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
     count: d.count,
-  })), 'inscription');
+  })), 'inscription', { color: 'var(--chart-1)', color2: 'var(--chart-2)' });
 }
 
 function renderRequestsDailyChart(series) {
   renderBarChart(requestsDailyChart, series.map((d) => ({
     label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
     count: d.count,
-  })), 'requête');
+  })), 'requête', { color: 'var(--chart-2)', color2: 'var(--chart-5)' });
 }
 
 function renderRequestsMonthlyChart(series) {
-  renderBarChart(requestsMonthlyChart, series.map((d) => ({
+  renderAreaChart(requestsMonthlyChart, series.map((d) => ({
     label: new Date(`${d.month}-01`).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
     count: d.count,
-  })), 'requête');
+  })), 'requête', { color: 'var(--chart-3)', color2: 'var(--chart-1)' });
 }
 
 async function refreshAnalyticsPage() {
@@ -2211,6 +2341,8 @@ async function refreshAnalyticsPage() {
     renderSignupsChart(signupsSeries);
     renderRequestsDailyChart(requestsDaily);
     renderRequestsMonthlyChart(requestsMonthly);
+    renderEngagementRadar(summary);
+    renderAnalyticsGauges(summary);
   } catch (e) {
     if (signupsChart) signupsChart.innerHTML = `<div class="content-meta">Erreur de chargement : ${e.message || e}</div>`;
   }
