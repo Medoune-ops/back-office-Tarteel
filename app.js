@@ -13,14 +13,47 @@ if (!isLoginPage && !adminApi.hasSession()) {
 }
 
 // ---------- Thème clair/sombre ----------
+const THEME_STORAGE_KEY = 'tarteel-theme';
 const root = document.documentElement;
+
+function getPreferredTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch (_) {}
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function applyTheme(theme, { persist = true, animate = false } = {}) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate && !reduceMotion) {
+    root.classList.add('theme-transition');
+    window.setTimeout(() => root.classList.remove('theme-transition'), 220);
+  }
+  root.setAttribute('data-theme', next);
+  root.style.colorScheme = next;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0F0E17' : '#EDEDF2');
+  if (persist) {
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
+  }
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    const isDark = next === 'dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Activer le mode clair' : 'Activer le mode sombre');
+    toggle.title = isDark ? 'Activer le mode clair' : 'Activer le mode sombre';
+  }
+}
+
+applyTheme(getPreferredTheme(), { persist: false });
+
 const themeToggle = document.getElementById('themeToggle');
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
-    const current = root.getAttribute('data-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = current ? current === 'dark' : prefersDark;
-    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark', { animate: true });
   });
 }
 
