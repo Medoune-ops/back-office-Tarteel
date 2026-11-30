@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0F172A">
 <meta name="color-scheme" content="dark light">
+<meta name="description" content="Tarteel Back Office — pilotage de la monétisation, des abonnements et des tarifs.">
 <title>Monétisation — Tarteel Back Office</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,12 +26,14 @@
 </head>
 <body>
 
-<div class="mesh"></div>
-<div class="geo-texture"></div>
+<a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+<div class="mesh" aria-hidden="true"></div>
+<div class="geo-texture" aria-hidden="true"></div>
 
 <div class="app">
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Navigation principale">
     <div class="brand">
       <div class="brand-mark"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
       <div>
@@ -42,8 +45,8 @@
       </button>
     </div>
 
-    <nav>
-      <div class="nav-label">Général</div>
+    <nav aria-label="Sections du back office">
+      <div class="nav-label" aria-hidden="true">Général</div>
       <a title="Vue d'ensemble" class="nav-item" href="index.html">
         <svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12.2039C2 9.91549 2 8.77128 2.5192 7.82274C3.0384 6.87421 3.98695 6.28551 5.88403 5.10813L7.88403 3.86687C9.88939 2.62229 10.8921 2 12 2C13.1079 2 14.1106 2.62229 16.116 3.86687L18.116 5.10812C20.0131 6.28551 20.9616 6.87421 21.4808 7.82274C22 8.77128 22 9.91549 22 12.2039V13.725C22 17.6258 22 19.5763 20.8284 20.7881C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.7881C2 19.5763 2 17.6258 2 13.725V12.2039Z" opacity=".5"/><path fill="currentColor" d="M9 17.25C8.58579 17.25 8.25 17.5858 8.25 18C8.25 18.4142 8.58579 18.75 9 18.75H15C15.4142 18.75 15.75 18.4142 15.75 18C15.75 17.5858 15.4142 17.25 15 17.25H9Z"/></svg>
         Vue d'ensemble
@@ -86,43 +89,43 @@
 
   <!-- MAIN -->
   <div class="main">
-    <div class="topbar">
-      <div class="search">
+    <header class="topbar">
+      <div class="search" role="search">
         <svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M11.5 2C16.7467 2 21 6.25329 21 11.5C21 13.8541 20.1417 16.0064 18.7236 17.666C18.7315 17.6732 18.7404 17.6799 18.748 17.6875L22.5303 21.4697C22.8228 21.7626 22.8228 22.2384 22.5303 22.5312C22.2375 22.8236 21.7625 22.8237 21.4697 22.5312L17.6875 18.748C17.6797 18.7403 17.6724 18.7317 17.665 18.7236C16.0055 20.1414 13.8538 21 11.5 21C6.25329 21 2 16.7467 2 11.5C2 6.25329 6.25329 2 11.5 2Z"/></svg>
-        <input id="globalSearch" type="text" placeholder="Rechercher un utilisateur, une leçon…" />
-        <kbd>⌘K</kbd>
+        <input id="globalSearch" type="search" placeholder="Rechercher un utilisateur, une leçon…" aria-label="Recherche globale" autocomplete="off" />
+        <kbd aria-hidden="true">⌘K</kbd>
       </div>
       <div class="topbar-right">
-        <span class="env-badge"><span class="dot"></span> Production</span>
-        <button class="icon-btn" id="themeToggle" title="Changer de thème" aria-label="Changer de thème">
+        <span class="env-badge" aria-label="Environnement : production"><span class="dot" aria-hidden="true"></span> Production</span>
+        <button type="button" class="icon-btn" id="themeToggle" title="Changer de thème" aria-label="Changer de thème">
           <svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M18 12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12Z"/><path fill="currentColor" fill-rule="evenodd" d="M12 1.25C12.4142 1.25 12.75 1.58579 12.75 2V3C12.75 3.41421 12.4142 3.75 12 3.75C11.5858 3.75 11.25 3.41421 11.25 3V2C11.25 1.58579 11.5858 1.25 12 1.25ZM1.25 12C1.25 11.5858 1.58579 11.25 2 11.25H3C3.41421 11.25 3.75 11.5858 3.75 12C3.75 12.4142 3.41421 12.75 3 12.75H2C1.58579 12.75 1.25 12.4142 1.25 12ZM20.25 12C20.25 11.5858 20.5858 11.25 21 11.25H22C22.4142 11.25 22.75 11.5858 22.75 12C22.75 12.4142 22.4142 12.75 22 12.75H21C20.5858 12.75 20.25 12.4142 20.25 12ZM12 20.25C12.4142 20.25 12.75 20.5858 12.75 21V22C12.75 22.4142 12.4142 22.75 12 22.75C11.5858 22.75 11.25 22.4142 11.25 22V21C11.25 20.5858 11.5858 20.25 12 20.25Z" clip-rule="evenodd"/><g fill="currentColor" opacity=".5"><path fill="currentColor" d="M4.39936 4.39838C4.69225 4.10549 5.16712 4.10549 5.46002 4.39838L5.85285 4.79122C6.14575 5.08411 6.14575 5.55898 5.85285 5.85188C5.55996 6.14477 5.08509 6.14477 4.79219 5.85188L4.39936 5.45904C4.10646 5.16615 4.10646 4.69127 4.39936 4.39838Z"/><path fill="currentColor" d="M19.6019 4.39864C19.8948 4.69153 19.8948 5.16641 19.6019 5.4593L19.209 5.85214C18.9161 6.14503 18.4413 6.14503 18.1484 5.85214C17.8555 5.55924 17.8555 5.08437 18.1484 4.79148L18.5412 4.39864C18.8341 4.10575 19.309 4.10575 19.6019 4.39864Z"/><path fill="currentColor" d="M18.1484 18.1474C18.4413 17.8545 18.9161 17.8545 19.209 18.1474L19.6019 18.5402C19.8948 18.8331 19.8948 19.308 19.6019 19.6009C19.309 19.8938 18.8341 19.8938 18.5412 19.6009L18.1484 19.2081C17.8555 18.9152 17.8555 18.4403 18.1484 18.1474Z"/><path fill="currentColor" d="M5.85285 18.1477C6.14575 18.4406 6.14575 18.9154 5.85286 19.2083L5.46002 19.6012C5.16712 19.8941 4.69225 19.8941 4.39936 19.6012C4.10646 19.3083 4.10646 18.8334 4.39936 18.5405L4.79219 18.1477C5.08509 17.8548 5.55996 17.8548 5.85285 18.1477Z"/></g></svg>
         </button>
         <div class="notif-wrap">
-          <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications" aria-haspopup="true">
+          <button type="button" class="icon-btn" id="notifBtn" title="Notifications" aria-label="Ouvrir les notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel">
             <svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M18.7491 9V9.7041C18.7491 10.5491 18.9903 11.3752 19.4422 12.0782L20.5496 13.8012C21.5612 15.3749 20.789 17.5139 19.0296 18.0116C14.4273 19.3134 9.57274 19.3134 4.97036 18.0116C3.21105 17.5139 2.43882 15.3749 3.45036 13.8012L4.5578 12.0782C5.00972 11.3752 5.25087 10.5491 5.25087 9.7041V9C5.25087 5.13401 8.27256 2 12 2C15.7274 2 18.7491 5.13401 18.7491 9Z" opacity=".5"/><path fill="currentColor" d="M7.24316 18.5452C7.8941 20.5504 9.77767 22 11.9998 22C14.222 22 16.1055 20.5504 16.7565 18.5452C13.611 19.1355 10.3886 19.1355 7.24316 18.5452Z"/></svg>
-            <span class="ping" id="notifPing" style="display:none"></span>
+            <span class="ping" id="notifPing" style="display:none" aria-hidden="true"></span>
           </button>
-          <div class="notif-panel" id="notifPanel">
+          <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Panneau des notifications" aria-hidden="true">
             <div class="notif-panel-head">
               <span class="notif-panel-title">Notifications</span>
-              <button class="notif-panel-clear" id="notifClearBtn">Tout marquer comme lu</button>
+              <button type="button" class="notif-panel-clear" id="notifClearBtn">Tout marquer comme lu</button>
             </div>
-            <div class="notif-panel-list" id="notifList">
+            <div class="notif-panel-list" id="notifList" aria-live="polite">
               <div class="notif-panel-empty">Aucune notification pour le moment.</div>
             </div>
           </div>
         </div>
         <div class="avatar-wrap">
-          <button class="avatar" id="profileBtn">
-            <div class="avatar-img">FN</div>
+          <button type="button" class="avatar" id="profileBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="profilePanel" aria-label="Ouvrir le menu du profil">
+            <div class="avatar-img" aria-hidden="true">FN</div>
             <div class="avatar-text">
               <div class="avatar-name">Fatou Ndiaye</div>
               <div class="avatar-role">Admin produit</div>
             </div>
           </button>
-          <div class="profile-panel" id="profilePanel">
+          <div class="profile-panel" id="profilePanel" role="dialog" aria-label="Menu du profil" aria-hidden="true">
             <div class="profile-panel-head">
-              <div class="profile-panel-avatar">FN</div>
+              <div class="profile-panel-avatar" aria-hidden="true">FN</div>
               <div>
                 <div class="profile-panel-name">Fatou Ndiaye</div>
                 <div class="profile-panel-email">fatou@tarteel.app</div>
@@ -146,11 +149,11 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 Changer mon mot de passe
               </a>
-              <button class="profile-panel-link" id="profileThemeLink">
+              <button type="button" class="profile-panel-link" id="profileThemeLink">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
                 Changer de thème
               </button>
-              <button class="profile-panel-link danger" id="profileLogoutBtn">
+              <button type="button" class="profile-panel-link danger" id="profileLogoutBtn">
                 <svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M15.9998 2L14.9998 2C12.1714 2 10.7576 2.00023 9.87891 2.87891C9.00023 3.75759 9.00023 5.1718 9.00023 8.00023L9.00023 16.0002C9.00023 18.8287 9.00023 20.2429 9.87891 21.1215C10.7574 22 12.1706 22 14.9976 22L14.9998 22L15.9998 22C18.8282 22 20.2424 22 21.1211 21.1213C21.9998 20.2426 21.9998 18.8284 21.9998 16L21.9998 8L21.9998 7.99998C21.9998 5.17157 21.9998 3.75736 21.1211 2.87868C20.2424 2 18.8282 2 15.9998 2Z" opacity=".5"/><path fill="currentColor" fill-rule="evenodd" d="M15.75 12C15.75 11.5858 15.4142 11.25 15 11.25L4.02744 11.25L5.98809 9.56943C6.30259 9.29986 6.33901 8.82639 6.06944 8.51189C5.79988 8.1974 5.3264 8.16098 5.01191 8.43054L1.51191 11.4305C1.34567 11.573 1.25 11.781 1.25 12C1.25 12.2189 1.34567 12.4269 1.51191 12.5694L5.01191 15.5694C5.3264 15.839 5.79988 15.8026 6.06944 15.4881C6.33901 15.1736 6.30259 14.7001 5.98809 14.4305L4.02744 12.75L15 12.75C15.4142 12.75 15.75 12.4142 15.75 12Z" clip-rule="evenodd"/></svg>
                 Se déconnecter
               </button>
@@ -158,16 +161,17 @@
           </div>
         </div>
       </div>
-    </div>
+    </header>
 
-    <div class="content">
+    <main class="content" id="main-content" tabindex="-1">
 
     <!-- ============ PAGE: MONÉTISATION ============ -->
-    <section class="page" id="page-monetization">
-<div class="page-head">
+    <section class="page" id="page-monetization" aria-labelledby="page-monetization-title">
+      <div class="page-head">
         <div>
-          <div class="page-title">Monétisation</div>
-          <div class="page-sub">Revenus, abonnements et configuration des offres Premium</div>
+          <p class="page-eyebrow" aria-hidden="true">Pilotage des revenus</p>
+          <h1 class="page-title" id="page-monetization-title">Monétisation</h1>
+          <p class="page-sub">Revenus, abonnements et configuration des offres Premium.</p>
         </div>
       </div>
 
@@ -179,7 +183,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 7v5l3.5 2"/></svg>
             </span>
           </div>
-          <div class="kpi-value" style="font-size:26px;" id="kpiMrr">—</div>
+          <div class="kpi-value" style="font-size:26px;" id="kpiMrr" aria-live="polite">—</div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label" id="kpiMrrSub">Abonnés individuels + foyers actifs × prix réels</span>
           </div>
@@ -191,7 +195,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg>
             </span>
           </div>
-          <div class="kpi-value" style="font-size:26px;" id="kpiArpu">—</div>
+          <div class="kpi-value" style="font-size:26px;" id="kpiArpu" aria-live="polite">—</div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label">MRR / abonnés Premium actifs</span>
           </div>
@@ -203,7 +207,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9l6 6 4-4 6 8"/></svg>
             </span>
           </div>
-          <div class="kpi-value" style="font-size:26px;" id="kpiExpiringSoon">—</div>
+          <div class="kpi-value" style="font-size:26px;" id="kpiExpiringSoon" aria-live="polite">—</div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label">Comptes Premium proches de l'échéance</span>
           </div>
@@ -215,7 +219,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7Z"/></svg>
             </span>
           </div>
-          <div class="kpi-value" style="font-size:26px;" id="kpiActivePremium">—</div>
+          <div class="kpi-value" style="font-size:26px;" id="kpiActivePremium" aria-live="polite">—</div>
           <div class="kpi-bottom">
             <span class="kpi-trend-label" id="kpiConversionSub">— % des comptes</span>
           </div>
@@ -245,7 +249,7 @@
               <div class="price-meta-row"><span class="k">Plan annuel</span><span class="v js-annual-value" id="annualValueMon">15,24 €</span></div>
               <div class="price-meta-row"><span class="k">Abonnés Premium actifs</span><span class="v" id="statActivePremium">—</span></div>
             </div>
-            <button class="btn-edit js-edit-price" id="editPriceBtnMon">
+            <button type="button" class="btn-edit js-edit-price" id="editPriceBtnMon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               Modifier le tarif
             </button>
@@ -279,11 +283,11 @@
               <div class="price-meta-row"><span class="k">Foyers actifs</span><span class="v" id="statActiveHouseholds">—</span></div>
             </div>
             <div class="btn-edit-pair">
-              <button class="btn-edit js-edit-item" data-item="familyMonthly" data-label="Abonnement Familial — prix mensuel" data-value="3.99" data-unit="€" title="Modifier le prix mensuel">
+              <button type="button" class="btn-edit js-edit-item" data-item="familyMonthly" data-label="Abonnement Familial — prix mensuel" data-value="3.99" data-unit="€" title="Modifier le prix mensuel">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 Modifier le prix mensuel
               </button>
-              <button class="btn-edit-outline js-edit-item" data-item="familyAnnual" data-label="Abonnement Familial — prix annuel" data-value="39.99" data-unit="€" title="Modifier le prix annuel">
+              <button type="button" class="btn-edit-outline js-edit-item" data-item="familyAnnual" data-label="Abonnement Familial — prix annuel" data-value="39.99" data-unit="€" title="Modifier le prix annuel">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 Modifier le prix annuel
               </button>
@@ -308,7 +312,7 @@
                 <div class="gem-pack-sub">Pack découverte</div>
               </div>
               <div class="gem-pack-price js-item-value" id="price-pack500">0,99 €</div>
-              <button class="edit-price-btn js-edit-item" data-item="pack500" data-label="Pack 500 gemmes" data-value="0.99" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Pack 500 gemmes">
+              <button type="button" class="edit-price-btn js-edit-item" data-item="pack500" data-label="Pack 500 gemmes" data-value="0.99" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Pack 500 gemmes">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
             </div>
@@ -320,7 +324,7 @@
               </div>
               <div class="gem-pack-price js-item-value" id="price-pack3000">4,00 €</div>
               <span class="badge premium" style="margin-left:2px;">Populaire</span>
-              <button class="edit-price-btn js-edit-item" data-item="pack3000" data-label="Pack 3 000 gemmes" data-value="4.00" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Pack 3 000 gemmes">
+              <button type="button" class="edit-price-btn js-edit-item" data-item="pack3000" data-label="Pack 3 000 gemmes" data-value="4.00" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Pack 3 000 gemmes">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
             </div>
@@ -332,7 +336,7 @@
               </div>
               <div class="gem-pack-price js-item-value" id="price-pack7000">7,00 €</div>
               <span class="badge free" style="margin-left:2px; color:var(--green);">+15% bonus</span>
-              <button class="edit-price-btn js-edit-item" data-item="pack7000" data-label="Pack 7 000 gemmes" data-value="7.00" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Pack 7 000 gemmes">
+              <button type="button" class="edit-price-btn js-edit-item" data-item="pack7000" data-label="Pack 7 000 gemmes" data-value="7.00" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Pack 7 000 gemmes">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
             </div>
@@ -342,7 +346,7 @@
               <span class="k">Recharge de cœurs (en gemmes)</span>
               <span class="v-wrap">
                 <span class="v js-item-value" id="price-heartsGems"><svg class="icon-inline icon-gem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M6.02473 4.2682C6.48453 3.6704 6.71453 3.3715 7.09173 3.1857C7.46883 3 7.84603 3 8.60023 3H15.4002C16.1544 3 16.5316 3 16.9087 3.1857C17.2859 3.3715 17.5159 3.6704 17.9757 4.2682L21.0247 8.2318C21.4842 8.8292 21.7145 9.1286 21.7073 9.4943C21.7002 9.86 21.4588 10.1497 20.9759 10.7292L13.4086 19.8099C12.7447 20.6066 12.4127 21.005 12.0002 21.005C11.5877 21.005 11.2557 20.6066 10.5918 19.8099L3.02453 10.7292C2.54163 10.1497 2.30023 9.86 2.29313 9.4943C2.28593 9.1286 2.51583 8.8298 2.97523 8.2324L6.02473 4.2682Z" opacity=".5"/><path fill="currentColor" d="M15.5627 3L16.6242 8.72266H21.3918C21.6056 9.02643 21.7121 9.24451 21.7072 9.49414C21.7025 9.73511 21.5961 9.94302 21.3859 10.2227H16.5343L13.0695 20.2109C12.6175 20.7395 12.3361 21.0049 12.0002 21.0049C11.6639 21.0048 11.3827 20.7386 10.9298 20.209L7.46598 10.2227H2.61539C2.40507 9.9429 2.29781 9.73518 2.29313 9.49414C2.28826 9.24445 2.39475 9.02638 2.60856 8.72266H7.37614L8.43668 3H9.94938C9.94933 3.04508 9.94617 3.0908 9.93766 3.13672L8.90153 8.72266H15.0978L14.0627 3.13672C14.0541 3.0908 14.051 3.04508 14.0509 3H15.5627ZM12.0002 18.7139L14.9445 10.2227H9.05485L12.0002 18.7139Z"/></g></svg> 350</span>
-                <button class="edit-price-btn js-edit-item" data-item="heartsGems" data-label="Recharge de cœurs (en gemmes)" data-value="350" data-unit="gem" title="Modifier le coût" aria-label="Modifier le coût : Recharge de cœurs (en gemmes)">
+                <button type="button" class="edit-price-btn js-edit-item" data-item="heartsGems" data-label="Recharge de cœurs (en gemmes)" data-value="350" data-unit="gem" title="Modifier le coût" aria-label="Modifier le coût : Recharge de cœurs (en gemmes)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
               </span>
@@ -351,7 +355,7 @@
               <span class="k">Recharge de cœurs (achat direct)</span>
               <span class="v-wrap">
                 <span class="v js-item-value" id="price-heartsCash">1,99 €</span>
-                <button class="edit-price-btn js-edit-item" data-item="heartsCash" data-label="Recharge de cœurs (achat direct)" data-value="1.99" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Recharge de cœurs (achat direct)">
+                <button type="button" class="edit-price-btn js-edit-item" data-item="heartsCash" data-label="Recharge de cœurs (achat direct)" data-value="1.99" data-unit="€" title="Modifier le prix" aria-label="Modifier le prix : Recharge de cœurs (achat direct)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
               </span>
@@ -360,7 +364,7 @@
               <span class="k">Gel de série (streak freeze)</span>
               <span class="v-wrap">
                 <span class="v js-item-value" id="price-streakFreeze"><svg class="icon-inline icon-gem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M6.02473 4.2682C6.48453 3.6704 6.71453 3.3715 7.09173 3.1857C7.46883 3 7.84603 3 8.60023 3H15.4002C16.1544 3 16.5316 3 16.9087 3.1857C17.2859 3.3715 17.5159 3.6704 17.9757 4.2682L21.0247 8.2318C21.4842 8.8292 21.7145 9.1286 21.7073 9.4943C21.7002 9.86 21.4588 10.1497 20.9759 10.7292L13.4086 19.8099C12.7447 20.6066 12.4127 21.005 12.0002 21.005C11.5877 21.005 11.2557 20.6066 10.5918 19.8099L3.02453 10.7292C2.54163 10.1497 2.30023 9.86 2.29313 9.4943C2.28593 9.1286 2.51583 8.8298 2.97523 8.2324L6.02473 4.2682Z" opacity=".5"/><path fill="currentColor" d="M15.5627 3L16.6242 8.72266H21.3918C21.6056 9.02643 21.7121 9.24451 21.7072 9.49414C21.7025 9.73511 21.5961 9.94302 21.3859 10.2227H16.5343L13.0695 20.2109C12.6175 20.7395 12.3361 21.0049 12.0002 21.0049C11.6639 21.0048 11.3827 20.7386 10.9298 20.209L7.46598 10.2227H2.61539C2.40507 9.9429 2.29781 9.73518 2.29313 9.49414C2.28826 9.24445 2.39475 9.02638 2.60856 8.72266H7.37614L8.43668 3H9.94938C9.94933 3.04508 9.94617 3.0908 9.93766 3.13672L8.90153 8.72266H15.0978L14.0627 3.13672C14.0541 3.0908 14.051 3.04508 14.0509 3H15.5627ZM12.0002 18.7139L14.9445 10.2227H9.05485L12.0002 18.7139Z"/></g></svg> 200</span>
-                <button class="edit-price-btn js-edit-item" data-item="streakFreeze" data-label="Gel de série (streak freeze)" data-value="200" data-unit="gem" title="Modifier le coût" aria-label="Modifier le coût : Gel de série (streak freeze)">
+                <button type="button" class="edit-price-btn js-edit-item" data-item="streakFreeze" data-label="Gel de série (streak freeze)" data-value="200" data-unit="gem" title="Modifier le coût" aria-label="Modifier le coût : Gel de série (streak freeze)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
               </span>
@@ -369,7 +373,7 @@
               <span class="k">Double XP (15 min)</span>
               <span class="v-wrap">
                 <span class="v js-item-value" id="price-doubleXp"><svg class="icon-inline icon-gem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M6.02473 4.2682C6.48453 3.6704 6.71453 3.3715 7.09173 3.1857C7.46883 3 7.84603 3 8.60023 3H15.4002C16.1544 3 16.5316 3 16.9087 3.1857C17.2859 3.3715 17.5159 3.6704 17.9757 4.2682L21.0247 8.2318C21.4842 8.8292 21.7145 9.1286 21.7073 9.4943C21.7002 9.86 21.4588 10.1497 20.9759 10.7292L13.4086 19.8099C12.7447 20.6066 12.4127 21.005 12.0002 21.005C11.5877 21.005 11.2557 20.6066 10.5918 19.8099L3.02453 10.7292C2.54163 10.1497 2.30023 9.86 2.29313 9.4943C2.28593 9.1286 2.51583 8.8298 2.97523 8.2324L6.02473 4.2682Z" opacity=".5"/><path fill="currentColor" d="M15.5627 3L16.6242 8.72266H21.3918C21.6056 9.02643 21.7121 9.24451 21.7072 9.49414C21.7025 9.73511 21.5961 9.94302 21.3859 10.2227H16.5343L13.0695 20.2109C12.6175 20.7395 12.3361 21.0049 12.0002 21.0049C11.6639 21.0048 11.3827 20.7386 10.9298 20.209L7.46598 10.2227H2.61539C2.40507 9.9429 2.29781 9.73518 2.29313 9.49414C2.28826 9.24445 2.39475 9.02638 2.60856 8.72266H7.37614L8.43668 3H9.94938C9.94933 3.04508 9.94617 3.0908 9.93766 3.13672L8.90153 8.72266H15.0978L14.0627 3.13672C14.0541 3.0908 14.051 3.04508 14.0509 3H15.5627ZM12.0002 18.7139L14.9445 10.2227H9.05485L12.0002 18.7139Z"/></g></svg> 100</span>
-                <button class="edit-price-btn js-edit-item" data-item="doubleXp" data-label="Double XP (15 min)" data-value="100" data-unit="gem" title="Modifier le coût" aria-label="Modifier le coût : Double XP (15 min)">
+                <button type="button" class="edit-price-btn js-edit-item" data-item="doubleXp" data-label="Double XP (15 min)" data-value="100" data-unit="gem" title="Modifier le coût" aria-label="Modifier le coût : Double XP (15 min)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
               </span>
@@ -399,7 +403,7 @@
                 <div class="toggle-row-title">Gels de série illimités</div>
                 <div class="toggle-row-sub">Protection automatique du streak sans coût en gemmes</div>
               </div>
-              <button class="switch" data-feature="streak-freeze" aria-pressed="false" aria-label="Gels de série illimités"><span class="switch-knob"></span></button>
+              <button type="button" class="switch" data-feature="streak-freeze" aria-pressed="false" aria-label="Gels de série illimités"><span class="switch-knob"></span></button>
             </div>
           </div>
         </div>
@@ -419,7 +423,7 @@
                 <div class="toggle-row-title">Paiements visibles dans l'app</div>
                 <div class="toggle-row-sub" id="paymentsToggleSub">Chargement…</div>
               </div>
-              <button class="switch" id="paymentsEnabledSwitch" data-feature="payments-enabled" aria-pressed="false" aria-label="Paiements visibles dans l'app" disabled><span class="switch-knob"></span></button>
+              <button type="button" class="switch" id="paymentsEnabledSwitch" data-feature="payments-enabled" aria-pressed="false" aria-label="Paiements visibles dans l'app" disabled><span class="switch-knob"></span></button>
             </div>
           </div>
         </div>
@@ -439,7 +443,7 @@
                 <div class="toggle-row-title">Vérification d'email à l'inscription</div>
                 <div class="toggle-row-sub" id="emailVerificationToggleSub">Chargement…</div>
               </div>
-              <button class="switch" id="emailVerificationEnabledSwitch" data-feature="email-verification-enabled" aria-pressed="false" aria-label="Vérification d'email à l'inscription" disabled><span class="switch-knob"></span></button>
+              <button type="button" class="switch" id="emailVerificationEnabledSwitch" data-feature="email-verification-enabled" aria-pressed="false" aria-label="Vérification d'email à l'inscription" disabled><span class="switch-knob"></span></button>
             </div>
           </div>
         </div>
@@ -458,14 +462,14 @@
                 <div class="toggle-row-title">Fonctions entre amis actives</div>
                 <div class="toggle-row-sub" id="friendsEnabledSub">Chargement…</div>
               </div>
-              <button class="switch" id="friendsEnabledSwitch" aria-pressed="false" aria-label="Fonctions entre amis actives" disabled><span class="switch-knob"></span></button>
+              <button type="button" class="switch" id="friendsEnabledSwitch" aria-pressed="false" aria-label="Fonctions entre amis actives" disabled><span class="switch-knob"></span></button>
             </div>
             <div class="toggle-row">
               <div>
                 <div class="toggle-row-title">Gemmes des défis</div>
                 <div class="toggle-row-sub" id="challengeRewardsSub">Chargement…</div>
               </div>
-              <button class="switch" id="challengeRewardsSwitch" aria-pressed="false" aria-label="Gemmes des défis" disabled><span class="switch-knob"></span></button>
+              <button type="button" class="switch" id="challengeRewardsSwitch" aria-pressed="false" aria-label="Gemmes des défis" disabled><span class="switch-knob"></span></button>
             </div>
           </div>
           <form id="friendsLimitsForm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; padding:16px 0 4px;">
@@ -483,40 +487,36 @@
       </div>
     </section>
 
-    </div>
+    </main>
   </div>
 </div>
 
 <!-- Pricing edit modal -->
-<div class="modal-overlay" id="priceModalOverlay">
+<div class="modal-overlay" id="priceModalOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="priceModalTitle">
   <div class="modal">
-    <h3>Modifier le tarif Premium</h3>
-    <label>
-      Prix mensuel (€)
-      <input type="number" id="priceInputMonthly" value="1.52" min="0" step="0.01" />
-    </label>
-    <label>
-      Prix annuel (€)
-      <input type="number" id="priceInputAnnual" value="15.24" min="0" step="0.01" />
-    </label>
+    <h3 id="priceModalTitle">Modifier le tarif Premium</h3>
+    <p class="modal-subtitle">Ajustez les prix affichés dans l'application pour l'offre individuelle.</p>
+    <label for="priceInputMonthly">Prix mensuel (€)</label>
+    <input type="number" id="priceInputMonthly" value="1.52" min="0" step="0.01" inputmode="decimal" />
+    <label for="priceInputAnnual">Prix annuel (€)</label>
+    <input type="number" id="priceInputAnnual" value="15.24" min="0" step="0.01" inputmode="decimal" />
     <div class="modal-actions">
-      <button class="btn-secondary" id="priceModalCancel">Annuler</button>
-      <button class="btn-edit" id="priceModalSave">Enregistrer</button>
+      <button type="button" class="btn-secondary" id="priceModalCancel">Annuler</button>
+      <button type="button" class="btn-edit" id="priceModalSave">Enregistrer</button>
     </div>
   </div>
 </div>
 
 <!-- Modal générique d'édition d'un prix/coût unique -->
-<div class="modal-overlay" id="itemPriceModalOverlay">
+<div class="modal-overlay" id="itemPriceModalOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="itemPriceModalTitle">
   <div class="modal">
     <h3 id="itemPriceModalTitle">Modifier le prix</h3>
-    <label>
-      <span id="itemPriceModalLabel">Valeur</span>
-      <input type="number" id="itemPriceInput" min="0" step="0.01" />
-    </label>
+    <p class="modal-subtitle">Mettez à jour la valeur sans toucher aux autres paramètres de l'offre.</p>
+    <label for="itemPriceInput"><span id="itemPriceModalLabel">Valeur</span></label>
+    <input type="number" id="itemPriceInput" min="0" step="0.01" inputmode="decimal" />
     <div class="modal-actions">
-      <button class="btn-secondary" id="itemPriceModalCancel">Annuler</button>
-      <button class="btn-edit" id="itemPriceModalSave">Enregistrer</button>
+      <button type="button" class="btn-secondary" id="itemPriceModalCancel">Annuler</button>
+      <button type="button" class="btn-edit" id="itemPriceModalSave">Enregistrer</button>
     </div>
   </div>
 </div>
