@@ -34,7 +34,7 @@ function applyTheme(theme, { persist = true, animate = false } = {}) {
   root.setAttribute('data-theme', next);
   root.style.colorScheme = next;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0F0E17' : '#EDEDF2');
+  if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0F172A' : '#F3F6FB');
   if (persist) {
     try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
   }
@@ -55,6 +55,36 @@ if (themeToggle) {
     const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     applyTheme(current === 'dark' ? 'light' : 'dark', { animate: true });
   });
+}
+
+// ---------- Sidebar collapsible ----------
+const SIDEBAR_COLLAPSED_KEY = 'tarteel-sidebar-collapsed';
+const sidebar = document.querySelector('.sidebar');
+const sidebarToggle = document.getElementById('sidebarToggle');
+
+function applySidebarCollapsed(collapsed) {
+  if (!sidebar) return;
+  sidebar.classList.toggle('collapsed', collapsed);
+  if (sidebarToggle) {
+    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = collapsed ? 'Développer la barre latérale' : 'Réduire la barre latérale';
+    sidebarToggle.setAttribute('aria-label', label);
+    sidebarToggle.title = label;
+  }
+}
+
+if (sidebar) {
+  let sidebarCollapsed = false;
+  try { sidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch (_) {}
+  applySidebarCollapsed(sidebarCollapsed);
+
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', () => {
+      const collapsed = !sidebar.classList.contains('collapsed');
+      applySidebarCollapsed(collapsed);
+      try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch (_) {}
+    });
+  }
 }
 
 // ---------- Toast ----------
