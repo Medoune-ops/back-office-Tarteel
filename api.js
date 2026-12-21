@@ -9,7 +9,7 @@
 // production déployée sur Dokploy.
 const API_BASE_URL = (location.hostname === 'localhost' || location.protocol === 'file:')
   ? 'http://localhost:4000'
-  : 'https://api-tarteel.lab.dexchange.group'; // TODO: remplacer par l'URL du backend Next déployé
+  : 'https://back-office-tarteel-pqj6.vercel.app';
 
 const TOKEN_STORAGE_KEY = 'tarteelAdminTokens';
 
