@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate": "node scripts/guard-prisma-migrate.mjs",
+    "prisma:migrate:local-only": "node scripts/guard-prisma-migrate.mjs --allow-local",
     "test:integration": "vitest run -c vitest.integration.config.ts"
   },
   "dependencies": {

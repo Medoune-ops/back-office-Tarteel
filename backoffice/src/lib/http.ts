@@ -3,9 +3,13 @@ import { ZodSchema } from "zod";
 import { corsOrigins } from "./env";
 import { errorResponse, err } from "./errors";
 import { bumpRequestCount } from "./request-count";
+import { clientIp, rateLimit } from "./rate-limit";
 
 type HandlerCtx = { req: NextRequest; params: Record<string, string> };
 type Handler = (ctx: HandlerCtx) => Promise<NextResponse | Response>;
+
+const GLOBAL_WINDOW_MS = 60_000;
+const GLOBAL_MAX_REQUESTS = 300;
 
 export function withApi(handler: Handler, opts?: { cors?: boolean }) {
   return async (req: NextRequest, context: { params: Promise<Record<string, string>> }) => {
@@ -13,13 +17,23 @@ export function withApi(handler: Handler, opts?: { cors?: boolean }) {
     // Fire-and-forget daily request count (UTC). Excluded routes (/health,/ready) don't use withApi.
     void bumpRequestCount();
     try {
+      const ip = clientIp(req);
+      const globalLimit = await rateLimit(`global:${ip}`, GLOBAL_MAX_REQUESTS, GLOBAL_WINDOW_MS);
       const params = await context.params;
       const res = await handler({ req, params });
-      return applyCors(req, res, opts?.cors !== false, origin);
+      const withHeaders = applyRateLimitHeaders(res, globalLimit.limit, globalLimit.remaining);
+      return applyCors(req, withHeaders, opts?.cors !== false, origin);
     } catch (e) {
       return applyCors(req, errorResponse(e), opts?.cors !== false, origin);
     }
   };
+}
+
+function applyRateLimitHeaders(res: Response, limit: number, remaining: number): Response {
+  const headers = new Headers(res.headers);
+  headers.set("X-RateLimit-Limit", String(limit));
+  headers.set("X-RateLimit-Remaining", String(Math.max(0, remaining)));
+  return new NextResponse(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 export function optionsCors() {

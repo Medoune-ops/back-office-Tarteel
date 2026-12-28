@@ -18,8 +18,82 @@ const envSchema = z.object({
   PAYMENTS_ENABLED: z.string().optional(),
   EMAIL_VERIFICATION_ENABLED: z.string().optional(),
   FRIENDS_ENABLED: z.string().optional(),
+  REDIS_URL: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (v) => {
+        if (!v) return true;
+        try {
+          const url = new URL(v);
+          return url.protocol === "redis:" || url.protocol === "rediss:";
+        } catch {
+          return false;
+        }
+      },
+      "REDIS_URL must be a valid redis:// or rediss:// URL",
+    ),
   NODE_ENV: z.string().optional(),
 });
+
+function parseCorsOrigins(value: string): string[] {
+  return value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function corsOriginsFrom(e: Env): string[] {
+  const raw = e.CORS_ORIGINS ?? e.BACKOFFICE_CORS_ORIGINS;
+  if (raw !== undefined) return parseCorsOrigins(raw);
+  return parseCorsOrigins("http://localhost:3000,http://localhost:5500,http://127.0.0.1:5500,null");
+}
+
+function isLocalhostOrigin(origin: string): boolean {
+  if (origin.toLowerCase() === "null") return true;
+  try {
+    const url = new URL(origin);
+    const host = url.hostname.toLowerCase();
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  } catch {
+    // Invalid origin format is rejected in production validation below.
+    return false;
+  }
+}
+
+function validateCorsForProduction(e: Env): string[] {
+  const raw = e.CORS_ORIGINS ?? e.BACKOFFICE_CORS_ORIGINS;
+  if (raw === undefined || raw.trim() === "") {
+    return ["CORS_ORIGINS must be explicitly set in production (comma-separated allow-list)."];
+  }
+
+  const origins = parseCorsOrigins(raw);
+  if (origins.length === 0) {
+    return ["CORS_ORIGINS must not be empty in production."];
+  }
+
+  const problems: string[] = [];
+  for (const origin of origins) {
+    if (origin === "*") {
+      problems.push("CORS_ORIGINS=* is forbidden in production — set an explicit allow-list.");
+      continue;
+    }
+    if (isLocalhostOrigin(origin)) {
+      problems.push("CORS_ORIGINS must not contain localhost or null in production.");
+      continue;
+    }
+    try {
+      const url = new URL(origin);
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        problems.push("CORS_ORIGINS entries must be valid http/https origins in production.");
+      }
+    } catch {
+      problems.push("CORS_ORIGINS contains an invalid origin in production.");
+    }
+  }
+  return [...new Set(problems)];
+}
 
 export type Env = z.infer<typeof envSchema>;
 
@@ -41,24 +115,14 @@ export function env(): Env {
     if (e.JWT_ADMIN_ACCESS_SECRET === e.JWT_ACCESS_SECRET || e.JWT_ADMIN_ACCESS_SECRET === e.JWT_REFRESH_SECRET) {
       problems.push("JWT_ADMIN_ACCESS_SECRET must differ from the mobile app secrets");
     }
-    if (corsOriginsFrom(e).includes("*")) {
-      problems.push("CORS_ORIGINS=* is forbidden in production — set an explicit allow-list");
+    if (!e.REDIS_URL || e.REDIS_URL.trim() === "") {
+      problems.push("REDIS_URL must be explicitly set in production (shared Redis required for multi-instance rate limiting).");
     }
+    problems.push(...validateCorsForProduction(e));
     if (problems.length) throw new Error(`Invalid production environment: ${problems.join("; ")}`);
   }
   cached = e;
   return e;
-}
-
-function corsOriginsFrom(e: Env): string[] {
-  return (
-    e.CORS_ORIGINS ??
-    e.BACKOFFICE_CORS_ORIGINS ??
-    "http://localhost:3000,http://localhost:5500,http://127.0.0.1:5500,null"
-  )
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
 }
 
 export function corsOrigins(): string[] {

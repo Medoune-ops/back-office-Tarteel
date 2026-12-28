@@ -73,9 +73,20 @@ function mapPrismaError(e: unknown): AppError | null {
 
 export function errorResponse(e: unknown): NextResponse<ErrorBody> {
   if (e instanceof AppError) {
+    const headers = new Headers();
+    if (e.status === 429) {
+      const retryAfter = (e.details as { retryAfter?: unknown } | undefined)?.retryAfter;
+      if (typeof retryAfter === "number" && Number.isFinite(retryAfter) && retryAfter > 0) {
+        headers.set("Retry-After", String(Math.ceil(retryAfter)));
+      }
+      const limit = (e.details as { limit?: unknown } | undefined)?.limit;
+      const remaining = (e.details as { remaining?: unknown } | undefined)?.remaining;
+      if (typeof limit === "number" && Number.isFinite(limit)) headers.set("X-RateLimit-Limit", String(limit));
+      if (typeof remaining === "number" && Number.isFinite(remaining)) headers.set("X-RateLimit-Remaining", String(Math.max(0, remaining)));
+    }
     return NextResponse.json(
       { error: { code: e.code, message: e.message, ...(e.details !== undefined ? { details: e.details } : {}) } },
-      { status: e.status },
+      { status: e.status, headers },
     );
   }
 

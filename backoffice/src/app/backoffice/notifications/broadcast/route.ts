@@ -3,6 +3,7 @@ import { withApi, optionsCors, readJson, ok } from "@/lib/http";
 import { z } from "zod";
 import { requireAdminPermission } from "@/lib/admin-auth";
 import { broadcast } from "@/modules/admin-notifications/notifications.service";
+import { rateLimitAdminAction } from "@/lib/rate-limit";
 
 const schema = z
   .object({
@@ -17,6 +18,7 @@ export const OPTIONS = optionsCors();
 
 export const POST = withApi(async ({ req }: { req: NextRequest }) => {
   const ctx = await requireAdminPermission(req, "push_announcements", "edit");
+  await rateLimitAdminAction("broadcast", ctx.adminUserId);
   const body = await readJson(req, schema);
   return ok(await broadcast(body, ctx.adminUserId));
 });
