@@ -5,11 +5,58 @@
 // stockage des tokens et le rafraîchissement automatique.
 // =========================================================
 
-// En local (file:// ou localhost), on cible l'API en dev ; sinon l'API de
-// production déployée sur Dokploy.
-const API_BASE_URL = (location.hostname === 'localhost' || location.protocol === 'file:')
-  ? 'http://localhost:4000'
-  : 'https://back-office-tarteel-pqj6.vercel.app';
+// Résolution de l'URL du backend backoffice.
+// Priorité :
+// 1) window.TARTEEL_BACKOFFICE_API_URL (config explicite, ex: backend Vercel)
+//    - espaces supprimés, slashs finaux supprimés
+//    - URL absolue HTTP/HTTPS uniquement
+// 2) Local/dev (localhost ou file://) => http://localhost:4000
+// 3) Fallback same-origin ("") uniquement si aucune config explicite valide
+function normalizeConfiguredApiBaseUrl(rawValue) {
+  if (typeof rawValue !== "string") return { configured: false, validUrl: "" };
+  const trimmed = rawValue.trim();
+  if (!trimmed) return { configured: false, validUrl: "" };
+
+  const withoutTrailingSlashes = trimmed.replace(/\/+$/, "");
+  try {
+    const parsed = new URL(withoutTrailingSlashes);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { configured: true, validUrl: "", reason: "protocol_not_allowed" };
+    }
+    // Keep normalized origin + path (without trailing slash) for reverse-proxy subpaths.
+    const normalized = `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}${parsed.search}${parsed.hash}`;
+    return { configured: true, validUrl: normalized.replace(/\/+$/, "") };
+  } catch {
+    return { configured: true, validUrl: "", reason: "invalid_url" };
+  }
+}
+
+function resolveApiBaseUrl() {
+  const rawWindowValue =
+    typeof window !== "undefined" ? window.TARTEEL_BACKOFFICE_API_URL : undefined;
+  const configured = normalizeConfiguredApiBaseUrl(rawWindowValue);
+
+  if (configured.validUrl) return configured.validUrl;
+
+  if (configured.configured) {
+    console.warn(
+      "[Tarteel Backoffice] window.TARTEEL_BACKOFFICE_API_URL est invalide. " +
+        "Utilisez une URL absolue http(s) (ex: https://votre-backoffice.vercel.app). " +
+        "La configuration explicite est ignorée."
+    );
+  }
+
+  if (location.hostname === "localhost" || location.protocol === "file:") {
+    return "http://localhost:4000";
+  }
+
+  // Déploiement séparé : définir window.TARTEEL_BACKOFFICE_API_URL dans config.js
+  // avec l'URL du backend Vercel. Fallback same-origin uniquement en absence de
+  // configuration explicite valide.
+  return "";
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const TOKEN_STORAGE_KEY = 'tarteelAdminTokens';
 
