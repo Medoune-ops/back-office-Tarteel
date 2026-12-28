@@ -101,3 +101,47 @@ Action recommandée : **rotation**.
 - `GET /ready` : sonde de disponibilité applicative. Vérifie **PostgreSQL** via une requête minimale (`SELECT 1`) ; retourne `200` (`status: ok`, `database: up`) si OK, ou `503` (`status: error`, `database: down`) si la base est indisponible. Aucun détail interne/connexion n’est exposé.
 - `GET /ready` ne vérifie pas Redis pour le moment : cela évite de coupler la sonde de readiness DB à Redis et de rendre les diagnostics moins précis (Redis reste néanmoins obligatoire en production pour le rate limiting).
 - `/health` et `/ready` **ne passent pas** par le rate limiting global `withApi()` pour ne pas bloquer les sondes de plateforme/monitoring et éviter des faux positifs de disponibilité. Elles restent couvertes par les headers de sécurité du middleware.
+- Observabilité actuelle : ces routes ne produisent pas de log applicatif structuré `api.request` (elles ne passent pas par `withApi()`) et n’ajoutent pas de `X-Request-Id` applicatif.
+
+## Observabilité (logs Vercel)
+
+### Format des logs
+- Logs applicatifs **JSON une ligne** (compatible Vercel Logs) émis via `console.*`.
+- Champs communs : `level` (`info`/`warn`/`error`), `timestamp` (ISO 8601), `event`, puis champs contextuels autorisés.
+
+### Corrélation requête
+- Pour les routes API enveloppées par `withApi()` : un `requestId` est résolu au début de la requête (avant rate limit global).
+- Header entrant `x-request-id` accepté uniquement s’il correspond à `[A-Za-z0-9._:-]{1,128}` ; sinon un UUID serveur est généré.
+- Le header de réponse `X-Request-Id` est ajouté sur les réponses réussies et sur les erreurs gérées par `withApi()` (incluant 429/503).
+
+### Événements actuels
+- `api.request` (fin de requête `withApi()`, 1 événement par requête) :
+  - `info` si status < 400, `warn` si 4xx, `error` si 5xx
+  - champs : `requestId`, `method`, `route`, `status`, `durationMs`
+- `rate_limit.blocked` (rate limit dépassé) :
+  - niveau `warn`
+  - champs sûrs : `kind`, `code`, `limit`, `remaining`, `retryAfter`
+- `rate_limit.redis_unavailable` (Redis indisponible/échec en contexte rate limit) :
+  - niveau `error`
+  - champs sûrs : `kind`, `reason` (`unavailable` / `command_failed` / `missing_redis`), `code`
+- `http.error` (erreurs serveur applicatives) :
+  - niveau `error`
+  - champs sûrs : `code`, `status`, `errorName`, `errorMessage` contrôlé/générique
+  - utilisé pour AppError 5xx non rate-limit, erreurs Prisma mappées 5xx, et exceptions non gérées
+
+### Données volontairement exclues des logs
+- Aucune URL/secret (`DATABASE_URL`, `REDIS_URL`, secrets JWT).
+- Aucun header complet, `Authorization`, cookie, token JWT/refresh, mot de passe, body de requête.
+- Aucune clé Redis, aucun objet Redis/Prisma brut, aucune stack brute en production, aucune IP/donnée personnelle inutile.
+
+### Comportement rate limiting / Redis (observabilité)
+- Dépassement de limite : 429 renvoyé, événement `rate_limit.blocked`, puis fin de requête `api.request`.
+- Redis indisponible/erreur (rate limit) : 503 fail-closed, événement `rate_limit.redis_unavailable`, puis fin de requête `api.request`.
+- La corrélation se fait via `api.request` (requestId) ; les événements rate-limit/erreur n’incluent pas le requestId (pas de propagation de contexte dans ces modules).
+
+### Limites actuelles
+- `/health` et `/ready` hors `withApi()` : pas de `api.request` ni `X-Request-Id` applicatif.
+- Préflights `OPTIONS` (`optionsCors()`) hors `withApi()` : pas de log `api.request`.
+- Pas de logs pour les 4xx ordinaires en dehors de `api.request`.
+- Pas de métriques/traces distribuées externes ; logs natifs Vercel uniquement.
+- Aucun test de charge/Redis/production réalisé dans cette phase documentaire.

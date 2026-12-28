@@ -205,3 +205,33 @@ Recommandation : **Option B** pour une observabilité propre, planifiée comme m
 - **Dépendance à la configuration proxy/hébergement pour la confiance IP** : `clientIp()` utilise la première IP de `X-Forwarded-For` (adapté au déploiement direct Vercel) et valide IPv4/IPv6 ; un proxy intermédiaire non maîtrisé peut fausser l’identification si l’architecture change.
 - **Compteurs mémoire non partagés en développement** : le fallback mémoire est local au process (non distribué), acceptable uniquement hors production.
 - **`/ready` interroge PostgreSQL à chaque appel** (`SELECT 1`) : sonde utile mais non rate-limitée ; à protéger au niveau infra si exposition publique.
+
+## 14) Observabilité — état actuel (Phase 2D.2e)
+
+### Objectif
+Rendre les incidents API (erreurs serveur, rate limiting, indisponibilité Redis) diagnostiquables dans les logs Vercel, sans exposer de données sensibles.
+
+### État implémenté
+- **Logger structuré** : `backoffice/src/lib/logger.ts` (JSON une ligne, `info|warn|error`, `timestamp` ISO 8601, `event`, champs allowlistés).
+- **Request ID** : généré/validé dans `withApi()` (`backoffice/src/lib/http.ts`) avant le rate limit global.
+  - `x-request-id` entrant accepté uniquement si `[A-Za-z0-9._:-]{1,128}` ; sinon UUID serveur.
+  - `X-Request-Id` renvoyé sur réponses succès et erreurs `withApi()`.
+- **Journalisation requêtes API (`withApi()`)** : un événement `api.request` par requête (fin de requête), avec `requestId`, `method`, `route`, `status`, `durationMs`.
+- **Rate limiting / Redis** (`rate-limit.ts`) :
+  - `rate_limit.blocked` (warn) en dépassement de limite (429).
+  - `rate_limit.redis_unavailable` (error) quand Redis est indisponible/échoue/missing en prod (503 fail-closed).
+- **Erreurs serveur** (`errors.ts`) :
+  - `http.error` (error) pour AppError 5xx non rate-limit, erreurs Prisma mappées 5xx, exceptions non gérées.
+  - les 429/503 rate-limit ne sont pas reloggés dans `errors.ts` pour éviter doublon avec `rate-limit.ts`.
+
+### Données exclues (par conception)
+- Pas de headers/body/cookies/Authorization/tokens/mots de passe.
+- Pas de `DATABASE_URL`/`REDIS_URL`, pas de clés Redis, pas d’IP/données personnelles inutiles.
+- Pas d’objets Prisma bruts ni stack traces brutes ; messages d’erreur contrôlés/génériques.
+
+### Limites actuelles
+- `/health` et `/ready` ne passent pas par `withApi()` : pas d’`api.request` ni `X-Request-Id` applicatif.
+- Préflights `OPTIONS` (`optionsCors()`) hors `withApi()` : pas d’`api.request`.
+- Les événements `rate_limit.*` et `http.error` ne portent pas `requestId` (corrélation via `api.request`).
+- 4xx ordinaires non loggées en détail (uniquement via `api.request`).
+- Aucun système externe d’alerting/traces ; validation réalisée par audit statique + TypeScript uniquement (pas de test Redis/production dans cette phase).

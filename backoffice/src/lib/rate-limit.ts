@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
 
 import { err } from "./errors";
+import { logError, logWarn } from "./logger";
 
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
@@ -124,6 +125,11 @@ async function consumeRateLimitRedis(
 ): Promise<{ remaining: number; resetAt: number; limit: number } | { limited: true; retryAfter: number; resetAt: number; limit: number }> {
   const redisState = await getRedisClient();
   if (!redisState) {
+    logError("rate_limit.redis_unavailable", {
+      kind: "redis",
+      reason: "unavailable",
+      code: "SERVICE_UNAVAILABLE",
+    });
     throw err(503, "SERVICE_UNAVAILABLE", "Rate limiting service temporarily unavailable");
   }
   const { client: redis, promise: clientPromise } = redisState;
@@ -155,6 +161,11 @@ async function consumeRateLimitRedis(
     // Do not replay INCR: result is uncertain. Fail closed for this request and
     // allow a fresh Redis connection attempt for subsequent requests.
     invalidateRedisClient(redis, clientPromise);
+    logError("rate_limit.redis_unavailable", {
+      kind: "redis",
+      reason: "command_failed",
+      code: "SERVICE_UNAVAILABLE",
+    });
     throw err(503, "SERVICE_UNAVAILABLE", "Rate limiting service temporarily unavailable");
   }
 }
@@ -195,11 +206,23 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
     ? await consumeRateLimitRedis(key, limit, windowMs)
     : isProd()
       ? (() => {
+          logError("rate_limit.redis_unavailable", {
+            kind: "redis",
+            reason: "missing_redis",
+            code: "SERVICE_UNAVAILABLE",
+          });
           throw err(503, "SERVICE_UNAVAILABLE", "Rate limiting service temporarily unavailable");
         })()
       : consumeRateLimitMemory(key, limit, windowMs);
 
   if ("limited" in result) {
+    logWarn("rate_limit.blocked", {
+      kind: "rate_limit",
+      code: "RATE_LIMITED",
+      limit: result.limit,
+      remaining: 0,
+      retryAfter: result.retryAfter,
+    });
     throw err(429, "RATE_LIMITED", `Too many requests. Retry in ${result.retryAfter}s`, {
       retryAfter: result.retryAfter,
       limit: result.limit,

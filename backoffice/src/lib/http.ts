@@ -1,19 +1,70 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { ZodSchema } from "zod";
 import { corsOrigins } from "./env";
 import { errorResponse, err } from "./errors";
 import { bumpRequestCount } from "./request-count";
 import { clientIp, rateLimit } from "./rate-limit";
+import { logError, logInfo, logWarn } from "./logger";
 
 type HandlerCtx = { req: NextRequest; params: Record<string, string> };
 type Handler = (ctx: HandlerCtx) => Promise<NextResponse | Response>;
 
 const GLOBAL_WINDOW_MS = 60_000;
 const GLOBAL_MAX_REQUESTS = 300;
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
+
+function resolveRequestId(req: NextRequest): string {
+  const incoming = req.headers.get("x-request-id")?.trim();
+  if (incoming && REQUEST_ID_PATTERN.test(incoming)) return incoming;
+  return randomUUID();
+}
+
+function durationMs(start: number): number {
+  const ms = Math.round(performance.now() - start);
+  if (!Number.isFinite(ms) || ms < 0) return 0;
+  return ms;
+}
+
+function withRequestIdHeader(res: Response, requestId: string): Response {
+  const headers = new Headers(res.headers);
+  headers.set("X-Request-Id", requestId);
+  return new NextResponse(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+function logRequestCompletion(fields: {
+  requestId: string;
+  method: string;
+  route: string;
+  status: number;
+  durationMs: number;
+}): void {
+  const payload = {
+    requestId: fields.requestId,
+    method: fields.method,
+    route: fields.route,
+    status: fields.status,
+    durationMs: fields.durationMs,
+  };
+  if (fields.status >= 500) {
+    logError("api.request", payload);
+    return;
+  }
+  if (fields.status >= 400) {
+    logWarn("api.request", payload);
+    return;
+  }
+  logInfo("api.request", payload);
+}
 
 export function withApi(handler: Handler, opts?: { cors?: boolean }) {
   return async (req: NextRequest, context: { params: Promise<Record<string, string>> }) => {
+    const start = performance.now();
+    const requestId = resolveRequestId(req);
     const origin = req.headers.get("origin");
+    const method = req.method.toUpperCase();
+    const route = req.nextUrl.pathname;
+
     // Fire-and-forget daily request count (UTC). Excluded routes (/health,/ready) don't use withApi.
     void bumpRequestCount();
     try {
@@ -22,9 +73,13 @@ export function withApi(handler: Handler, opts?: { cors?: boolean }) {
       const params = await context.params;
       const res = await handler({ req, params });
       const withHeaders = applyRateLimitHeaders(res, globalLimit.limit, globalLimit.remaining);
-      return applyCors(req, withHeaders, opts?.cors !== false, origin);
+      const response = applyCors(req, withRequestIdHeader(withHeaders, requestId), opts?.cors !== false, origin);
+      logRequestCompletion({ requestId, method, route, status: response.status, durationMs: durationMs(start) });
+      return response;
     } catch (e) {
-      return applyCors(req, errorResponse(e), opts?.cors !== false, origin);
+      const response = applyCors(req, withRequestIdHeader(errorResponse(e), requestId), opts?.cors !== false, origin);
+      logRequestCompletion({ requestId, method, route, status: response.status, durationMs: durationMs(start) });
+      return response;
     }
   };
 }
