@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
+import { logError } from "./logger";
 
 export type ErrorBody = {
   error: {
@@ -71,17 +72,60 @@ function mapPrismaError(e: unknown): AppError | null {
   return null;
 }
 
+function isRateLimitAppError(e: AppError): boolean {
+  return e.status === 429 && e.code === "RATE_LIMITED";
+}
+
+function isRateLimitServiceUnavailable(e: AppError): boolean {
+  // Rate-limit.ts already logs specific rate_limit.redis_unavailable events before throwing
+  // this generic 503. Skip only that known case to avoid double logging while keeping
+  // other 503 SERVICE_UNAVAILABLE AppErrors observable.
+  return (
+    e.status === 503 &&
+    e.code === "SERVICE_UNAVAILABLE" &&
+    e.message === "Rate limiting service temporarily unavailable"
+  );
+}
+
 export function errorResponse(e: unknown): NextResponse<ErrorBody> {
   if (e instanceof AppError) {
+    const headers = new Headers();
+    if (e.status === 429) {
+      const retryAfter = (e.details as { retryAfter?: unknown } | undefined)?.retryAfter;
+      if (typeof retryAfter === "number" && Number.isFinite(retryAfter) && retryAfter > 0) {
+        headers.set("Retry-After", String(Math.ceil(retryAfter)));
+      }
+      const limit = (e.details as { limit?: unknown } | undefined)?.limit;
+      const remaining = (e.details as { remaining?: unknown } | undefined)?.remaining;
+      if (typeof limit === "number" && Number.isFinite(limit)) headers.set("X-RateLimit-Limit", String(limit));
+      if (typeof remaining === "number" && Number.isFinite(remaining)) headers.set("X-RateLimit-Remaining", String(Math.max(0, remaining)));
+    }
+    // 429 RATE_LIMITED and 503 rate-limit service unavailability are logged at source
+    // (rate-limit.ts) with specific events; avoid double logging here.
+    if (e.status >= 500 && !isRateLimitAppError(e) && !isRateLimitServiceUnavailable(e)) {
+      logError("http.error", {
+        code: e.code,
+        status: e.status,
+        errorName: e.name,
+        errorMessage: "Application error",
+      });
+    }
     return NextResponse.json(
       { error: { code: e.code, message: e.message, ...(e.details !== undefined ? { details: e.details } : {}) } },
-      { status: e.status },
+      { status: e.status, headers },
     );
   }
 
   const prismaMapped = mapPrismaError(e);
   if (prismaMapped) {
-    if (prismaMapped.status >= 500) console.error("[backoffice] prisma error", e);
+    if (prismaMapped.status >= 500) {
+      logError("http.error", {
+        code: prismaMapped.code,
+        status: prismaMapped.status,
+        errorName: e instanceof Error ? e.name : "PrismaError",
+        errorMessage: "Database service error",
+      });
+    }
     return NextResponse.json(
       { error: { code: prismaMapped.code, message: prismaMapped.message } },
       { status: prismaMapped.status },
@@ -95,7 +139,12 @@ export function errorResponse(e: unknown): NextResponse<ErrorBody> {
     );
   }
 
-  console.error("[backoffice] unhandled error", e);
+  logError("http.error", {
+    code: "INTERNAL",
+    status: 500,
+    errorName: e instanceof Error ? e.name : "UnknownError",
+    errorMessage: "Unhandled error",
+  });
   return NextResponse.json(
     {
       error: {
