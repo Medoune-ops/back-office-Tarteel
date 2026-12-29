@@ -964,6 +964,7 @@ table.users tbody tr.row-hidden { display: none; }
   position: absolute; inset: -2px; border-radius: 14px; padding: 1px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--u-c1, var(--accent)) 55%, transparent), transparent 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: .7; pointer-events: none;
 }
@@ -4449,4 +4450,784 @@ tbody td {
 :root[data-theme="dark"] #usersTableFull .table-avatar {
   border-color: #314766 !important;
   box-shadow: none !important;
+}
+
+
+/* =========================================================
+   TARTEEL — DASHBOARD REFINEMENT
+   Page : Vue d'ensemble
+   CSS uniquement — aucune logique JavaScript modifiée
+   ========================================================= */
+
+/* 1. Zone principale */
+#page-overview {
+  --overview-blue: #4E86D8;
+  --overview-blue-dark: #3269BD;
+  --overview-blue-soft: #EFF6FF;
+  --overview-border: #E8ECF2;
+  --overview-muted: #788397;
+  --overview-text: #172033;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--overview-text);
+}
+
+#page-overview .page-head {
+  margin-bottom: 0;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+#page-overview .breadcrumb {
+  margin-bottom: 9px;
+  font-size: 12px;
+  color: #98A2B3;
+}
+
+#page-overview .breadcrumb a {
+  color: #718096;
+  text-decoration: none;
+}
+
+#page-overview .breadcrumb a:hover {
+  color: var(--overview-blue);
+}
+
+#page-overview .page-title {
+  font-size: clamp(25px, 2.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: var(--overview-text);
+  line-height: 1.2;
+}
+
+#page-overview .page-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--overview-muted);
+}
+
+/* 2. Sélecteur de période */
+#page-overview .range-toggle {
+  padding: 4px;
+  gap: 3px;
+  background: #F1F4F8;
+  border: 1px solid #E8ECF2;
+  border-radius: 10px;
+}
+
+#page-overview .range-toggle button {
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #667085;
+  transition: all .2s ease;
+}
+
+#page-overview .range-toggle button.active {
+  background: #FFFFFF;
+  color: #3269BD;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .10);
+}
+
+/* 3. Cartes KPI */
+#page-overview .kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+#page-overview .panel.kpi {
+  position: relative;
+  min-width: 0;
+  padding: 21px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--overview-border);
+  border-radius: 13px;
+  box-shadow: 0 2px 7px rgba(16, 24, 40, .025);
+  transition: border-color .2s ease, box-shadow .2s ease,
+              transform .2s ease;
+}
+
+#page-overview .panel.kpi:hover {
+  border-color: #D5E3F7;
+  box-shadow: 0 7px 20px rgba(30, 64, 120, .055);
+  transform: translateY(-2px);
+}
+
+#page-overview .kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#page-overview .kpi-label {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+#page-overview .kpi-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #EFF6FF !important;
+  color: #4E86D8 !important;
+}
+
+#page-overview .kpi-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+#page-overview .kpi-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+#page-overview .kpi-value {
+  color: #172033;
+  font-size: clamp(25px, 2.1vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+#page-overview .kpi-delta {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#page-overview .kpi-chart {
+  min-height: 24px;
+  margin-top: 9px;
+}
+
+#page-overview .kpi-bottom {
+  margin-top: 9px;
+}
+
+#page-overview .kpi-trend-label {
+  color: #98A2B3;
+  font-size: 11px;
+}
+
+#page-overview .kpi-progress {
+  height: 4px;
+  margin-top: 14px;
+  overflow: hidden;
+  background: #EEF1F5;
+  border-radius: 10px;
+}
+
+#page-overview .kpi-progress-bar {
+  border-radius: inherit;
+  background: #4E86D8;
+}
+
+/* 4. Graphiques */
+#page-overview .charts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+#page-overview .charts-row > .panel,
+#page-overview .lower-row > .panel,
+#page-overview > .panel {
+  min-width: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--overview-border);
+  border-radius: 13px;
+  box-shadow: 0 2px 7px rgba(16, 24, 40, .025);
+}
+
+#page-overview .panel-head {
+  min-width: 0;
+  padding: 21px 22px 16px;
+  border-bottom: 1px solid #F0F2F5;
+}
+
+#page-overview .panel-title {
+  color: #202B3D;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.15px;
+}
+
+#page-overview .panel-title-sub {
+  margin-top: 5px;
+  color: #98A2B3;
+  font-size: 11px;
+}
+
+#page-overview .chart-surface {
+  min-width: 0;
+  padding: 16px 20px 20px;
+}
+
+#page-overview .chart-surface-lg {
+  min-height: 260px;
+}
+
+#page-overview .chart-surface .content-meta {
+  color: #98A2B3;
+  font-size: 12px;
+}
+
+/* 5. Graphique circulaire */
+#page-overview .donut-wrap {
+  min-height: 275px;
+  padding: 17px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+#page-overview .donut-wrap > svg {
+  width: 165px;
+  height: 165px;
+  max-width: 100%;
+}
+
+#page-overview .donut-legend {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+#page-overview .donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 11px;
+}
+
+#page-overview .donut-legend-label {
+  color: #667085;
+  flex: 1;
+}
+
+#page-overview .donut-legend-value {
+  color: #202B3D;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#page-overview .donut-legend-count {
+  color: #98A2B3;
+  min-width: 38px;
+  text-align: right;
+}
+
+/* 6. Panneaux inférieurs */
+#page-overview .lower-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+#page-overview .lower-row > .panel {
+  overflow: hidden;
+}
+
+#page-overview .feed-list,
+#page-overview .leader-list {
+  padding: 8px 20px 16px;
+}
+
+#page-overview .feed-item,
+#page-overview .leader-item {
+  min-width: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid #F0F2F5;
+}
+
+#page-overview .feed-item:last-child,
+#page-overview .leader-item:last-child {
+  border-bottom: none;
+}
+
+#page-overview .feed-text,
+#page-overview .leader-name {
+  color: #344054;
+  font-size: 12px;
+}
+
+#page-overview .pricing-body {
+  padding: 20px;
+  gap: 17px;
+}
+
+#page-overview .price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #D9E9FF;
+  border-radius: 7px;
+  background: #F0F6FF;
+  color: #3974C5;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#page-overview .price-display {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+#page-overview .price-value {
+  color: #172033;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+#page-overview .price-period {
+  color: #98A2B3;
+  font-size: 11px;
+}
+
+#page-overview .price-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 15px;
+  border-top: 1px solid #EEF1F5;
+}
+
+#page-overview .price-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+#page-overview .price-meta-row .k {
+  color: #7B8798;
+}
+
+#page-overview .price-meta-row .v {
+  color: #344054;
+  font-weight: 600;
+}
+
+#page-overview .btn-edit {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border-radius: 8px;
+  background: #4E86D8;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(62, 116, 198, .14);
+  transition: background .2s ease, transform .2s ease;
+}
+
+#page-overview .btn-edit:hover {
+  background: #3269BD;
+  transform: translateY(-1px);
+}
+
+#page-overview .btn-edit svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 7. Séparateur et tableau utilisateurs */
+#page-overview .divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 3px 0 -5px;
+}
+
+#page-overview .divider-label {
+  flex-shrink: 0;
+  color: #667085;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+
+#page-overview .divider-line {
+  height: 1px;
+  flex: 1;
+  background: #E8ECF2;
+}
+
+#page-overview > .panel {
+  overflow: hidden;
+}
+
+#page-overview > .panel > .panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+#page-overview > .panel > .panel-head .search {
+  max-width: 280px;
+  min-width: 180px;
+}
+
+#page-overview .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#page-overview table.users {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+#page-overview table.users thead th {
+  padding: 13px 16px;
+  background: #F8FAFC;
+  border-top: 1px solid #F0F2F5;
+  border-bottom: 1px solid #E8ECF2;
+  color: #788397;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#page-overview table.users tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #F0F2F5;
+  color: #344054;
+  vertical-align: middle;
+}
+
+#page-overview table.users tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#page-overview table.users tbody tr:hover td {
+  background: #F8FAFF;
+}
+
+#page-overview table.users tbody tr {
+  transition: background .15s ease;
+}
+
+#page-overview .table-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 20px;
+  border-top: 1px solid #EEF1F5;
+  color: #98A2B3;
+  font-size: 11px;
+}
+
+#page-overview .table-empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 85px;
+  color: #98A2B3;
+  font-size: 12px;
+}
+
+/* 8. Modal de configuration tarifaire */
+#priceModalOverlay .modal {
+  border: 1px solid #E8ECF2;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(16, 24, 40, .18);
+}
+
+#priceModalOverlay .modal h3 {
+  color: #172033;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+#priceModalOverlay .modal label {
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#priceModalOverlay .modal input {
+  min-height: 43px;
+  border: 1px solid #D8DEE8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #172033;
+  padding: 10px 12px;
+}
+
+#priceModalOverlay .modal input:focus {
+  border-color: #4E86D8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(78, 134, 216, .13);
+}
+
+/* 9. Mode sombre */
+:root[data-theme="dark"] #page-overview {
+  --overview-border: #26364F;
+  --overview-muted: #9FB0C7;
+  --overview-text: #F1F5F9;
+}
+
+:root[data-theme="dark"] #page-overview .page-title,
+:root[data-theme="dark"] #page-overview .kpi-value,
+:root[data-theme="dark"] #page-overview .price-value {
+  color: #F1F5F9;
+}
+
+:root[data-theme="dark"] #page-overview .range-toggle {
+  background: #101A2C;
+  border-color: #26364F;
+}
+
+:root[data-theme="dark"] #page-overview .range-toggle button.active {
+  background: #263B59;
+  color: #BFDBFE;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] #page-overview .panel.kpi,
+:root[data-theme="dark"] #page-overview .charts-row > .panel,
+:root[data-theme="dark"] #page-overview .lower-row > .panel,
+:root[data-theme="dark"] #page-overview > .panel {
+  background: #111D30;
+  border-color: #26364F;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] #page-overview .panel-title {
+  color: #E5EDF7;
+}
+
+:root[data-theme="dark"] #page-overview .panel-head,
+:root[data-theme="dark"] #page-overview .feed-item,
+:root[data-theme="dark"] #page-overview .leader-item,
+:root[data-theme="dark"] #page-overview .price-meta,
+:root[data-theme="dark"] #page-overview .table-foot {
+  border-color: #26364F;
+}
+
+:root[data-theme="dark"] #page-overview .kpi-icon {
+  background: rgba(78, 134, 216, .16) !important;
+  color: #93B9F0 !important;
+}
+
+:root[data-theme="dark"] #page-overview .kpi-progress {
+  background: #26364F;
+}
+
+:root[data-theme="dark"] #page-overview .feed-text,
+:root[data-theme="dark"] #page-overview .leader-name,
+:root[data-theme="dark"] #page-overview .price-meta-row .v {
+  color: #D7E2F0;
+}
+
+:root[data-theme="dark"] #page-overview .price-badge {
+  background: rgba(78, 134, 216, .14);
+  border-color: #314766;
+  color: #93B9F0;
+}
+
+:root[data-theme="dark"] #page-overview .price-meta-row .k,
+:root[data-theme="dark"] #page-overview .price-period,
+:root[data-theme="dark"] #page-overview .kpi-label,
+:root[data-theme="dark"] #page-overview .kpi-trend-label {
+  color: #9FB0C7;
+}
+
+:root[data-theme="dark"] #page-overview .divider-line {
+  background: #26364F;
+}
+
+:root[data-theme="dark"] #page-overview table.users thead th {
+  background: #17263D;
+  border-color: #26364F;
+  color: #A8B8CC;
+}
+
+:root[data-theme="dark"] #page-overview table.users tbody td {
+  border-color: #26364F;
+  color: #D7E2F0;
+}
+
+:root[data-theme="dark"] #page-overview table.users tbody tr:hover td {
+  background: #192B45;
+}
+
+:root[data-theme="dark"] #page-overview .table-empty-state {
+  color: #9FB0C7;
+}
+
+:root[data-theme="dark"] #priceModalOverlay .modal {
+  background: #111D30;
+  border-color: #26364F;
+}
+
+:root[data-theme="dark"] #priceModalOverlay .modal h3,
+:root[data-theme="dark"] #priceModalOverlay .modal label {
+  color: #E5EDF7;
+}
+
+:root[data-theme="dark"] #priceModalOverlay .modal input {
+  background: #101A2C;
+  border-color: #314766;
+  color: #F1F5F9;
+}
+
+/* 10. Tablettes */
+@media (max-width: 1100px) {
+  #page-overview .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #page-overview .lower-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #page-overview .lower-row > .panel:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 850px) {
+  #page-overview .charts-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #page-overview .donut-wrap {
+    min-height: 240px;
+  }
+}
+
+/* 11. Mobiles */
+@media (max-width: 600px) {
+  #page-overview {
+    gap: 17px;
+  }
+
+  #page-overview .page-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  #page-overview .range-toggle {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #page-overview .range-toggle button {
+    padding: 0 7px;
+  }
+
+  #page-overview .kpi-row {
+    gap: 11px;
+  }
+
+  #page-overview .panel.kpi {
+    padding: 15px;
+  }
+
+  #page-overview .kpi-label {
+    font-size: 10px;
+  }
+
+  #page-overview .kpi-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  #page-overview .kpi-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  #page-overview .kpi-value {
+    font-size: 25px;
+  }
+
+  #page-overview .lower-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #page-overview .lower-row > .panel:last-child {
+    grid-column: auto;
+  }
+
+  #page-overview .panel-head {
+    padding: 17px;
+  }
+
+  #page-overview > .panel > .panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #page-overview > .panel > .panel-head .search {
+    width: 100% !important;
+    max-width: none;
+  }
+
+  #page-overview .chart-surface {
+    padding: 12px;
+  }
+
+  #page-overview .chart-surface-lg {
+    min-height: 220px;
+  }
+
+  #page-overview table.users {
+    min-width: 720px;
+  }
+
+  #page-overview .pricing-body {
+    padding: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #page-overview *,
+  #page-overview *::before,
+  #page-overview *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
 }
