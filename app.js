@@ -36,7 +36,7 @@ function applyTheme(theme, { persist = true, animate = false } = {}) {
   root.setAttribute('data-theme', next);
   root.style.colorScheme = next;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0F172A' : '#F3F6FB');
+  if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0F172A' : '#F7F8FA');
   if (persist) {
     try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
   }
@@ -90,6 +90,39 @@ if (sidebar) {
   }
 }
 
+// ---------- Sidebar mobile drawer ----------
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+function setMobileSidebar(open) {
+  if (!sidebar) return;
+  sidebar.classList.toggle('mobile-open', open);
+  if (sidebarOverlay) sidebarOverlay.classList.toggle('open', open);
+  if (mobileMenuBtn) {
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    mobileMenuBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  }
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+if (mobileMenuBtn && sidebar) {
+  mobileMenuBtn.addEventListener('click', () => setMobileSidebar(!sidebar.classList.contains('mobile-open')));
+}
+if (sidebarOverlay) {
+  sidebarOverlay.addEventListener('click', () => setMobileSidebar(false));
+}
+if (sidebar) {
+  sidebar.querySelectorAll('a.nav-item').forEach((a) => {
+    a.addEventListener('click', () => {
+      if (window.innerWidth <= 860) setMobileSidebar(false);
+    });
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && sidebar && sidebar.classList.contains('mobile-open')) setMobileSidebar(false);
+});
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 860) setMobileSidebar(false);
+});
+
 // ---------- Toast ----------
 let toastTimer;
 function showToast(message) {
@@ -109,10 +142,21 @@ function showToast(message) {
 
 // ---------- Afficher / masquer un champ mot de passe ----------
 document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+  const syncPasswordToggle = (input) => {
+    if (!input) return;
+    const visible = input.type === 'text';
+    btn.setAttribute('aria-pressed', String(visible));
+    btn.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    btn.title = visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+    btn.classList.toggle('is-visible', visible);
+  };
+  const target = document.getElementById(btn.dataset.target);
+  syncPasswordToggle(target);
   btn.addEventListener('click', () => {
-    const target = document.getElementById(btn.dataset.target);
     if (!target) return;
     target.type = target.type === 'password' ? 'text' : 'password';
+    syncPasswordToggle(target);
+    target.focus({ preventScroll: true });
   });
 });
 
@@ -121,13 +165,42 @@ const loginForm = document.getElementById('loginForm');
 if (loginForm) {
   const loginError = document.getElementById('loginError');
   const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
+  const loginEmailInput = document.getElementById('loginEmail');
+  const loginPasswordInput = document.getElementById('loginPassword');
+
+  const setLoginLoading = (loading) => {
+    if (!loginSubmitBtn) return;
+    loginSubmitBtn.disabled = loading;
+    loginSubmitBtn.classList.toggle('is-loading', loading);
+    loginSubmitBtn.setAttribute('aria-busy', String(loading));
+  };
+
+  const showLoginError = (message) => {
+    if (!loginError) return;
+    loginError.textContent = message;
+    loginError.hidden = false;
+  };
+
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    loginError.hidden = true;
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
+    if (loginError) loginError.hidden = true;
 
-    loginSubmitBtn.disabled = true;
+    const email = (loginEmailInput?.value || '').trim();
+    const password = loginPasswordInput?.value || '';
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!email || !emailOk) {
+      showLoginError('Veuillez saisir une adresse email valide.');
+      loginEmailInput?.focus();
+      return;
+    }
+    if (!password) {
+      showLoginError('Veuillez saisir votre mot de passe.');
+      loginPasswordInput?.focus();
+      return;
+    }
+
+    setLoginLoading(true);
     try {
       const admin = await adminApi.login(email, password);
       showToast(`Bienvenue, ${admin.displayName}`);
@@ -135,16 +208,15 @@ if (loginForm) {
     } catch (err) {
       console.error('Échec de connexion:', err.code, err.status, err.message);
       if (err.code === 'NETWORK_ERROR') {
-        loginError.textContent = err.message;
+        showLoginError(err.message || 'Impossible de joindre le serveur. Vérifiez votre connexion.');
       } else if (err.code === 'INVALID_CREDENTIALS') {
-        loginError.textContent = 'Email ou mot de passe incorrect. Vérifiez les identifiants transmis par votre administrateur.';
+        showLoginError('Identifiants incorrects. Vérifiez vos informations puis réessayez.');
       } else if (err.code === 'ADMIN_ACCOUNT_DISABLED') {
-        loginError.textContent = 'Ce compte a été désactivé. Contactez un administrateur.';
+        showLoginError('Ce compte a été désactivé. Contactez un administrateur.');
       } else {
-        loginError.textContent = `Une erreur inattendue est survenue (${err.code || err.message || 'inconnue'}).`;
+        showLoginError(`Une erreur est survenue. Veuillez réessayer (${err.code || 'inconnue'}).`);
       }
-      loginError.hidden = false;
-      loginSubmitBtn.disabled = false;
+      setLoginLoading(false);
     }
   });
 }

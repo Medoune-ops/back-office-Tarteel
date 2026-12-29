@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0F172A">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light dark">
 <title>Modération — Tarteel Back Office</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <script>
   (function () {
     try {
@@ -32,7 +32,7 @@
 
 <div class="app">
   <!-- SIDEBAR -->
-  <aside class="sidebar" aria-label="Navigation principale">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
     <div class="brand">
       <div class="brand-mark"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
       <div>
@@ -85,10 +85,14 @@
       Dernière synchro il y a 2 min
     </div>
   </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
   <!-- MAIN -->
   <main class="main" id="main-content" tabindex="-1">
     <div class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <div class="search" role="search">
         <svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M11.5 2C16.7467 2 21 6.25329 21 11.5C21 13.8541 20.1417 16.0064 18.7236 17.666C18.7315 17.6732 18.7404 17.6799 18.748 17.6875L22.5303 21.4697C22.8228 21.7626 22.8228 22.2384 22.5303 22.5312C22.2375 22.8236 21.7625 22.8237 21.4697 22.5312L17.6875 18.748C17.6797 18.7403 17.6724 18.7317 17.665 18.7236C16.0055 20.1414 13.8538 21 11.5 21C6.25329 21 2 16.7467 2 11.5C2 6.25329 6.25329 2 11.5 2Z"/></svg>
         <input id="globalSearch" type="search" name="q" autocomplete="off" spellcheck="false" aria-label="Recherche globale" placeholder="Rechercher un utilisateur, une leçon…" />
@@ -168,7 +172,8 @@
     <section class="page" id="page-moderation" aria-labelledby="moderation-page-title">
       <div class="page-head">
         <div>
-          <p class="page-eyebrow" aria-hidden="true">Centre de confiance</p>
+          <p class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current">Modération</span></p>
+        <p class="page-eyebrow" aria-hidden="true">Centre de confiance</p>
           <h1 class="page-title" id="moderation-page-title">Modération</h1>
           <p class="page-sub">Surveillez les signalements issus des interactions entre membres et intervenez avec clarté, équité et réactivité.</p>
         </div>
