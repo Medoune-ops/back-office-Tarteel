@@ -3532,3 +3532,82 @@ input[type="search"]:focus, .search-input:focus, .table-search input:focus, .fil
   border-color: #334766 !important;
   color: #F8FAFC !important;
 }
+
+/* ===== Status color clarity ===== */
+:root {
+  --status-success-bg: #ECFDF3;
+  --status-success-text: #027A48;
+  --status-success-border: #A6F4C5;
+
+  --status-warning-bg: #FFFAEB;
+  --status-warning-text: #B54708;
+  --status-warning-border: #FEC84B;
+
+  --status-danger-bg: #FEF3F2;
+  --status-danger-text: #B42318;
+  --status-danger-border: #FDA29B;
+
+  --status-info-bg: #EFF8FF;
+  --status-info-text: #175CD3;
+  --status-info-border: #B2DDFF;
+
+  --status-neutral-bg: #F9FAFB;
+  --status-neutral-text: #475467;
+  --status-neutral-border: #D0D5DD;
+}
+
+.badge.success, .badge-green, .status-success, .status-active, .status-actif, .is-active {
+  background: var(--status-success-bg) !important;
+  color: var(--status-success-text) !important;
+  border: 1px solid var(--status-success-border) !important;
+}
+.badge.warning, .badge-orange, .status-warning, .status-pending, .is-pending {
+  background: var(--status-warning-bg) !important;
+  color: var(--status-warning-text) !important;
+  border: 1px solid var(--status-warning-border) !important;
+}
+.badge.danger, .badge-red, .status-danger, .status-blocked, .status-bloque, .is-blocked {
+  background: var(--status-danger-bg) !important;
+  color: var(--status-danger-text) !important;
+  border: 1px solid var(--status-danger-border) !important;
+}
+.badge.info, .badge-blue, .status-info, .badge.paid, .status-paid, .badge-paid {
+  background: var(--status-info-bg) !important;
+  color: var(--status-info-text) !important;
+  border: 1px solid var(--status-info-border) !important;
+}
+.badge.neutral, .badge-gray, .status-neutral, .badge.free {
+  background: var(--status-neutral-bg) !important;
+  color: var(--status-neutral-text) !important;
+  border: 1px solid var(--status-neutral-border) !important;
+}
+.badge.premium {
+  background: #EEF4FF !important;
+  color: #3538CD !important;
+  border: 1px solid #C7D7FE !important;
+}
+
+/* Make action icon colors unambiguous */
+.action-view, .btn-view, .action-btn.view { background: #EFF8FF !important; color: #175CD3 !important; }
+.action-edit, .btn-edit-icon, .action-btn.edit { background: #F4F3FF !important; color: #5925DC !important; }
+.action-delete, .btn-delete, .action-btn.delete, .action-danger { background: #FEF3F2 !important; color: #B42318 !important; }
+.action-warn, .btn-warn { background: #FFFAEB !important; color: #B54708 !important; }
+
+:root[data-theme="dark"] .badge.success, :root[data-theme="dark"] .badge-green, :root[data-theme="dark"] .status-success, :root[data-theme="dark"] .status-active, :root[data-theme="dark"] .status-actif {
+  background: rgba(2,122,72,0.18) !important; color:#6CE9A6 !important; border-color: rgba(108,233,166,0.28) !important;
+}
+:root[data-theme="dark"] .badge.warning, :root[data-theme="dark"] .badge-orange, :root[data-theme="dark"] .status-warning, :root[data-theme="dark"] .status-pending {
+  background: rgba(181,71,8,0.18) !important; color:#FEC84B !important; border-color: rgba(254,200,75,0.28) !important;
+}
+:root[data-theme="dark"] .badge.danger, :root[data-theme="dark"] .badge-red, :root[data-theme="dark"] .status-danger, :root[data-theme="dark"] .status-blocked, :root[data-theme="dark"] .status-bloque {
+  background: rgba(180,35,24,0.18) !important; color:#FDA29B !important; border-color: rgba(253,162,155,0.28) !important;
+}
+:root[data-theme="dark"] .badge.info, :root[data-theme="dark"] .badge-blue, :root[data-theme="dark"] .status-info, :root[data-theme="dark"] .badge.paid, :root[data-theme="dark"] .status-paid {
+  background: rgba(23,92,211,0.18) !important; color:#84CAFF !important; border-color: rgba(132,202,255,0.28) !important;
+}
+:root[data-theme="dark"] .badge.neutral, :root[data-theme="dark"] .badge-gray, :root[data-theme="dark"] .status-neutral, :root[data-theme="dark"] .badge.free {
+  background: rgba(71,84,103,0.25) !important; color:#D0D5DD !important; border-color: rgba(208,213,221,0.2) !important;
+}
+:root[data-theme="dark"] .badge.premium {
+  background: rgba(53,56,205,0.2) !important; color:#C7D7FE !important; border-color: rgba(199,215,254,0.25) !important;
+}
