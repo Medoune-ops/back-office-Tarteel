@@ -4073,3 +4073,57 @@ tbody td {
   background: #EFF6FF !important; color: #2563EB !important; border-color: #BFDBFE !important;
 }
 :root:not([data-theme="dark"]) .users tbody tr:hover td { background: #F8FAFF !important; }
+
+/* Users list light mode: blue/white only (stronger) */
+:root:not([data-theme="dark"]) .users .xp-val,
+:root:not([data-theme="dark"]) .users .streak-val,
+:root:not([data-theme="dark"]) .users .gem-val,
+:root:not([data-theme="dark"]) .users .hearts-val,
+:root:not([data-theme="dark"]) .users .league-badge,
+:root:not([data-theme="dark"]) .users .badge,
+:root:not([data-theme="dark"]) .users .status-badge,
+:root:not([data-theme="dark"]) .users .pill,
+:root:not([data-theme="dark"]) .users .status-pill {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users .xp-val svg,
+:root:not([data-theme="dark"]) .users .streak-val svg,
+:root:not([data-theme="dark"]) .users .gem-val svg,
+:root:not([data-theme="dark"]) .users .hearts-val svg,
+:root:not([data-theme="dark"]) .users .league-badge svg,
+:root:not([data-theme="dark"]) .users .badge svg,
+:root:not([data-theme="dark"]) .users .status-badge svg,
+:root:not([data-theme="dark"]) .users .pill svg,
+:root:not([data-theme="dark"]) .users .status-pill svg,
+:root:not([data-theme="dark"]) .users .action-btn svg,
+:root:not([data-theme="dark"]) .users .btn-icon svg,
+:root:not([data-theme="dark"]) .users button.icon-action-btn svg {
+  color: #2563EB !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+:root:not([data-theme="dark"]) .users .action-btn,
+:root:not([data-theme="dark"]) .users .btn-icon,
+:root:not([data-theme="dark"]) .users .table-action,
+:root:not([data-theme="dark"]) .users .icon-action,
+:root:not([data-theme="dark"]) .users button.icon-action-btn {
+  background: #EFF6FF !important;
+  color: #2563EB !important;
+  border: 1px solid #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users .action-btn:hover,
+:root:not([data-theme="dark"]) .users .btn-icon:hover,
+:root:not([data-theme="dark"]) .users button.icon-action-btn:hover {
+  background: #DBEAFE !important;
+  color: #1D4ED8 !important;
+}
+:root:not([data-theme="dark"]) .users .user-avatar,
+:root:not([data-theme="dark"]) .users .avatar-small,
+:root:not([data-theme="dark"]) .users .table-avatar,
+:root:not([data-theme="dark"]) .users [class*="avatar"] {
+  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #BFDBFE !important;
+}
