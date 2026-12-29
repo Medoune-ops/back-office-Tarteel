@@ -7,7 +7,7 @@
 
 // Résolution de l'URL du backend backoffice.
 // Priorité :
-// 1) window.TARTEEL_BACKOFFICE_API_URL (config explicite, ex: backend Vercel)
+// 1) window.TARTEEL_BACKOFFICE_API_URL (config explicite, URL du backend)
 //    - espaces supprimés, slashs finaux supprimés
 //    - URL absolue HTTP/HTTPS uniquement
 // 2) Local/dev (localhost ou file://) => http://localhost:4000
@@ -41,7 +41,7 @@ function resolveApiBaseUrl() {
   if (configured.configured) {
     console.warn(
       "[Tarteel Backoffice] window.TARTEEL_BACKOFFICE_API_URL est invalide. " +
-        "Utilisez une URL absolue http(s) (ex: https://votre-backoffice.vercel.app). " +
+        "Utilisez une URL absolue http(s) (ex: https://api.exemple.com). " +
         "La configuration explicite est ignorée."
     );
   }
@@ -51,7 +51,7 @@ function resolveApiBaseUrl() {
   }
 
   // Déploiement séparé : définir window.TARTEEL_BACKOFFICE_API_URL dans config.js
-  // avec l'URL du backend Vercel. Fallback same-origin uniquement en absence de
+  // avec l'URL du backend. Fallback same-origin uniquement en absence de
   // configuration explicite valide.
   return "";
 }

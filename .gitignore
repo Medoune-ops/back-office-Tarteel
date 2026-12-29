@@ -9,11 +9,8 @@
 .env.*
 *.env
 *.env.*
-backoffice/.env
-backoffice/.env.*
 !.env.example
 !*.env.example
-!backoffice/.env.example
 
 # Logs
 *.log
@@ -23,7 +20,6 @@ yarn-error.log*
 
 # Dependencies / builds (root safety net)
 node_modules/
-.next/
 dist/
 build/
 coverage/
