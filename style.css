@@ -3693,3 +3693,59 @@ input[type="search"]:focus, .search-input:focus, .table-search input:focus, .fil
 }
 :root[data-theme="dark"] .users .user-name { color: #F8FAFC !important; }
 :root[data-theme="dark"] .users .user-email { color: #94A3B8 !important; }
+
+/* ===== Search bars: professional refinement ===== */
+.search {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-width: 420px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #D7DFE9 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(16,24,40,0.05) !important;
+  padding: 0 14px !important;
+  gap: 10px !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.search:hover {
+  border-color: #98A2B3 !important;
+  background: #FCFCFD !important;
+}
+.search:focus-within {
+  border-color: #2563EB !important;
+  box-shadow: 0 0 0 4px rgba(37,99,235,0.10) !important;
+  background: #FFFFFF !important;
+}
+.search svg { color: #667085 !important; }
+.search:focus-within svg { color: #2563EB !important; }
+.search input {
+  font-size: 14px !important;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.search input::placeholder { color: #98A2B3 !important; font-weight: 400; }
+.search kbd {
+  font-family: var(--font-body) !important;
+  font-weight: 500 !important;
+  color: #667085 !important;
+  background: #F8FAFC !important;
+  border-color: #E4E7EC !important;
+}
+
+input[type="search"], .search-input, .table-search input, .filter-search input {
+  height: 44px !important;
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  border-color: #D7DFE9 !important;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(16,24,40,0.04) !important;
+}
+
+:root[data-theme="dark"] .search {
+  background: #111C32 !important;
+  border-color: #344766 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .search:hover { background: #13203A !important; border-color: #4B6285 !important; }
+:root[data-theme="dark"] .search:focus-within { border-color: #3B82F6 !important; box-shadow: 0 0 0 4px rgba(59,130,246,0.16) !important; }
+:root[data-theme="dark"] .search:focus-within svg { color: #60A5FA !important; }
