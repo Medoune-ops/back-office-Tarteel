@@ -4270,3 +4270,116 @@ tbody td {
 :root[data-theme="dark"] .gift-bulk-summary-row strong { color: #F8FAFC; }
 :root[data-theme="dark"] .gift-bulk-summary-row,
 :root[data-theme="dark"] .gift-bulk-actions { border-color: #24344F; }
+
+/* ===== Monétisation: Fonctions entre amis ===== */
+.friends-config-panel .panel-head.friends-config-head {
+  padding: 24px 24px 20px !important;
+  border-bottom: 1px solid #EAECF0 !important;
+}
+.friends-config-panel .toggle-list.friends-toggle-list {
+  padding: 8px 24px !important;
+  border-bottom: 1px solid #EAECF0 !important;
+}
+.friends-config-panel .toggle-row {
+  padding: 16px 0 !important;
+}
+.friends-config-panel .toggle-row + .toggle-row {
+  border-top: 1px solid #F2F4F7;
+}
+
+.friends-limits-form {
+  padding: 24px !important;
+}
+.friends-limits-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+}
+@media (min-width: 640px) {
+  .friends-limits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .friends-limits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .friends-limits-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.friends-limits-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.friends-limits-form .field > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #344054;
+  line-height: 1.4;
+  white-space: normal;
+}
+.friends-limits-form input,
+.friends-limits-form textarea,
+.friends-limits-form select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #D0D5DD;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #111827;
+  padding: 10px 12px;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.friends-limits-form input:focus,
+.friends-limits-form textarea:focus,
+.friends-limits-form select:focus {
+  outline: none !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 4px #EFF6FF !important;
+}
+
+.friends-beta-block {
+  margin-top: 24px;
+}
+.friends-beta-block .field > span {
+  margin-bottom: 2px;
+}
+.friends-beta-block textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.friends-actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #EAECF0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .friends-config-panel .panel-head.friends-config-head,
+:root[data-theme="dark"] .friends-config-panel .toggle-list.friends-toggle-list,
+:root[data-theme="dark"] .friends-config-panel .toggle-row + .toggle-row,
+:root[data-theme="dark"] .friends-actions {
+  border-color: #24344F !important;
+}
+:root[data-theme="dark"] .friends-limits-form .field > span { color: #D7E2F0; }
+:root[data-theme="dark"] .friends-limits-form input,
+:root[data-theme="dark"] .friends-limits-form textarea {
+  background: #101A2C !important;
+  border-color: #314766 !important;
+  color: #F8FAFC !important;
+}
+:root[data-theme="dark"] .friends-limits-form input:focus,
+:root[data-theme="dark"] .friends-limits-form textarea:focus {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.15) !important;
+}

@@ -447,14 +447,15 @@
         </div>
       </div>
       <div class="lower-row" style="grid-template-columns: 1fr;">
-        <div class="panel" id="friendsConfigPanel">
-          <div class="panel-head">
+        <div class="panel friends-config-panel" id="friendsConfigPanel">
+          <div class="panel-head friends-config-head">
             <div>
               <div class="panel-title">Fonctions entre amis</div>
               <div class="panel-title-sub">Amis, défis, réussites partagées et hadiths envoyés — appliqué dans l'app en 10 secondes, sans redéploiement</div>
             </div>
           </div>
-          <div class="toggle-list">
+
+          <div class="toggle-list friends-toggle-list">
             <div class="toggle-row">
               <div>
                 <div class="toggle-row-title">Fonctions entre amis actives</div>
@@ -470,14 +471,24 @@
               <button type="button" class="switch" id="challengeRewardsSwitch" aria-pressed="false" aria-label="Gemmes des défis" disabled><span class="switch-knob"></span></button>
             </div>
           </div>
-          <form id="friendsLimitsForm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; padding:16px 0 4px;">
-            <label class="field"><span>Gemmes du gagnant</span><input type="number" min="0" max="10000" name="challengeWinGems" required /></label>
-            <label class="field"><span>Gemmes objectif atteint</span><input type="number" min="0" max="10000" name="challengeCompleteGems" required /></label>
-            <label class="field"><span>Défis récompensés / semaine / personne</span><input type="number" min="0" max="100" name="challengeRewardedPerWeek" required /></label>
-            <label class="field"><span>Envois / jour (gratuit)</span><input type="number" min="0" max="1000" name="messagesPerDayFree" required /></label>
-            <label class="field"><span>Envois / jour (Premium)</span><input type="number" min="0" max="1000" name="messagesPerDayPremium" required /></label>
-            <label class="field" style="grid-column: 1 / -1;"><span>Comptes bêta (identifiants, un par ligne — vide = tout le monde)</span><textarea name="friendsBetaUserIds" rows="3"></textarea></label>
-            <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+
+          <form id="friendsLimitsForm" class="friends-limits-form">
+            <div class="friends-limits-grid">
+              <label class="field"><span>Gemmes du gagnant</span><input type="number" min="0" max="10000" name="challengeWinGems" required /></label>
+              <label class="field"><span>Gemmes objectif atteint</span><input type="number" min="0" max="10000" name="challengeCompleteGems" required /></label>
+              <label class="field"><span>Défis récompensés / semaine / personne</span><input type="number" min="0" max="100" name="challengeRewardedPerWeek" required /></label>
+              <label class="field"><span>Envois / jour (gratuit)</span><input type="number" min="0" max="1000" name="messagesPerDayFree" required /></label>
+              <label class="field"><span>Envois / jour (Premium)</span><input type="number" min="0" max="1000" name="messagesPerDayPremium" required /></label>
+            </div>
+
+            <div class="friends-beta-block">
+              <label class="field" for="friendsBetaUserIds">
+                <span>Comptes bêta (identifiants, un par ligne — vide = tout le monde)</span>
+                <textarea id="friendsBetaUserIds" name="friendsBetaUserIds" rows="4" placeholder="user_id_1&#10;user_id_2"></textarea>
+              </label>
+            </div>
+
+            <div class="friends-actions">
               <button type="submit" class="btn-edit" id="friendsLimitsSaveBtn" disabled>Enregistrer</button>
             </div>
           </form>
