@@ -4383,3 +4383,70 @@ tbody td {
   border-color: #3B82F6 !important;
   box-shadow: 0 0 0 4px rgba(59,130,246,0.15) !important;
 }
+
+/* Users list: restore normal gem/heart colors + improve avatars */
+.users .gem-val,
+#usersTableFull .gem-val {
+  background: rgba(56, 189, 248, 0.10) !important;
+  color: #38BDF8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.20) !important;
+}
+.users .gem-val svg,
+#usersTableFull .gem-val svg {
+  color: #38BDF8 !important;
+  fill: currentColor !important;
+}
+
+.users .hearts-val,
+#usersTableFull .hearts-val {
+  background: rgba(239, 68, 68, 0.08) !important;
+  color: #EF4444 !important;
+  border: 1px solid rgba(239, 68, 68, 0.18) !important;
+}
+.users .hearts-val svg,
+#usersTableFull .hearts-val svg {
+  color: #EF4444 !important;
+  fill: currentColor !important;
+}
+
+:root[data-theme="dark"] .users .gem-val,
+:root[data-theme="dark"] #usersTableFull .gem-val {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #7DD3FC !important;
+  border-color: rgba(125, 211, 252, 0.22) !important;
+}
+:root[data-theme="dark"] .users .gem-val svg,
+:root[data-theme="dark"] #usersTableFull .gem-val svg { color: #7DD3FC !important; }
+
+:root[data-theme="dark"] .users .hearts-val,
+:root[data-theme="dark"] #usersTableFull .hearts-val {
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #FCA5A5 !important;
+  border-color: rgba(252, 165, 165, 0.22) !important;
+}
+:root[data-theme="dark"] .users .hearts-val svg,
+:root[data-theme="dark"] #usersTableFull .hearts-val svg { color: #F87171 !important; }
+
+/* User avatars cleaner */
+.users .user-avatar,
+.users .avatar-small,
+.users .table-avatar,
+.users [class*="avatar"],
+#usersTableFull .user-avatar,
+#usersTableFull .avatar-small,
+#usersTableFull .table-avatar {
+  background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important;
+  color: #FFFFFF !important;
+  border: 2px solid #DBEAFE !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 2px rgba(37,99,235,0.15) !important;
+}
+:root[data-theme="dark"] .users .user-avatar,
+:root[data-theme="dark"] .users .avatar-small,
+:root[data-theme="dark"] .users .table-avatar,
+:root[data-theme="dark"] #usersTableFull .user-avatar,
+:root[data-theme="dark"] #usersTableFull .avatar-small,
+:root[data-theme="dark"] #usersTableFull .table-avatar {
+  border-color: #314766 !important;
+  box-shadow: none !important;
+}
