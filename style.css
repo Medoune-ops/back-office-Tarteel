@@ -3911,3 +3911,33 @@ tbody td {
   thead th, tbody td { padding: 14px 14px !important; }
   .table-foot, .pagination, .table-pagination { padding: 12px 14px !important; }
 }
+
+/* Users table badges: force blue/white */
+#usersTableFull .badge,
+#usersTableFull .status-badge,
+#usersTableFull .pill,
+#usersTableFull .status-pill,
+#usersTableFull .league-badge,
+.users-table-wrap .badge,
+.users-table-wrap .status-badge,
+.users-table-wrap .pill,
+.users-table-wrap .status-pill,
+.users-table-wrap .league-badge {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #DBEAFE !important;
+}
+:root[data-theme="dark"] #usersTableFull .badge,
+:root[data-theme="dark"] #usersTableFull .status-badge,
+:root[data-theme="dark"] #usersTableFull .pill,
+:root[data-theme="dark"] #usersTableFull .status-pill,
+:root[data-theme="dark"] #usersTableFull .league-badge,
+:root[data-theme="dark"] .users-table-wrap .badge,
+:root[data-theme="dark"] .users-table-wrap .status-badge,
+:root[data-theme="dark"] .users-table-wrap .pill,
+:root[data-theme="dark"] .users-table-wrap .status-pill,
+:root[data-theme="dark"] .users-table-wrap .league-badge {
+  background: rgba(59,130,246,0.14) !important;
+  color: #BFDBFE !important;
+  border-color: rgba(147,197,253,0.24) !important;
+}
