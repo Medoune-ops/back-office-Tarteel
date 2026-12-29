@@ -3941,3 +3941,135 @@ tbody td {
   color: #BFDBFE !important;
   border-color: rgba(147,197,253,0.24) !important;
 }
+
+/* ===== Utilisateurs: icons/badges blue & white only ===== */
+.users .xp-val,
+.users .streak-val,
+.users .gem-val,
+.users .hearts-val,
+.users .league-badge,
+.users .badge,
+.users .status-badge,
+.users .pill,
+.users .status-pill {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(147, 197, 253, 0.28) !important;
+}
+
+.users .xp-val,
+.users .xp-val-num,
+.users .xp-val-unit,
+.users .streak-val,
+.users .streak-val-num,
+.users .gem-val,
+.users .gem-val-num,
+.users .hearts-val { color: #DBEAFE !important; }
+
+.users .xp-val svg,
+.users .streak-val svg,
+.users .gem-val svg,
+.users .hearts-val svg,
+.users .league-badge svg,
+.users .badge svg,
+.users .status-badge svg,
+.users .pill svg,
+.users .status-pill svg,
+.users .action-btn svg,
+.users .btn-icon svg,
+.users .table-action svg,
+.users .icon-action svg,
+.users button.icon-action-btn svg {
+  color: #60A5FA !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* Secondary/inactive icons/text */
+.users .xp-val-unit,
+.users .user-email,
+.users td .muted { color: #93C5FD !important; }
+
+/* Avatars */
+.users .user-avatar,
+.users .avatar-small,
+.users .table-avatar,
+.users .avatar,
+.users [class*="avatar"] {
+  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(147, 197, 253, 0.35) !important;
+  box-shadow: none !important;
+}
+
+/* Actions */
+.users .action-btn,
+.users .btn-icon,
+.users .table-action,
+.users .icon-action,
+.users button.icon-action-btn,
+.users .action-view,
+.users .action-edit,
+.users .action-delete,
+.users .action-warn,
+.users .btn-view,
+.users .btn-edit-icon,
+.users .btn-delete {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #93C5FD !important;
+  border: 1px solid rgba(147, 197, 253, 0.24) !important;
+}
+.users .action-btn:hover,
+.users .btn-icon:hover,
+.users .table-action:hover,
+.users .icon-action:hover,
+.users button.icon-action-btn:hover {
+  background: rgba(59, 130, 246, 0.24) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(147, 197, 253, 0.45) !important;
+}
+.users .action-btn:hover svg,
+.users .btn-icon:hover svg,
+.users .table-action:hover svg,
+.users .icon-action:hover svg,
+.users button.icon-action-btn:hover svg {
+  color: #FFFFFF !important;
+}
+
+/* Rows hover */
+.users tbody tr:hover td {
+  background: #16243C !important;
+}
+
+/* Status dot/indicator if present */
+.users .dot, .users .status-dot, .users [class*="dot"] {
+  background: #60A5FA !important;
+  box-shadow: none !important;
+}
+
+/* Light mode fallback keep blue/white spirit */
+:root:not([data-theme="dark"]) .users .xp-val,
+:root:not([data-theme="dark"]) .users .streak-val,
+:root:not([data-theme="dark"]) .users .gem-val,
+:root:not([data-theme="dark"]) .users .hearts-val,
+:root:not([data-theme="dark"]) .users .league-badge,
+:root:not([data-theme="dark"]) .users .badge,
+:root:not([data-theme="dark"]) .users .status-badge,
+:root:not([data-theme="dark"]) .users .pill,
+:root:not([data-theme="dark"]) .users .status-pill {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border-color: #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users .xp-val svg,
+:root:not([data-theme="dark"]) .users .streak-val svg,
+:root:not([data-theme="dark"]) .users .gem-val svg,
+:root:not([data-theme="dark"]) .users .hearts-val svg,
+:root:not([data-theme="dark"]) .users .action-btn svg,
+:root:not([data-theme="dark"]) .users .badge svg { color: #2563EB !important; }
+:root:not([data-theme="dark"]) .users .action-btn,
+:root:not([data-theme="dark"]) .users .btn-icon,
+:root:not([data-theme="dark"]) .users button.icon-action-btn {
+  background: #EFF6FF !important; color: #2563EB !important; border-color: #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users tbody tr:hover td { background: #F8FAFF !important; }
