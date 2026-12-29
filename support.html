@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0F172A">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Tarteel Back Office — suivi des conversations support et réponses aux utilisateurs.">
 <title>Support — Tarteel Back Office</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <script>
   (function () {
     try {
@@ -33,7 +33,7 @@
 
 <div class="app">
   <!-- SIDEBAR -->
-  <aside class="sidebar" aria-label="Navigation principale">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
     <div class="brand">
       <div class="brand-mark"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
       <div>
@@ -86,6 +86,7 @@
       Dernière synchro il y a 2 min
     </div>
   </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
   <!-- MAIN -->
   <div class="main">
@@ -169,7 +170,8 @@
     <section class="page" id="page-support" aria-labelledby="page-support-title">
       <div class="page-head">
         <div>
-          <p class="page-eyebrow" aria-hidden="true">Relation utilisateurs</p>
+          <p class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span class="breadcrumb-current">Support</span></p>
+        <p class="page-eyebrow" aria-hidden="true">Relation utilisateurs</p>
           <h1 class="page-title" id="page-support-title">Support</h1>
           <p class="page-sub">Suivez les messages reçus depuis l'application et répondez avec clarté.</p>
         </div>

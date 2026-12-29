@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <script>
   (function () {
     try {
@@ -23,56 +23,54 @@
 </script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="login-page">
 
 <div class="mesh" aria-hidden="true"></div>
 <div class="geo-texture" aria-hidden="true"></div>
 
-<a class="skip-link" href="#main-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:1000;" onfocus="this.style.left='16px';this.style.top='16px';this.style.width='auto';this.style.height='auto';this.style.padding='10px 14px';this.style.background='var(--surface,#111)';this.style.color='var(--text,#fff)';this.style.borderRadius='8px';" onblur="this.style.left='-9999px';this.style.top='auto';this.style.width='1px';this.style.height='1px';this.style.padding='0';">Aller au contenu principal</a>
+<a class="skip-link" href="#main-content">Aller au contenu principal</a>
 
 <main class="login-screen" id="main-content">
   <section class="login-card" aria-labelledby="login-title">
     <div class="login-brand">
-      <div class="brand-mark" style="width:44px; height:44px;"><img src="assets/tarteel-icon.png" alt="Tarteel" /></div>
-      <div>
-        <p class="brand-name" style="font-size:19px; margin:0;">Tarteel</p>
-        <p class="brand-sub" style="margin:0;">Back Office</p>
+      <div class="brand-mark" aria-hidden="true"><img src="assets/tarteel-icon.png" alt="" /></div>
+      <div class="login-brand-text">
+        <p class="brand-name">Tarteel</p>
+        <p class="brand-sub">Back office</p>
       </div>
     </div>
 
     <div class="login-head">
-      <p class="page-eyebrow" aria-hidden="true">Accès sécurisé</p>
       <h1 id="login-title">Connexion à l’équipe</h1>
-      <p>Accédez à votre espace d’administration avec les identifiants transmis par l’administrateur.</p>
+      <p>Connectez-vous pour accéder à l’espace d’administration.</p>
     </div>
 
     <form id="loginForm" class="login-form" novalidate>
-      <label for="loginEmail">
+      <label class="field-label" for="loginEmail">
         Adresse email
-        <input type="email" id="loginEmail" name="email" autocomplete="email" spellcheck="false" autocapitalize="none" placeholder="prenom@tarteel.app…" required aria-describedby="loginError" />
+        <input type="email" id="loginEmail" name="email" autocomplete="email" spellcheck="false" autocapitalize="none" placeholder="prenom@tarteel.app" required autofocus aria-describedby="loginError" />
       </label>
-      <label for="loginPassword">
+
+      <label class="field-label" for="loginPassword">
         Mot de passe
         <div class="password-field">
-          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Votre mot de passe…" required aria-describedby="loginError" />
-          <button type="button" class="password-toggle-btn" data-target="loginPassword" title="Afficher ou masquer le mot de passe" aria-label="Afficher ou masquer le mot de passe">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Votre mot de passe" required aria-describedby="loginError" />
+          <button type="button" class="password-toggle-btn" data-target="loginPassword" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
+            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.58 10.58a2 2 0 1 0 2.83 2.83"/><path d="M9.88 5.09A9.77 9.77 0 0 1 12 4.9c7 0 11 7.1 11 7.1a16.29 16.29 0 0 1-3.06 4.27M6.61 6.61A16.84 16.84 0 0 0 1 12s4 7.1 11 7.1a9.77 9.77 0 0 0 5.39-1.61"/></svg>
           </button>
         </div>
       </label>
 
-      <div class="login-error" id="loginError" role="alert" aria-live="assertive" hidden>
-        Email ou mot de passe incorrect. Vérifiez les identifiants transmis par votre administrateur.
-      </div>
+      <p class="login-error" id="loginError" role="alert" aria-live="assertive" aria-atomic="true" hidden>Impossible de vous connecter. Vérifiez vos identifiants et réessayez.</p>
 
-      <button type="submit" class="btn-edit" style="padding:12px;">
-        Se connecter
+      <button type="submit" class="btn-edit login-submit" id="loginSubmitBtn">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <span class="btn-label">Se connecter</span>
       </button>
     </form>
 
-    <p class="login-foot">
-      Pas encore d’identifiants&nbsp;? Seul un administrateur peut créer votre compte et vous les transmettre — il n’y a pas d’auto-inscription.
-    </p>
+    <p class="login-foot">Accès réservé aux membres autorisés de l’équipe Tarteel.</p>
   </section>
 </main>
 
@@ -84,6 +82,5 @@
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="app.js"></script>
-
 </body>
 </html>

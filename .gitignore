@@ -24,3 +24,6 @@ dist/
 build/
 coverage/
 *.tsbuildinfo
+
+# Local backend folder (not part of this static frontend repo)
+backoffice/
