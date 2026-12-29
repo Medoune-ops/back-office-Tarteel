@@ -13772,3 +13772,57 @@ tbody td {
     width: 100%;
   }
 }
+
+/* ===== Dark mode structure parity ===== */
+:root[data-theme="dark"] .page-content { background: #0C1628 !important; }
+:root[data-theme="dark"] .panel-head {
+  background: transparent !important;
+  border-bottom: 1px solid #24344F !important;
+}
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .settings-card,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .kpi {
+  background: #121D31 !important;
+  border: 1px solid #24344F !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.18) !important;
+}
+:root[data-theme="dark"] .kpi-row { gap: 20px !important; }
+:root[data-theme="dark"] .table-wrap { overflow: hidden; }
+:root[data-theme="dark"] thead th {
+  background: #101A2C !important;
+  color: #B9C9DD !important;
+  font-weight: 600 !important;
+}
+:root[data-theme="dark"] tbody td { color: #DCE7F5 !important; }
+:root[data-theme="dark"] tbody tr:hover td { background: #17243A !important; }
+:root[data-theme="dark"] .search,
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: #101A2C !important;
+  border-color: #2F4463 !important;
+}
+:root[data-theme="dark"] .search:focus-within,
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.16) !important;
+}
+:root[data-theme="dark"] .btn-secondary,
+:root[data-theme="dark"] .btn-outline,
+:root[data-theme="dark"] .filter-btn,
+:root[data-theme="dark"] .btn-filter,
+:root[data-theme="dark"] .btn-edit-outline {
+  background: #17243A !important;
+  color: #E6EEF8 !important;
+  border-color: #334A69 !important;
+}
+:root[data-theme="dark"] .page-title { color: #F8FAFC !important; }
+:root[data-theme="dark"] .page-sub,
+:root[data-theme="dark"] .panel-title-sub,
+:root[data-theme="dark"] .breadcrumb { color: #9FB0C7 !important; }
