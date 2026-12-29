@@ -198,64 +198,92 @@
         </div>
 
         <div class="gift-bulk-form">
-          <div class="gift-bulk-row">
-            <span class="gift-bulk-label">1. Cible</span>
-            <div class="range-toggle" id="giftTargetMode">
-              <button type="button" data-mode="segment" class="active">Segment</button>
-              <button type="button" data-mode="selection">Sélection manuelle</button>
+          <div class="gift-bulk-layout">
+            <div class="gift-bulk-fields">
+              <div class="gift-bulk-row">
+                <span class="gift-bulk-label">1. Cible</span>
+                <div class="gift-bulk-control">
+                  <div class="range-toggle" id="giftTargetMode">
+                    <button type="button" data-mode="segment" class="active">Segment</button>
+                    <button type="button" data-mode="selection">Sélection manuelle</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gift-bulk-row" id="giftSegmentRow">
+                <span class="gift-bulk-label">Segment</span>
+                <div class="gift-bulk-control gift-bulk-control-split">
+                  <div class="range-toggle" id="giftSegmentToggle">
+                    <button type="button" data-segment="all" class="active">Tous les utilisateurs</button>
+                    <button type="button" data-segment="premium">Premium</button>
+                    <button type="button" data-segment="free">Gratuit</button>
+                    <button type="button" data-segment="banned">Bannis</button>
+                  </div>
+                  <span class="gift-bulk-count" id="giftSegmentCount">— utilisateurs concernés</span>
+                </div>
+              </div>
+
+              <div class="gift-bulk-row" id="giftSelectionRow" style="display:none;">
+                <span class="gift-bulk-label">Sélection</span>
+                <div class="gift-bulk-control gift-bulk-control-split">
+                  <span class="gift-bulk-count" id="giftSelectionCount">0 utilisateur(s) sélectionné(s)</span>
+                </div>
+              </div>
+
+              <div class="gift-bulk-row">
+                <span class="gift-bulk-label">2. Cadeau</span>
+                <div class="gift-bulk-control">
+                  <div class="range-toggle" id="giftKindToggle">
+                    <button type="button" data-kind="hearts" class="active">Cœurs</button>
+                    <button type="button" data-kind="gems">Gemmes</button>
+                    <button type="button" data-kind="premium">Premium</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gift-bulk-row" id="giftAmountRowHearts">
+                <span class="gift-bulk-label">Quantité</span>
+                <div class="gift-bulk-control gift-bulk-control-inline">
+                  <input type="number" id="giftAmountHearts" min="1" max="5" value="1" style="width:120px;" aria-label="Nombre de cœurs à offrir" />
+                  <span class="gift-bulk-unit">cœur(s), max 5 au total par utilisateur</span>
+                </div>
+              </div>
+
+              <div class="gift-bulk-row" id="giftAmountRowGems" style="display:none;">
+                <span class="gift-bulk-label">Quantité</span>
+                <div class="gift-bulk-control gift-bulk-control-inline">
+                  <input type="number" id="giftAmountGems" min="1" step="10" value="100" style="width:120px;" aria-label="Nombre de gemmes à offrir" />
+                  <span class="gift-bulk-unit"><svg class="icon-inline icon-gem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M6.02473 4.2682C6.48453 3.6704 6.71453 3.3715 7.09173 3.1857C7.46883 3 7.84603 3 8.60023 3H15.4002C16.1544 3 16.5316 3 16.9087 3.1857C17.2859 3.3715 17.5159 3.6704 17.9757 4.2682L21.0247 8.2318C21.4842 8.8292 21.7145 9.1286 21.7073 9.4943C21.7002 9.86 21.4588 10.1497 20.9759 10.7292L13.4086 19.8099C12.7447 20.6066 12.4127 21.005 12.0002 21.005C11.5877 21.005 11.2557 20.6066 10.5918 19.8099L3.02453 10.7292C2.54163 10.1497 2.30023 9.86 2.29313 9.4943C2.28593 9.1286 2.51583 8.8298 2.97523 8.2324L6.02473 4.2682Z" opacity=".5"/><path fill="currentColor" d="M15.5627 3L16.6242 8.72266H21.3918C21.6056 9.02643 21.7121 9.24451 21.7072 9.49414C21.7025 9.73511 21.5961 9.94302 21.3859 10.2227H16.5343L13.0695 20.2109C12.6175 20.7395 12.3361 21.0049 12.0002 21.0049C11.6639 21.0048 11.3827 20.7386 10.9298 20.209L7.46598 10.2227H2.61539C2.40507 9.9429 2.29781 9.73518 2.29313 9.49414C2.28826 9.24445 2.39475 9.02638 2.60856 8.72266H7.37614L8.43668 3H9.94938C9.94933 3.04508 9.94617 3.0908 9.93766 3.13672L8.90153 8.72266H15.0978L14.0627 3.13672C14.0541 3.0908 14.051 3.04508 14.0509 3H15.5627ZM12.0002 18.7139L14.9445 10.2227H9.05485L12.0002 18.7139Z"/></g></svg> gemmes par utilisateur</span>
+                </div>
+              </div>
+
+              <div class="gift-bulk-row" id="giftAmountRowPremium" style="display:none;">
+                <span class="gift-bulk-label">Durée</span>
+                <div class="gift-bulk-control gift-bulk-control-inline">
+                  <select id="giftAmountPremium" style="width:180px;" aria-label="Durée de l'abonnement Premium offert">
+                    <option value="7">7 jours</option>
+                    <option value="30">1 mois</option>
+                    <option value="90">3 mois</option>
+                    <option value="365">1 an</option>
+                    <option value="lifetime">À vie</option>
+                  </select>
+                </div>
+              </div>
             </div>
+
+            <aside class="gift-bulk-summary" aria-label="Aperçu du cadeau groupé">
+              <div class="gift-bulk-summary-title">Aperçu</div>
+              <div class="gift-bulk-summary-row"><span>Cible</span><strong id="giftSummaryTarget">Segment</strong></div>
+              <div class="gift-bulk-summary-row"><span>Segment</span><strong id="giftSummarySegment">Tous les utilisateurs</strong></div>
+              <div class="gift-bulk-summary-row"><span>Cadeau</span><strong id="giftSummaryKind">Cœurs</strong></div>
+              <div class="gift-bulk-summary-row"><span>Quantité / durée</span><strong id="giftSummaryAmount">1 cœur</strong></div>
+              <p class="gift-bulk-summary-note">Vérifiez la cible avant l’envoi. L’action s’applique aux utilisateurs concernés.</p>
+            </aside>
           </div>
 
-          <div class="gift-bulk-row" id="giftSegmentRow">
-            <span class="gift-bulk-label">Segment</span>
-            <div class="range-toggle" id="giftSegmentToggle">
-              <button type="button" data-segment="all" class="active">Tous les utilisateurs</button>
-              <button type="button" data-segment="premium">Premium</button>
-              <button type="button" data-segment="free">Gratuit</button>
-              <button type="button" data-segment="banned">Bannis</button>
-            </div>
-            <span class="gift-bulk-count" id="giftSegmentCount">— utilisateurs concernés</span>
-          </div>
-
-          <div class="gift-bulk-row" id="giftSelectionRow" style="display:none;">
-            <span class="gift-bulk-label">Sélection</span>
-            <span class="gift-bulk-count" id="giftSelectionCount">0 utilisateur(s) sélectionné(s)</span>
-          </div>
-
-          <div class="gift-bulk-row">
-            <span class="gift-bulk-label">2. Cadeau</span>
-            <div class="range-toggle" id="giftKindToggle">
-              <button type="button" data-kind="hearts" class="active">Cœurs</button>
-              <button type="button" data-kind="gems">Gemmes</button>
-              <button type="button" data-kind="premium">Premium</button>
-            </div>
-          </div>
-
-          <div class="gift-bulk-row" id="giftAmountRowHearts">
-            <span class="gift-bulk-label">Quantité</span>
-            <input type="number" id="giftAmountHearts" min="1" max="5" value="1" style="width:100px;" aria-label="Nombre de cœurs à offrir" />
-            <span class="gift-bulk-unit">cœur(s), max 5 au total par utilisateur</span>
-          </div>
-
-          <div class="gift-bulk-row" id="giftAmountRowGems" style="display:none;">
-            <span class="gift-bulk-label">Quantité</span>
-            <input type="number" id="giftAmountGems" min="1" step="10" value="100" style="width:100px;" aria-label="Nombre de gemmes à offrir" />
-            <span class="gift-bulk-unit"><svg class="icon-inline icon-gem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M6.02473 4.2682C6.48453 3.6704 6.71453 3.3715 7.09173 3.1857C7.46883 3 7.84603 3 8.60023 3H15.4002C16.1544 3 16.5316 3 16.9087 3.1857C17.2859 3.3715 17.5159 3.6704 17.9757 4.2682L21.0247 8.2318C21.4842 8.8292 21.7145 9.1286 21.7073 9.4943C21.7002 9.86 21.4588 10.1497 20.9759 10.7292L13.4086 19.8099C12.7447 20.6066 12.4127 21.005 12.0002 21.005C11.5877 21.005 11.2557 20.6066 10.5918 19.8099L3.02453 10.7292C2.54163 10.1497 2.30023 9.86 2.29313 9.4943C2.28593 9.1286 2.51583 8.8298 2.97523 8.2324L6.02473 4.2682Z" opacity=".5"/><path fill="currentColor" d="M15.5627 3L16.6242 8.72266H21.3918C21.6056 9.02643 21.7121 9.24451 21.7072 9.49414C21.7025 9.73511 21.5961 9.94302 21.3859 10.2227H16.5343L13.0695 20.2109C12.6175 20.7395 12.3361 21.0049 12.0002 21.0049C11.6639 21.0048 11.3827 20.7386 10.9298 20.209L7.46598 10.2227H2.61539C2.40507 9.9429 2.29781 9.73518 2.29313 9.49414C2.28826 9.24445 2.39475 9.02638 2.60856 8.72266H7.37614L8.43668 3H9.94938C9.94933 3.04508 9.94617 3.0908 9.93766 3.13672L8.90153 8.72266H15.0978L14.0627 3.13672C14.0541 3.0908 14.051 3.04508 14.0509 3H15.5627ZM12.0002 18.7139L14.9445 10.2227H9.05485L12.0002 18.7139Z"/></g></svg> gemmes par utilisateur</span>
-          </div>
-
-          <div class="gift-bulk-row" id="giftAmountRowPremium" style="display:none;">
-            <span class="gift-bulk-label">Durée</span>
-            <select id="giftAmountPremium" style="width:160px;" aria-label="Durée de l'abonnement Premium offert">
-              <option value="7">7 jours</option>
-              <option value="30">1 mois</option>
-              <option value="90">3 mois</option>
-              <option value="365">1 an</option>
-              <option value="lifetime">À vie</option>
-            </select>
-          </div>
-
-          <div class="gift-bulk-row">
-            <button type="button" class="btn-edit" id="giftBulkSendBtn" style="width:auto; padding:10px 20px;">
+          <div class="gift-bulk-actions">
+            <p class="gift-bulk-actions-note">Le cadeau sera envoyé aux utilisateurs correspondant à la cible sélectionnée.</p>
+            <button type="button" class="btn-edit" id="giftBulkSendBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6"/><path d="M12 8c-1.5-4-6-4-6-1.5S9 8 12 8Zm0 0c1.5-4 6-4 6-1.5S15 8 12 8Z"/></svg>
               Envoyer le cadeau
             </button>

@@ -3941,3 +3941,445 @@ tbody td {
   color: #BFDBFE !important;
   border-color: rgba(147,197,253,0.24) !important;
 }
+
+/* ===== Utilisateurs: icons/badges blue & white only ===== */
+.users .xp-val,
+.users .streak-val,
+.users .gem-val,
+.users .hearts-val,
+.users .league-badge,
+.users .badge,
+.users .status-badge,
+.users .pill,
+.users .status-pill {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(147, 197, 253, 0.28) !important;
+}
+
+.users .xp-val,
+.users .xp-val-num,
+.users .xp-val-unit,
+.users .streak-val,
+.users .streak-val-num,
+.users .gem-val,
+.users .gem-val-num,
+.users .hearts-val { color: #DBEAFE !important; }
+
+.users .xp-val svg,
+.users .streak-val svg,
+.users .gem-val svg,
+.users .hearts-val svg,
+.users .league-badge svg,
+.users .badge svg,
+.users .status-badge svg,
+.users .pill svg,
+.users .status-pill svg,
+.users .action-btn svg,
+.users .btn-icon svg,
+.users .table-action svg,
+.users .icon-action svg,
+.users button.icon-action-btn svg {
+  color: #60A5FA !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* Secondary/inactive icons/text */
+.users .xp-val-unit,
+.users .user-email,
+.users td .muted { color: #93C5FD !important; }
+
+/* Avatars */
+.users .user-avatar,
+.users .avatar-small,
+.users .table-avatar,
+.users .avatar,
+.users [class*="avatar"] {
+  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(147, 197, 253, 0.35) !important;
+  box-shadow: none !important;
+}
+
+/* Actions */
+.users .action-btn,
+.users .btn-icon,
+.users .table-action,
+.users .icon-action,
+.users button.icon-action-btn,
+.users .action-view,
+.users .action-edit,
+.users .action-delete,
+.users .action-warn,
+.users .btn-view,
+.users .btn-edit-icon,
+.users .btn-delete {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #93C5FD !important;
+  border: 1px solid rgba(147, 197, 253, 0.24) !important;
+}
+.users .action-btn:hover,
+.users .btn-icon:hover,
+.users .table-action:hover,
+.users .icon-action:hover,
+.users button.icon-action-btn:hover {
+  background: rgba(59, 130, 246, 0.24) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(147, 197, 253, 0.45) !important;
+}
+.users .action-btn:hover svg,
+.users .btn-icon:hover svg,
+.users .table-action:hover svg,
+.users .icon-action:hover svg,
+.users button.icon-action-btn:hover svg {
+  color: #FFFFFF !important;
+}
+
+/* Rows hover */
+.users tbody tr:hover td {
+  background: #16243C !important;
+}
+
+/* Status dot/indicator if present */
+.users .dot, .users .status-dot, .users [class*="dot"] {
+  background: #60A5FA !important;
+  box-shadow: none !important;
+}
+
+/* Light mode fallback keep blue/white spirit */
+:root:not([data-theme="dark"]) .users .xp-val,
+:root:not([data-theme="dark"]) .users .streak-val,
+:root:not([data-theme="dark"]) .users .gem-val,
+:root:not([data-theme="dark"]) .users .hearts-val,
+:root:not([data-theme="dark"]) .users .league-badge,
+:root:not([data-theme="dark"]) .users .badge,
+:root:not([data-theme="dark"]) .users .status-badge,
+:root:not([data-theme="dark"]) .users .pill,
+:root:not([data-theme="dark"]) .users .status-pill {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border-color: #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users .xp-val svg,
+:root:not([data-theme="dark"]) .users .streak-val svg,
+:root:not([data-theme="dark"]) .users .gem-val svg,
+:root:not([data-theme="dark"]) .users .hearts-val svg,
+:root:not([data-theme="dark"]) .users .action-btn svg,
+:root:not([data-theme="dark"]) .users .badge svg { color: #2563EB !important; }
+:root:not([data-theme="dark"]) .users .action-btn,
+:root:not([data-theme="dark"]) .users .btn-icon,
+:root:not([data-theme="dark"]) .users button.icon-action-btn {
+  background: #EFF6FF !important; color: #2563EB !important; border-color: #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users tbody tr:hover td { background: #F8FAFF !important; }
+
+/* Users list light mode: blue/white only (stronger) */
+:root:not([data-theme="dark"]) .users .xp-val,
+:root:not([data-theme="dark"]) .users .streak-val,
+:root:not([data-theme="dark"]) .users .gem-val,
+:root:not([data-theme="dark"]) .users .hearts-val,
+:root:not([data-theme="dark"]) .users .league-badge,
+:root:not([data-theme="dark"]) .users .badge,
+:root:not([data-theme="dark"]) .users .status-badge,
+:root:not([data-theme="dark"]) .users .pill,
+:root:not([data-theme="dark"]) .users .status-pill {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users .xp-val svg,
+:root:not([data-theme="dark"]) .users .streak-val svg,
+:root:not([data-theme="dark"]) .users .gem-val svg,
+:root:not([data-theme="dark"]) .users .hearts-val svg,
+:root:not([data-theme="dark"]) .users .league-badge svg,
+:root:not([data-theme="dark"]) .users .badge svg,
+:root:not([data-theme="dark"]) .users .status-badge svg,
+:root:not([data-theme="dark"]) .users .pill svg,
+:root:not([data-theme="dark"]) .users .status-pill svg,
+:root:not([data-theme="dark"]) .users .action-btn svg,
+:root:not([data-theme="dark"]) .users .btn-icon svg,
+:root:not([data-theme="dark"]) .users button.icon-action-btn svg {
+  color: #2563EB !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+:root:not([data-theme="dark"]) .users .action-btn,
+:root:not([data-theme="dark"]) .users .btn-icon,
+:root:not([data-theme="dark"]) .users .table-action,
+:root:not([data-theme="dark"]) .users .icon-action,
+:root:not([data-theme="dark"]) .users button.icon-action-btn {
+  background: #EFF6FF !important;
+  color: #2563EB !important;
+  border: 1px solid #BFDBFE !important;
+}
+:root:not([data-theme="dark"]) .users .action-btn:hover,
+:root:not([data-theme="dark"]) .users .btn-icon:hover,
+:root:not([data-theme="dark"]) .users button.icon-action-btn:hover {
+  background: #DBEAFE !important;
+  color: #1D4ED8 !important;
+}
+:root:not([data-theme="dark"]) .users .user-avatar,
+:root:not([data-theme="dark"]) .users .avatar-small,
+:root:not([data-theme="dark"]) .users .table-avatar,
+:root:not([data-theme="dark"]) .users [class*="avatar"] {
+  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #BFDBFE !important;
+}
+
+/* ===== Cadeau groupé layout ===== */
+.gift-bulk-form {
+  padding: 24px 24px 20px;
+}
+.gift-bulk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+.gift-bulk-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.gift-bulk-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.gift-bulk-label {
+  padding-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #344054;
+}
+.gift-bulk-control {
+  min-width: 0;
+}
+.gift-bulk-control-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.gift-bulk-control-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gift-bulk-count {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #DBEAFE;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gift-bulk-unit {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.gift-bulk-summary {
+  background: #F8FAFC;
+  border: 1px solid #E4E7EC;
+  border-radius: 14px;
+  padding: 20px;
+}
+.gift-bulk-summary-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 14px;
+}
+.gift-bulk-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #EAECF0;
+  font-size: 13px;
+}
+.gift-bulk-summary-row:last-of-type { border-bottom: none; }
+.gift-bulk-summary-row span { color: #667085; }
+.gift-bulk-summary-row strong { color: #111827; text-align: right; }
+.gift-bulk-summary-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #667085;
+}
+
+.gift-bulk-actions {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #EAECF0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.gift-bulk-actions-note {
+  margin: 0;
+  font-size: 13px;
+  color: #667085;
+}
+#giftBulkSendBtn { width: auto !important; min-width: 180px; }
+
+@media (max-width: 1100px) {
+  .gift-bulk-layout { grid-template-columns: 1fr; }
+  .gift-bulk-summary { order: 2; }
+}
+@media (max-width: 760px) {
+  .gift-bulk-row { grid-template-columns: 1fr; gap: 8px; }
+  .gift-bulk-label { padding-top: 0; }
+  .gift-bulk-control-split { justify-content: flex-start; }
+  .gift-bulk-count { margin-left: 0; }
+  .gift-bulk-actions { flex-direction: column; align-items: stretch; }
+  #giftBulkSendBtn { width: 100% !important; }
+  .gift-bulk-form { padding: 18px; }
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .gift-bulk-label { color: #D7E2F0; }
+:root[data-theme="dark"] .gift-bulk-unit,
+:root[data-theme="dark"] .gift-bulk-actions-note,
+:root[data-theme="dark"] .gift-bulk-summary-note,
+:root[data-theme="dark"] .gift-bulk-summary-row span { color: #9FB0C7; }
+:root[data-theme="dark"] .gift-bulk-count {
+  background: rgba(59,130,246,0.14);
+  color: #93C5FD;
+  border-color: rgba(147,197,253,0.24);
+}
+:root[data-theme="dark"] .gift-bulk-summary {
+  background: #101A2C;
+  border-color: #24344F;
+}
+:root[data-theme="dark"] .gift-bulk-summary-title,
+:root[data-theme="dark"] .gift-bulk-summary-row strong { color: #F8FAFC; }
+:root[data-theme="dark"] .gift-bulk-summary-row,
+:root[data-theme="dark"] .gift-bulk-actions { border-color: #24344F; }
+
+/* ===== Monétisation: Fonctions entre amis ===== */
+.friends-config-panel .panel-head.friends-config-head {
+  padding: 24px 24px 20px !important;
+  border-bottom: 1px solid #EAECF0 !important;
+}
+.friends-config-panel .toggle-list.friends-toggle-list {
+  padding: 8px 24px !important;
+  border-bottom: 1px solid #EAECF0 !important;
+}
+.friends-config-panel .toggle-row {
+  padding: 16px 0 !important;
+}
+.friends-config-panel .toggle-row + .toggle-row {
+  border-top: 1px solid #F2F4F7;
+}
+
+.friends-limits-form {
+  padding: 24px !important;
+}
+.friends-limits-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+}
+@media (min-width: 640px) {
+  .friends-limits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .friends-limits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .friends-limits-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.friends-limits-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.friends-limits-form .field > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #344054;
+  line-height: 1.4;
+  white-space: normal;
+}
+.friends-limits-form input,
+.friends-limits-form textarea,
+.friends-limits-form select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #D0D5DD;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #111827;
+  padding: 10px 12px;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.friends-limits-form input:focus,
+.friends-limits-form textarea:focus,
+.friends-limits-form select:focus {
+  outline: none !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 4px #EFF6FF !important;
+}
+
+.friends-beta-block {
+  margin-top: 24px;
+}
+.friends-beta-block .field > span {
+  margin-bottom: 2px;
+}
+.friends-beta-block textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.friends-actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #EAECF0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .friends-config-panel .panel-head.friends-config-head,
+:root[data-theme="dark"] .friends-config-panel .toggle-list.friends-toggle-list,
+:root[data-theme="dark"] .friends-config-panel .toggle-row + .toggle-row,
+:root[data-theme="dark"] .friends-actions {
+  border-color: #24344F !important;
+}
+:root[data-theme="dark"] .friends-limits-form .field > span { color: #D7E2F0; }
+:root[data-theme="dark"] .friends-limits-form input,
+:root[data-theme="dark"] .friends-limits-form textarea {
+  background: #101A2C !important;
+  border-color: #314766 !important;
+  color: #F8FAFC !important;
+}
+:root[data-theme="dark"] .friends-limits-form input:focus,
+:root[data-theme="dark"] .friends-limits-form textarea:focus {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.15) !important;
+}

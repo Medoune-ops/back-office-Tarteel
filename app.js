@@ -3002,3 +3002,44 @@ if (friendsEnabledSwitch) {
       list.innerHTML = `<div class="content-meta" style="padding:8px 0;">Erreur de chargement : ${e?.message || e}</div>`;
     });
 })();
+
+// ---------- Cadeau groupé: aperçu UI (sans toucher la logique d'envoi) ----------
+(function syncGiftSummary() {
+  const byId = (id) => document.getElementById(id);
+  const targetMode = byId('giftTargetMode');
+  const segmentToggle = byId('giftSegmentToggle');
+  const kindToggle = byId('giftKindToggle');
+  const hearts = byId('giftAmountHearts');
+  const gems = byId('giftAmountGems');
+  const premium = byId('giftAmountPremium');
+  const outTarget = byId('giftSummaryTarget');
+  const outSegment = byId('giftSummarySegment');
+  const outKind = byId('giftSummaryKind');
+  const outAmount = byId('giftSummaryAmount');
+  if (!targetMode || !outTarget) return;
+
+  const activeText = (root) => root?.querySelector('button.active')?.textContent?.trim() || '—';
+  const premiumLabel = () => {
+    const v = premium?.value;
+    const map = { '7': '7 jours', '30': '1 mois', '90': '3 mois', '365': '1 an', 'lifetime': 'À vie' };
+    return map[v] || v || '—';
+  };
+  const update = () => {
+    outTarget.textContent = activeText(targetMode);
+    outSegment.textContent = activeText(segmentToggle);
+    outKind.textContent = activeText(kindToggle);
+    const kind = kindToggle?.querySelector('button.active')?.dataset?.kind;
+    if (kind === 'gems') outAmount.textContent = `${gems?.value || 0} gemme(s)`;
+    else if (kind === 'premium') outAmount.textContent = premiumLabel();
+    else outAmount.textContent = `${hearts?.value || 0} cœur(s)`;
+  };
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#giftTargetMode, #giftSegmentToggle, #giftKindToggle')) {
+      setTimeout(update, 0);
+    }
+  });
+  [hearts, gems, premium].forEach((el) => el?.addEventListener('input', update));
+  [hearts, gems, premium].forEach((el) => el?.addEventListener('change', update));
+  update();
+})();
