@@ -177,7 +177,8 @@ if (loginForm) {
 
   const showLoginError = (message) => {
     if (!loginError) return;
-    loginError.textContent = message;
+    const textEl = loginError.querySelector('.login-error-text') || loginError;
+    textEl.textContent = message;
     loginError.hidden = false;
   };
 
