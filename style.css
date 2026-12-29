@@ -2988,3 +2988,135 @@ input:focus, select:focus, textarea:focus {
 body.login-page .field-input { height: 48px !important; min-height: 48px !important; border-radius: 10px !important; }
 body.login-page .login-submit { height: 48px !important; min-height: 48px !important; border-radius: 10px !important; }
 body.login-page .password-toggle-btn { width: 36px !important; height: 36px !important; }
+
+/* ===== Visual polish pass (icons, colors, consistency) ===== */
+:root {
+  --blue-50: #EFF6FF;
+  --blue-100: #DBEAFE;
+  --blue-500: #3B82F6;
+  --blue-600: #2563EB;
+  --blue-700: #1D4ED8;
+  --blue-900: #1E3A8A;
+  --text-main: #111827;
+  --text-soft: #6B7280;
+  --line: #E5E7EB;
+  --surface-soft: #F9FAFB;
+}
+
+/* Icons */
+svg { flex-shrink: 0; }
+.nav-item svg {
+  width: 18px !important;
+  height: 18px !important;
+  opacity: 1 !important;
+}
+.icon-btn svg,
+.mobile-menu-btn svg,
+.search svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.action-btn svg, .btn-icon svg, .table-action svg, .icon-action svg, button.icon-action-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+.icon-btn, .mobile-menu-btn {
+  color: #667085 !important;
+}
+.icon-btn:hover, .mobile-menu-btn:hover {
+  color: #2563EB !important;
+  background: #F8FAFF !important;
+}
+
+/* Sidebar polish */
+.sidebar {
+  background: #FFFFFF !important;
+}
+.brand-name { color: #1E3A8A !important; letter-spacing: -0.02em; }
+.nav-item { color: #475467 !important; }
+.nav-item:hover { background: #F8FAFC !important; color: #111827 !important; }
+.nav-item.active {
+  background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 10px rgba(37,99,235,0.14) !important;
+}
+.nav-item.active svg { color: #FFFFFF !important; }
+
+/* Header */
+.topbar {
+  backdrop-filter: none !important;
+}
+.env-badge {
+  background: #F8FAFC !important;
+  color: #475467 !important;
+  border: 1px solid #E5E7EB !important;
+}
+.env-badge .dot { background: #16A34A !important; box-shadow: none !important; }
+.ping { background: #EF4444 !important; }
+
+/* Surfaces/text */
+body:not(.login-page) { color: #111827 !important; }
+.page-sub, .breadcrumb, .panel-title-sub, .kpi-label, .login-sub, .muted, small {
+  color: #6B7280 !important;
+}
+.panel, .card, .kpi, .table-wrap, .content-card, .settings-card, .stat-card {
+  border-color: #EAECEF !important;
+}
+
+/* Tables */
+thead th {
+  background: #F8FAFC !important;
+  color: #475467 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid #EAECF0 !important;
+}
+tbody td {
+  color: #344054 !important;
+  border-bottom: 1px solid #F2F4F7 !important;
+}
+tbody tr:hover td { background: #FCFCFD !important; }
+
+/* Buttons */
+.btn-primary, .btn-edit, .btn-save, .btn-primary-action, button.primary, .primary-btn {
+  min-height: 40px;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.btn-secondary, .btn-outline, .filter-btn, .btn-filter, .btn-edit-outline {
+  min-height: 40px;
+  border-radius: 10px !important;
+  color: #344054 !important;
+  border-color: #D0D5DD !important;
+  background: #FFFFFF !important;
+}
+.btn-secondary:hover, .btn-outline:hover, .filter-btn:hover, .btn-filter:hover, .btn-edit-outline:hover {
+  background: #F9FAFB !important;
+  border-color: #BFC8D7 !important;
+}
+
+/* Inputs */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  min-height: 40px;
+  border-color: #D0D5DD !important;
+  color: #111827 !important;
+}
+input::placeholder, textarea::placeholder { color: #98A2B3 !important; }
+
+/* Badges */
+.badge, .status-badge, .pill, .status-pill {
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+}
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid #2563EB !important;
+  outline-offset: 2px !important;
+}
+
+/* Login protection */
+body.login-page, body.login-page .login-shell, body.login-page .login-main { background: #F8FAFC !important; }
+body.login-page .login-side-title, body.login-page .login-side-name { color: #F8FAFC !important; }
+body.login-page .login-head h1 { color: #0F172A !important; }
+body.login-page .field-label { color: #0F172A !important; }
