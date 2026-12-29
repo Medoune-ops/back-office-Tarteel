@@ -1,31 +1,31 @@
-// =========================================================
-// Tarteel — Back Office
+﻿// =========================================================
+// Tarteel â€” Back Office
 // Client API pour le module d'authentification back-office
 // (POST /backoffice/auth/*). Centralise l'URL de base, le
-// stockage des tokens et le rafraîchissement automatique.
+// stockage des tokens et le rafraÃ®chissement automatique.
 // =========================================================
 
 // En local (file:// ou localhost), on cible l'API en dev ; sinon l'API de
-// production déployée sur Dokploy.
-const API_BASE_URL = (location.hostname === 'localhost' || location.protocol === 'file:')
-  ? 'http://localhost:4000'
-  : 'https://api-tarteel.lab.dexchange.group'; // TODO: remplacer par l'URL du backend Next déployé
+// production.
+// Par défaut: nouveau backend déployé. Pour dev local: window.TARTEEL_API_BASE_URL = 'http://localhost:4000'
+const DEFAULT_API_BASE_URL = 'https://api-tarteel.lab.dexchange.group';
+const API_BASE_URL = window.TARTEEL_BACKOFFICE_API_URL || window.TARTEEL_API_BASE_URL || DEFAULT_API_BASE_URL;
 
 const TOKEN_STORAGE_KEY = 'tarteelAdminTokens';
 
 // Nettoyage ponctuel : avant ce changement, la session vivait en localStorage
 // (persistait entre fermetures de navigateur). On l'efface une fois pour ne
-// laisser traîner aucun vieux token — le nouveau code ne lit/écrit plus que
-// sessionStorage (voir plus bas) désormais.
+// laisser traÃ®ner aucun vieux token â€” le nouveau code ne lit/Ã©crit plus que
+// sessionStorage (voir plus bas) dÃ©sormais.
 localStorage.removeItem(TOKEN_STORAGE_KEY);
 localStorage.removeItem('tarteelAdminProfile');
 
 function getDeviceId() {
   let id = localStorage.getItem('tarteelAdminDeviceId');
   if (!id) {
-    // crypto.randomUUID() exige un contexte sécurisé (HTTPS/localhost) ; sur
-    // une page ouverte en file://, il peut être indisponible. On retombe sur
-    // un identifiant aléatoire équivalent qui ne dépend pas du contexte.
+    // crypto.randomUUID() exige un contexte sÃ©curisÃ© (HTTPS/localhost) ; sur
+    // une page ouverte en file://, il peut Ãªtre indisponible. On retombe sur
+    // un identifiant alÃ©atoire Ã©quivalent qui ne dÃ©pend pas du contexte.
     const randomPart = (typeof crypto !== 'undefined' && crypto.randomUUID)
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -36,11 +36,11 @@ function getDeviceId() {
 }
 
 // La session (tokens + profil admin) vit en sessionStorage, PAS localStorage :
-// contrairement à localStorage, sessionStorage est vidé automatiquement à la
-// fermeture de l'onglet/navigateur — l'admin doit se reconnecter à chaque
-// nouvelle session de navigation, même si le refresh token (14j) serait
-// encore valide côté serveur. deviceId reste en localStorage (doit rester
-// stable pour identifier l'installation d'un login à l'autre).
+// contrairement Ã  localStorage, sessionStorage est vidÃ© automatiquement Ã  la
+// fermeture de l'onglet/navigateur â€” l'admin doit se reconnecter Ã  chaque
+// nouvelle session de navigation, mÃªme si le refresh token (14j) serait
+// encore valide cÃ´tÃ© serveur. deviceId reste en localStorage (doit rester
+// stable pour identifier l'installation d'un login Ã  l'autre).
 function getStoredTokens() {
   try {
     return JSON.parse(sessionStorage.getItem(TOKEN_STORAGE_KEY) || 'null');
@@ -69,7 +69,7 @@ function storeCurrentAdmin(admin) {
   sessionStorage.setItem('tarteelAdminProfile', JSON.stringify(admin));
 }
 
-/** Redirige vers la page de connexion, sauf si on y est déjà. */
+/** Redirige vers la page de connexion, sauf si on y est dÃ©jÃ . */
 function redirectToLogin() {
   clearTokens();
   sessionStorage.removeItem('tarteelAdminProfile');
@@ -79,8 +79,8 @@ function redirectToLogin() {
 }
 
 /**
- * Appelle POST /backoffice/auth/refresh avec le refresh token stocké.
- * Retourne les nouveaux tokens, ou null si le refresh a échoué (session à refaire).
+ * Appelle POST /backoffice/auth/refresh avec le refresh token stockÃ©.
+ * Retourne les nouveaux tokens, ou null si le refresh a Ã©chouÃ© (session Ã  refaire).
  */
 async function refreshSession() {
   const tokens = getStoredTokens();
@@ -103,17 +103,17 @@ async function refreshSession() {
 }
 
 /**
- * Appelle l'API back-office. Ajoute automatiquement le token d'accès, et
- * tente UN rafraîchissement silencieux si la réponse est 401 (token expiré).
- * Lève une erreur avec `.code` (le code d'erreur renvoyé par l'API) en cas
- * d'échec, pour que les appelants puissent afficher un message ciblé.
+ * Appelle l'API back-office. Ajoute automatiquement le token d'accÃ¨s, et
+ * tente UN rafraÃ®chissement silencieux si la rÃ©ponse est 401 (token expirÃ©).
+ * LÃ¨ve une erreur avec `.code` (le code d'erreur renvoyÃ© par l'API) en cas
+ * d'Ã©chec, pour que les appelants puissent afficher un message ciblÃ©.
  */
 async function apiFetch(path, options = {}) {
   const tokens = getStoredTokens();
-  // Ne pose Content-Type: application/json que s'il y a vraiment un corps —
-  // sinon Fastify rejette la requête en 400 ("Body cannot be empty when
-  // content-type is set to 'application/json'"), ce qui cassait silencieusement
-  // tous les POST sans payload (ex: marquer un message support comme lu).
+  // Ne pose Content-Type: application/json que s'il y a vraiment un corps â€”
+  // sinon un serveur qui exige un corps JSON rejette la requÃªte en 400, ce qui
+  // cassait silencieusement tous les POST sans payload (ex: marquer un message
+  // support comme lu).
   const headers = {
     ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers || {}),
@@ -124,7 +124,7 @@ async function apiFetch(path, options = {}) {
   try {
     res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
   } catch (networkErr) {
-    const err = new Error('Impossible de joindre le serveur Tarteel. Vérifiez votre connexion.');
+    const err = new Error('Impossible de joindre le serveur Tarteel. VÃ©rifiez votre connexion.');
     err.code = 'NETWORK_ERROR';
     throw err;
   }
@@ -135,7 +135,7 @@ async function apiFetch(path, options = {}) {
       return apiFetch(path, { ...options, _retried: true });
     }
     redirectToLogin();
-    const err = new Error('Session expirée, reconnectez-vous.');
+    const err = new Error('Session expirÃ©e, reconnectez-vous.');
     err.code = 'SESSION_EXPIRED';
     throw err;
   }
@@ -171,7 +171,7 @@ const adminApi = {
         body: JSON.stringify({ refreshToken: tokens?.refreshToken }),
       });
     } catch {
-      // On efface la session locale même si l'appel réseau échoue.
+      // On efface la session locale mÃªme si l'appel rÃ©seau Ã©choue.
     }
     redirectToLogin();
   },
@@ -246,12 +246,12 @@ const adminApi = {
     });
   },
 
-  /** No-op côté serveur si l'utilisateur a réellement payé son Premium (jamais retiré aux vrais abonnés). */
+  /** No-op cÃ´tÃ© serveur si l'utilisateur a rÃ©ellement payÃ© son Premium (jamais retirÃ© aux vrais abonnÃ©s). */
   revokeGrantedPremium(userId) {
     return apiFetch(`/backoffice/users/${userId}/revoke-granted-premium`, { method: 'POST' });
   },
 
-  // ---------- Contenu (GET /backoffice/content/*) — utilisé par la Vue d'ensemble ----------
+  // ---------- Contenu (GET /backoffice/content/*) â€” utilisÃ© par la Vue d'ensemble ----------
 
   listContentSections() {
     return apiFetch('/backoffice/content');
@@ -261,7 +261,7 @@ const adminApi = {
     return apiFetch('/backoffice/content/summary');
   },
 
-  // ---------- Monétisation (GET /backoffice/monetisation/*) ----------
+  // ---------- MonÃ©tisation (GET /backoffice/monetisation/*) ----------
 
   getMonetisationSummary() {
     return apiFetch('/backoffice/monetisation/summary');
@@ -272,7 +272,7 @@ const adminApi = {
     return apiFetch(`/backoffice/monetisation/transactions?${params.toString()}`);
   },
 
-  // ---------- Réglages produit globaux (GET/PATCH /backoffice/config) ----------
+  // ---------- RÃ©glages produit globaux (GET/PATCH /backoffice/config) ----------
 
   getAppConfig() {
     return apiFetch('/backoffice/config');
@@ -305,7 +305,7 @@ const adminApi = {
   },
 
   // ---------- Support (GET/POST /backoffice/support/*) ----------
-  // Conversation continue avec chaque utilisateur (boîte de réception).
+  // Conversation continue avec chaque utilisateur (boÃ®te de rÃ©ception).
 
   listSupportThreads({ q = '', status = 'all', page = 1, pageSize = 50 } = {}) {
     const params = new URLSearchParams({ status, page: String(page), pageSize: String(pageSize) });
@@ -328,8 +328,8 @@ const adminApi = {
     });
   },
 
-  // ---------- Modération (GET/POST /backoffice/moderation/*) ----------
-  // Signalements des fonctions entre amis. Permission « moderation ».
+  // ---------- ModÃ©ration (GET/POST /backoffice/moderation/*) ----------
+  // Signalements des fonctions entre amis. Permission Â« moderation Â».
 
   listReports({ status = 'open', cursor = null, limit = 30 } = {}) {
     const params = new URLSearchParams({ status, limit: String(limit) });
@@ -369,11 +369,13 @@ const adminApi = {
     return apiFetch(`/backoffice/notifications/history?limit=${limit}`);
   },
 
-  /** true si un access token est présent localement (ne garantit pas qu'il est encore valide). */
+  /** true si un access token est prÃ©sent localement (ne garantit pas qu'il est encore valide). */
   hasSession() {
     return Boolean(getStoredTokens()?.accessToken);
   },
 
-  /** Profil (nom, email, isOwner) du dernier login/refresh réussi, ou null. */
+  /** Profil (nom, email, isOwner) du dernier login/refresh rÃ©ussi, ou null. */
   getCurrentAdmin,
 };
+
+
