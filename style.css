@@ -3864,3 +3864,50 @@ input[type="search"], .search-input, .table-search input, .filter-search input {
 :root[data-theme="dark"] .icon-btn:hover, :root[data-theme="dark"] .mobile-menu-btn:hover {
   background: #1C2C46 !important; color: #7DB3FF !important; border-color: #426089 !important;
 }
+
+/* ===== Tables spacing/structure ===== */
+.page-content { padding: 24px 24px 32px !important; }
+.panel, .card, .table-wrap, .content-card, .settings-card, .stat-card {
+  margin-bottom: 20px;
+}
+.panel-head {
+  padding: 18px 24px !important;
+  gap: 16px !important;
+}
+.panel-title { margin: 0 !important; }
+.panel-title-sub { margin-top: 4px !important; }
+
+.table-wrap {
+  padding: 0 !important;
+  overflow: auto;
+}
+.table-wrap table { margin: 0 !important; }
+thead th {
+  padding: 14px 20px !important;
+  line-height: 1.4 !important;
+}
+tbody td {
+  padding: 16px 20px !important;
+  line-height: 1.5 !important;
+}
+.table-foot, .pagination, .table-pagination {
+  padding: 14px 20px !important;
+}
+
+/* Filters/search row around tables */
+.table-toolbar, .filters-bar, .table-actions-row, .panel-actions {
+  padding: 16px 24px !important;
+  gap: 12px !important;
+}
+
+/* Card internal spacing */
+.kpi { padding: 20px 22px !important; }
+.kpi-row { gap: 20px !important; margin-bottom: 24px !important; }
+
+/* Mobile */
+@media (max-width: 860px) {
+  .page-content { padding: 16px 14px 24px !important; }
+  .panel-head { padding: 16px 16px !important; }
+  thead th, tbody td { padding: 14px 14px !important; }
+  .table-foot, .pagination, .table-pagination { padding: 12px 14px !important; }
+}
