@@ -3611,3 +3611,85 @@ input[type="search"]:focus, .search-input:focus, .table-search input:focus, .fil
 :root[data-theme="dark"] .badge.premium {
   background: rgba(53,56,205,0.2) !important; color:#C7D7FE !important; border-color: rgba(199,215,254,0.25) !important;
 }
+
+/* ===== Users list: blue & white only ===== */
+.users .xp-val,
+.users .streak-val,
+.users .gem-val,
+.users .hearts-val {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #DBEAFE !important;
+}
+.users .league-badge,
+.users .league-badge.bronze,
+.users .league-badge.silver,
+.users .league-badge.gold,
+.users .league-badge.emerald,
+.users .league-badge.diamond {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #DBEAFE !important;
+  box-shadow: none !important;
+}
+.users .badge,
+.users .status-badge,
+.users .pill,
+.users .status-pill {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #DBEAFE !important;
+}
+.users .action-btn,
+.users .btn-icon,
+.users .table-action,
+.users .icon-action,
+.users button.icon-action-btn,
+.users .action-view,
+.users .action-edit,
+.users .action-delete,
+.users .action-warn,
+.users .btn-view,
+.users .btn-edit-icon,
+.users .btn-delete {
+  background: #EFF6FF !important;
+  color: #2563EB !important;
+  border: 1px solid #DBEAFE !important;
+}
+.users .action-btn:hover,
+.users .btn-icon:hover,
+.users .table-action:hover,
+.users .icon-action:hover,
+.users button.icon-action-btn:hover {
+  background: #DBEAFE !important;
+  color: #1D4ED8 !important;
+}
+.users .user-name { color: #0F172A !important; }
+.users .user-email { color: #475569 !important; }
+.users .avatar-small, .users .user-avatar, .users .table-avatar {
+  background: #DBEAFE !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #BFDBFE !important;
+}
+
+/* dark mode keep blue/white feel */
+:root[data-theme="dark"] .users .xp-val,
+:root[data-theme="dark"] .users .streak-val,
+:root[data-theme="dark"] .users .gem-val,
+:root[data-theme="dark"] .users .hearts-val,
+:root[data-theme="dark"] .users .league-badge,
+:root[data-theme="dark"] .users .badge,
+:root[data-theme="dark"] .users .status-badge,
+:root[data-theme="dark"] .users .pill,
+:root[data-theme="dark"] .users .status-pill,
+:root[data-theme="dark"] .users .action-btn,
+:root[data-theme="dark"] .users .btn-icon,
+:root[data-theme="dark"] .users .table-action,
+:root[data-theme="dark"] .users .icon-action,
+:root[data-theme="dark"] .users button.icon-action-btn {
+  background: rgba(59,130,246,0.14) !important;
+  color: #BFDBFE !important;
+  border-color: rgba(147,197,253,0.24) !important;
+}
+:root[data-theme="dark"] .users .user-name { color: #F8FAFC !important; }
+:root[data-theme="dark"] .users .user-email { color: #94A3B8 !important; }
